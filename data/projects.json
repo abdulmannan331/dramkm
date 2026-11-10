@@ -29,6 +29,24 @@
       "title": "Perclose Proglide",
       "button_label": "Try Perclose Proglide",
       "file": "/images/uploads/perclose-proglide-trainer.html"
+    },
+    {
+      "featured": false,
+      "title": "Intra-Aortic Balloon Pump",
+      "file": "/images/uploads/iabp-placement-trainer.html",
+      "button_label": "Try Intra-Aortic Balloon Pump"
+    },
+    {
+      "featured": false,
+      "title": "Impella CP",
+      "button_label": "Try Impella CP",
+      "file": "/images/uploads/impella-cp-placement-trainer.html"
+    },
+    {
+      "featured": false,
+      "title": "Central Line",
+      "button_label": "Try Central Line",
+      "file": "/images/uploads/central-line-trainer.html"
     }
   ]
 }

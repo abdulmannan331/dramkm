@@ -1,0 +1,1228 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Central Line Trainer</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Saira+Condensed:wght@500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+
+/* Layout: cath-lab work surface — a large cutaway scene beside a procedure card; Recall swaps the scene for drills. */
+:root{
+  --bg:#eef1f5; --panel:#ffffff; --ink:#152030; --muted:#566578; --line:#d5dce5; --chip:#eef2f7;
+  --accent:#1f57c3; --accent-soft:#e3ebfa; --accent-ink:#ffffff;
+  --ok:#17845a; --ok-soft:#e1f3ea; --bad:#c2303a; --bad-soft:#fbe6e7; --warn:#a86200;
+  --sky:#e6ebf1; --cue:#ff9d0a; --sky-ink:#5d6b7c; --label-bg:rgba(255,255,255,.92); --label-ink:#152030;
+  --f-display:"Saira Condensed","Arial Narrow",system-ui,sans-serif;
+  --f-body:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0c1117; --panel:#131a23; --ink:#e4ebf3; --muted:#91a0b2; --line:#243040; --chip:#1a2430;
+  --accent:#78a2f2; --accent-soft:#1b2a45; --accent-ink:#0c1117;
+  --ok:#3fc58c; --ok-soft:#12291f; --bad:#ff7079; --bad-soft:#331a1d; --warn:#f0a440;
+  --sky:#18212c; --sky-ink:#8c9bad; --label-bg:rgba(16,22,30,.9); --label-ink:#e4ebf3; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0c1117; --panel:#131a23; --ink:#e4ebf3; --muted:#91a0b2; --line:#243040; --chip:#1a2430;
+  --accent:#78a2f2; --accent-soft:#1b2a45; --accent-ink:#0c1117;
+  --ok:#3fc58c; --ok-soft:#12291f; --bad:#ff7079; --bad-soft:#331a1d; --warn:#f0a440;
+  --sky:#18212c; --sky-ink:#8c9bad; --label-bg:rgba(16,22,30,.9); --label-ink:#e4ebf3; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5}
+.app{max-width:1560px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:14px 36px;display:flex;flex-direction:column;gap:14px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;justify-content:space-between}
+.brand{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.brand h1{font-family:var(--f-display);font-weight:700;font-size:30px;letter-spacing:.01em;margin:0;line-height:1}
+.brand span{color:var(--muted);font-size:13px}
+.tabs{display:flex;background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:3px}
+.tabs button{font:600 15px var(--f-display);letter-spacing:.06em;text-transform:uppercase;border:0;background:none;color:var(--muted);padding:6px 16px;border-radius:999px;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--ink);color:var(--bg)}
+.tools{display:flex;gap:8px;align-items:center}
+.btn{font:700 13px var(--f-body);border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:7px 12px;border-radius:8px;cursor:pointer}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn:focus-visible,.tabs button:focus-visible,.chipbtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.toggle{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--muted);cursor:pointer;user-select:none}
+.sim{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px;align-items:start}
+@media (max-width:980px){.sim{grid-template-columns:minmax(0,1fr)}}
+.stage{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;min-width:0}
+.stage svg{display:block;width:100%;height:auto;touch-action:none;user-select:none;-webkit-user-select:none}
+.viewbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line)}
+.viewbar .sp{flex:1}
+.viewbar b{font:500 11px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.vbtn{font:700 13px var(--f-body);min-width:34px;height:32px;padding:0 10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;cursor:pointer}
+.vbtn[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.vbtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tablebar{border-top:1px solid var(--line);padding:6px 10px 2px;display:flex;flex-direction:column;gap:2px}
+.tablebar b{font:500 11px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+#tray{max-height:120px}
+.parts{display:flex;flex-direction:column;gap:12px}
+.parts .pfig{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--sky)}
+.parts .pfig svg{display:block;width:100%;min-width:720px;height:auto}
+.ptitle{fill:var(--muted);font:600 15px var(--f-display);letter-spacing:.08em;text-transform:uppercase}
+.cl-line{stroke:var(--ink);stroke-width:1.3;opacity:.55}
+.cl-dot{fill:var(--ink)}
+.cl-badge{fill:var(--panel);stroke:var(--ink);stroke-width:1.6}
+.cl-num{fill:var(--ink);font:700 14px var(--f-mono)}
+.callout{cursor:pointer}
+.callout.on .cl-badge{fill:var(--accent);stroke:var(--accent)} .callout.on .cl-num{fill:var(--accent-ink)} .callout.on .cl-line{stroke:var(--accent);opacity:1;stroke-width:2.2}
+.plist{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media (max-width:980px){.plist{grid-template-columns:minmax(0,1fr)}}
+.pgroup h4{margin:0 0 6px;font:600 15px var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.pgroup ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.pgroup li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;padding:8px;border-radius:8px;cursor:pointer}
+.pgroup li:hover,.pgroup li.on{background:var(--accent-soft)}
+.pgroup li:focus-visible{outline:2px solid var(--accent)}
+.pn{display:inline-flex;width:26px;height:26px;border-radius:50%;border:1.6px solid var(--ink);align-items:center;justify-content:center;font:700 13px var(--f-mono)}
+.pgroup li.on .pn{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.pgroup li b{display:block;font-size:15px}
+.pgroup li b em{font-style:normal;font:700 12px var(--f-mono);color:var(--accent);margin-left:4px}
+.pgroup li div span{display:block;font-size:14px;color:var(--ink)}
+.pgroup li small{font:500 11px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.monitor{display:flex;flex-wrap:wrap;gap:6px 14px;padding:10px 14px;border-top:1px solid var(--line);font-size:14px}
+.mon{display:flex;gap:6px;align-items:baseline}
+.mon b{font:500 11px var(--f-mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.mon span{font-weight:700}
+.mon span.red{color:var(--bad)} .mon span.green{color:var(--ok)} .mon span.blue{color:var(--accent)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.eyebrow{font:500 11.5px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);display:flex;justify-content:space-between;gap:8px}
+.step-title{font-family:var(--f-display);font-weight:700;font-size:30px;line-height:1.05;margin:0;text-wrap:balance}
+.badge{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:26px;padding:0 6px;border-radius:7px;background:var(--accent);color:var(--accent-ink);font:700 15px var(--f-mono);vertical-align:3px;margin-left:6px}
+.kv{display:grid;grid-template-columns:86px minmax(0,1fr);gap:6px 10px;font-size:14px}
+.kv dt{font:500 11px var(--f-mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding-top:3px}
+.kv dd{margin:0}
+.move{background:var(--accent-soft);border-radius:8px;padding:10px 12px;font-weight:700}
+.mnem{font:600 17px var(--f-display);letter-spacing:.02em;color:var(--ink);background:var(--chip);border-radius:8px;padding:8px 12px}
+.mnem small{display:block;font:500 10.5px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.mnem em{font-style:normal;color:var(--accent)}
+.feedback{border-radius:8px;padding:10px 12px;font-size:14px;min-height:44px;background:var(--chip)}
+.feedback.ok{background:var(--ok-soft);color:var(--ok)} .feedback.bad{background:var(--bad-soft);color:var(--bad)}
+.feedback strong{color:inherit}
+.prog{height:6px;background:var(--chip);border-radius:3px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--accent);transition:width .3s}
+.steplist{display:flex;flex-direction:column;gap:10px;font-size:13.5px}
+.steplist h4{margin:0;font:600 14px var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.steplist ol{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:2px}
+.steplist li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:6px;padding:3px 6px;border-radius:6px;color:var(--muted)}
+.steplist li .n{font:500 12px var(--f-mono);font-variant-numeric:tabular-nums;padding-top:1px}
+.steplist li.done{color:var(--ink)} .steplist li.done .n{color:var(--ok)}
+.steplist li.cur{background:var(--accent-soft);color:var(--ink);font-weight:700}
+.steplist li.hiddenStep span{filter:blur(4px)}
+details summary{cursor:pointer;font-weight:700;font-size:14px}
+.summary{display:flex;flex-direction:column;gap:8px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stat{background:var(--chip);border-radius:8px;padding:8px 10px}
+.stat b{display:block;font:700 26px var(--f-display);font-variant-numeric:tabular-nums}
+.stat small{font:500 10.5px var(--f-mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.intro{font-size:13.5px;color:var(--muted)}
+.intro b{color:var(--ink)}
+/* Recall */
+.recall{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px;align-items:start}
+@media (max-width:980px){.recall{grid-template-columns:minmax(0,1fr)}}
+.handle123{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media (max-width:760px){.handle123{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.h123{background:var(--chip);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:2px}
+.h123 b{font:700 34px var(--f-display);line-height:1;color:var(--accent)}
+.h123 span{font-weight:700;font-size:14px}
+.h123 small{color:var(--muted);font-size:12.5px}
+.phasecards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media (max-width:560px){.phasecards,.handle123{grid-template-columns:minmax(0,1fr)}}
+.pc{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:4px}
+.pc .eyebrow{justify-content:flex-start}
+.pc p{margin:0;font:600 17px var(--f-display);letter-spacing:.02em;line-height:1.25}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.chipbtn{font:700 13px var(--f-body);border:1px solid var(--line);background:var(--chip);color:var(--ink);padding:6px 11px;border-radius:999px;cursor:pointer}
+.chipbtn[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pool{display:flex;flex-wrap:wrap;gap:6px}
+.pool button{font:400 13.5px var(--f-body);text-align:left;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:7px 10px;border-radius:8px;cursor:pointer;max-width:100%}
+.pool button:hover{border-color:var(--accent)}
+.pool button.wrong{animation:shake .35s;border-color:var(--bad);background:var(--bad-soft)}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.seq{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:3px;font-size:13.5px;counter-reset:s}
+.seq li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:6px;padding:4px 8px;border-radius:6px;background:var(--ok-soft)}
+.seq li .n{font:500 12px var(--f-mono);color:var(--ok)}
+.flash{border:1px solid var(--line);border-radius:12px;min-height:170px;padding:18px;display:flex;flex-direction:column;justify-content:center;gap:10px;cursor:pointer;background:var(--panel)}
+.flash .q{font:600 22px var(--f-display);line-height:1.15;text-wrap:balance}
+.flash .a{font-size:16px;font-weight:700;color:var(--accent)}
+.flash small{color:var(--muted);font:500 11px var(--f-mono);letter-spacing:.06em;text-transform:uppercase}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+footer{font-size:12.5px;color:var(--muted);max-width:80ch}
+footer a{color:var(--accent)}
+/* SVG classes */
+.sky{fill:var(--sky)} .skytxt{fill:var(--sky-ink);font:600 13px var(--f-display);letter-spacing:.1em;text-transform:uppercase}
+.tray{fill:var(--panel);stroke:var(--line);stroke-width:1.5}
+.traytxt{fill:var(--muted);font:500 11px var(--f-mono);letter-spacing:.08em}
+.trayname{fill:var(--ink);font:700 15px var(--f-body)}
+.used{fill:var(--muted);font:400 11.5px var(--f-body);font-style:italic}
+.chipsvg{fill:var(--chip);stroke:var(--line);stroke-width:1.5}
+.chiptxt{fill:var(--ink);font:700 14px var(--f-body)}
+.lbl-bg{fill:var(--label-bg);stroke:var(--line);stroke-width:1.2}
+.lbl{fill:var(--label-ink);font:700 17px var(--f-body)}
+.lbl-line{stroke:var(--label-ink);stroke-width:1.5;opacity:.6}
+.lbl,.lbl-bg,.lbl-line,.tissuetxt,.lumentxt,.skytxt{pointer-events:none}
+#dyn > *{pointer-events:none}
+#dyn [data-part],#dyn [data-drag]{pointer-events:visiblePainted}
+.cue-glow{fill:var(--cue)}
+.cue-ring{fill:none;stroke:var(--cue);stroke-width:6}
+.cue-ring-under{fill:none;stroke:#1b1406;stroke-width:10;opacity:.35}
+.cue-dot{fill:var(--cue)}
+.cue-tag{fill:var(--cue);stroke:#1b1406;stroke-opacity:.3}
+.cue-tagtxt{fill:#1b1406;font:800 14px var(--f-body);letter-spacing:.04em}
+.cue-arrow{stroke:var(--cue);stroke-width:9;stroke-linecap:round}
+.cue-arrow-under{stroke:#1b1406;stroke-width:14;stroke-linecap:round;opacity:.3}
+.fx-banner{fill:#17845a}
+.fx-text{fill:#ffffff;font:700 15px var(--f-body)}
+.fx-arrow{stroke:#2fd18a;stroke-width:8;stroke-linecap:round}
+.fx-head{fill:#2fd18a;stroke:#0b4a2f;stroke-opacity:.4;stroke-width:1.5}
+.qbox{background:var(--chip);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.qbox small{font:500 11px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.qbox .q{font:600 22px var(--f-display);line-height:1.15}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{font:600 15px var(--f-body);text-align:left;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);padding:12px 14px;border-radius:10px;cursor:pointer}
+.opt:hover:not([disabled]){border-color:var(--accent)}
+.opt.right{border-color:var(--ok);background:var(--ok-soft);color:var(--ok)}
+.opt.wrongpick{border-color:var(--bad);background:var(--bad-soft);color:var(--bad)}
+.btn[disabled]{opacity:.45;cursor:default}
+.qc-panel{fill:var(--panel);stroke:var(--line);stroke-width:1.5}
+.qc-title{fill:var(--muted);font:700 11px var(--f-mono);letter-spacing:.08em}
+.qc-lbl{fill:var(--ink);font:700 11px var(--f-body)}
+.qc-cap{fill:var(--chip)}
+.qc-captxt{fill:var(--ink);font:700 11.5px var(--f-body)}
+.cue-head{fill:var(--cue);stroke:#1b1406;stroke-opacity:.35;stroke-width:1.5}
+.slot{fill:transparent;stroke:transparent}
+#tray [data-part]{cursor:pointer}
+#tray [data-part]:hover .slot{fill:var(--chip);stroke:var(--line)}
+.wire-o{stroke:#2f373f;stroke-width:3.2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.wire-i{stroke:#a5afba;stroke-width:1.1;fill:none;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
+.hit14,.hit18,.hit22{stroke:transparent;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.hit14{stroke-width:14}.hit18{stroke-width:20}.hit22{stroke-width:24}
+.tissuetxt{fill:#6e5233;font:600 16px var(--f-display);letter-spacing:.1em;text-transform:uppercase;opacity:.75}
+.lumentxt{fill:#ffd9d9;font:600 17px var(--f-display);letter-spacing:.12em;text-transform:uppercase;opacity:.85}
+[data-part],[data-drag]{cursor:pointer}
+[data-drag]{cursor:grab}
+.dragging [data-drag]{cursor:grabbing}
+@media (prefers-reduced-motion: reduce){.pool button.wrong{animation:none}}
+
+/* ---- central line additions ---- */
+.lightbox-cap{display:none;font-size:12px;color:var(--muted);margin:0}
+@media (max-width:600px){.pfig.big svg{min-width:540px!important}.lightbox-cap{display:block}}
+.callout circle.halo{fill:none;stroke:var(--cue);stroke-width:2.2;opacity:0;transform-box:fill-box;transform-origin:center}
+.callout.hl circle.halo,.callout.hv circle.halo{opacity:1;animation:halo 1.2s ease-out infinite}
+@keyframes halo{0%{transform:scale(.6);opacity:1}100%{transform:scale(1.9);opacity:0}}
+.callout.hl .cl-badge,.callout.hv .cl-badge{fill:var(--accent);stroke:var(--accent)}.callout.hl .cl-num,.callout.hv .cl-num{fill:var(--accent-ink)}.callout.hl .cl-line,.callout.hv .cl-line{stroke:var(--accent);opacity:1;stroke-dasharray:none}
+.tag{pointer-events:none}.tag rect{fill:var(--panel);stroke:var(--ink);stroke-width:.6;stroke-opacity:.45}.tag text{fill:var(--ink);font:700 7.2px var(--f-body);dominant-baseline:central}
+.tag.hl rect,.tag.hv rect{fill:var(--accent);stroke:var(--accent)}.tag.hl text,.tag.hv text{fill:var(--accent-ink)}
+.tag.found rect{stroke:var(--ok);stroke-width:1.2;stroke-opacity:1}
+#partsSvg.nonames .tag:not(.hl):not(.hv){display:none}
+#partsSvg.idmode .tag:not(.found){display:none}
+.pgroup li.hl{box-shadow:inset 3px 0 0 var(--accent)}
+.pgroup li.hv{background:var(--accent-soft)}
+#tray{max-height:none}
+.traygrid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;padding:4px 0 8px}
+@media (max-width:760px){.traygrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.ttile{position:relative;border:1px solid transparent;background:none;border-radius:10px;padding:4px 3px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;color:var(--ink);font:700 12px var(--f-body);text-align:center;line-height:1.15;min-width:0}
+.ttile:hover{background:var(--chip);border-color:var(--line)}
+.ttile:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ttile svg{width:100%;height:44px;display:block}
+.ttile.glow{background:var(--chip)}
+.ttile.glow::after{content:"";position:absolute;inset:-2px;border-radius:12px;border:3px solid var(--cue);box-shadow:0 0 14px 3px var(--cue),inset 0 0 10px 1px rgba(255,157,10,.35);pointer-events:none;animation:tring 1.1s ease-in-out infinite}
+.ttile.glow::before{content:"Click";position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:var(--cue);color:#1b1406;font:800 11px var(--f-body);padding:1px 8px;border-radius:999px;z-index:2;letter-spacing:.04em}
+@keyframes tring{50%{box-shadow:0 0 26px 9px var(--cue),inset 0 0 14px 2px rgba(255,157,10,.45);opacity:.6}}
+.ttile.wrong{animation:shake .35s}
+.ttile .uses{font:500 10px var(--f-mono);color:var(--muted);letter-spacing:.04em}
+.nocue .ttile.glow::after,.nocue .ttile.glow::before{display:none}
+.devchips{display:flex;flex-wrap:wrap;gap:6px}
+.pfig.big svg{min-width:0;max-height:440px}
+.partmode{display:flex;gap:6px;align-items:center}
+.idq{font:600 22px var(--f-display);line-height:1.15}
+.idq em{font-style:normal;color:var(--accent)}
+.callout.got .cl-badge{fill:var(--ok);stroke:var(--ok)} .callout.got .cl-num{fill:#fff}
+.callout.bad .cl-badge{fill:var(--bad);stroke:var(--bad)} .callout.bad .cl-num{fill:#fff}
+.fact .opt{font-weight:600}
+@keyframes cuepulse{0%,100%{opacity:.9}50%{opacity:.45}}
+
+/* ---- v3 additions ---- */
+:root{--drape:#cfe0e6;--surface:#FFFFFF;--surface-2:#F5F8F9;--hi:#F2A900;--ok-bg:#E3F3EA;--bad-bg:#FCEBE2;--stage:#F7F9FA;--stage-grid:#E3E9ED;--dark:#3A4651;--dark-sh:#222B33;--dev-line:#4E5E6A;--scene:#f5f8fa;--body-hi:#fdfefe;--body-lo:#d5dee5;--body-sh:#9fb1bf;--body-line:#b4c3ce;--rib:#e9e1d2;--lung:#c9d8e4;--anat-ink:#33475a;--muscle:#e9eef2}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--drape:#1d2c33;--surface:#17222A;--surface-2:#1C2932;--hi:#FFC233;--ok-bg:#16352A;--bad-bg:#3A2219;--stage:#1B2730;--stage-grid:#22313B;--dev-line:#3E4E5A;--scene:#121b22;--body-hi:#2b3843;--body-lo:#1c262e;--body-sh:#000;--body-line:#3f505d;--rib:#4a4f52;--lung:#33495a;--anat-ink:#d6e2ea;--muscle:#33414c}}
+:root[data-theme="dark"]{--drape:#1d2c33;--surface:#17222A;--surface-2:#1C2932;--hi:#FFC233;--ok-bg:#16352A;--bad-bg:#3A2219;--stage:#1B2730;--stage-grid:#22313B;--dev-line:#3E4E5A;--scene:#121b22;--body-hi:#2b3843;--body-lo:#1c262e;--body-sh:#000;--body-line:#3f505d;--rib:#4a4f52;--lung:#33495a;--anat-ink:#d6e2ea;--muscle:#33414c}
+.anat{fill:var(--anat-ink);font:700 12px var(--f-body);letter-spacing:.02em;paint-order:stroke;stroke:var(--scene);stroke-width:3px;pointer-events:none}
+.traygrid{grid-template-columns:repeat(8,minmax(0,1fr))}
+@media (max-width:760px){.traygrid{grid-template-columns:repeat(4,minmax(0,1fr))}.ttile{font-size:11px}}
+.ttile svg{height:52px}
+#veinL,#under,#drapeL,#anat{pointer-events:none}
+.see{margin:0;font-size:14.5px;line-height:1.5}
+.imp{border-left:4px solid var(--warn);background:var(--chip);border-radius:8px;padding:8px 12px;font-size:14px}
+.imp b{display:block;font:600 11px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--warn);margin-bottom:2px}
+.beta{font:700 11px var(--f-mono);letter-spacing:.08em;border:1.5px solid var(--cue);border-radius:999px;padding:3px 8px;color:var(--ink)}
+footer p{margin:4px 0}
+/* ---- device bench (identify) ---- */
+#identify .bseg{display:inline-flex;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:4px;gap:4px;flex-wrap:wrap}
+#identify .bseg button{border:0;background:transparent;padding:8px 14px;border-radius:7px;font:600 14px var(--f-body);color:var(--muted);cursor:pointer}
+#identify .bseg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+#identify .bhead{display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between}
+#identify .devtabs{display:flex;flex-wrap:wrap;gap:6px}
+#identify .devtabs button{border:1.5px solid var(--line);background:var(--surface-2);color:var(--ink);border-radius:999px;padding:7px 14px;font:700 14px var(--f-body);cursor:pointer}
+#identify .devtabs button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:var(--accent-ink)}
+#identify .ident{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:900px){#identify .ident{grid-template-columns:1fr}}
+#identify .bstage,#identify .zoombox{background:var(--stage);border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0;
+  background-image:linear-gradient(var(--stage-grid) 1px,transparent 1px),linear-gradient(90deg,var(--stage-grid) 1px,transparent 1px);background-size:24px 24px}
+#identify .zoombox{padding:10px;margin-bottom:12px}
+#identify .cap{font:600 12px/1.3 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+#identify .cap b{color:var(--ink)}
+#identify .bstage svg{display:block;width:100%;height:auto;min-height:200px}
+#identify .zoombox svg{display:block;width:100%;height:auto;max-height:240px}
+#identify .stepper{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+#identify .meta{margin-left:auto;font:500 13px var(--f-mono);color:var(--muted)}
+#identify .bplist{list-style:none;margin:0;padding:0;display:grid;gap:4px;align-content:start}
+#identify .bplist button{width:100%;display:flex;gap:10px;align-items:center;text-align:left;background:transparent;border:1px solid transparent;border-radius:8px;padding:6px 8px;font:700 14px var(--f-body);color:var(--ink);cursor:pointer}
+#identify .bplist button:hover,#identify .bplist button.sel{background:var(--surface-2);border-color:var(--line)}
+#identify .bplist button.sel{border-color:var(--hi)}
+#identify .bplist .n{flex:none;display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--dark);color:#fff;font:700 12px var(--f-mono)}
+#identify .bplist button.sel .n{background:var(--hi);color:#1b1400}
+#identify .pdesc{margin-bottom:12px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:12px;font-size:14.5px;min-height:84px}
+#identify .pdesc strong{font-family:var(--f-display);display:block;font-size:19px;margin-bottom:3px}
+#identify .devnote{color:var(--muted);font-size:13.5px;margin:10px 0 0}
+#identify .fb{margin:10px 0;font-size:14px;border-radius:10px;padding:10px 12px}
+#identify .fb.bad{background:var(--bad-bg);border-left:4px solid var(--bad)}
+#identify .fb.good{background:var(--ok-bg);border-left:4px solid var(--ok)}
+#identify .fb strong{display:block;font-family:var(--f-display);font-size:17px}
+#identify h3{font-family:var(--f-display)}
+#identify svg .part{cursor:pointer;transition:filter .15s,opacity .15s}
+#identify svg .part.on{filter:drop-shadow(0 0 2px var(--hi)) drop-shadow(0 0 5px var(--hi)) drop-shadow(0 0 10px var(--hi))}
+#identify .has-sel svg .part:not(.on),#identify svg.has-sel .part:not(.on){opacity:.3}
+#identify .has-sel svg .pin:not(.on){opacity:.45}
+#identify svg .pin{cursor:pointer}
+#identify svg .pin circle{fill:var(--dark-sh);stroke:#fff;stroke-width:2.5}
+#identify svg .pin text{fill:#fff;font:700 14px var(--f-mono);text-anchor:middle;pointer-events:none}
+#identify svg .pin.on circle{fill:var(--hi);stroke:#1b1400}
+#identify svg .pin.on text{fill:#1b1400}
+#identify svg .pin.good circle{fill:var(--ok)}
+#identify svg .pin.badp circle{fill:var(--bad)}
+#identify svg .lbl{fill:var(--ink);font:600 20px var(--f-body);paint-order:stroke;stroke:var(--stage);stroke-width:5px;stroke-linejoin:round;pointer-events:none}
+#identify svg .leader{stroke:var(--muted);stroke-width:1.4;stroke-dasharray:3 3}
+#identify svg .lab.on .lbl{fill:var(--accent)}
+#identify svg .lab.on .leader{stroke:var(--hi);stroke-width:2.2;stroke-dasharray:none}
+#identify .narrow svg .lab,#identify .nolabels svg .lab{display:none}
+#identify svg .sm{font:500 12px var(--f-mono);fill:var(--dev-line)}
+#identify svg .scr{font:700 15px var(--f-mono)}
+
+#identify .bstage svg{max-height:420px}
+.kh{margin:6px 0 0;font:600 15px var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.kitgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.kcard{border:1px solid var(--line);border-radius:12px;background:var(--surface-2);overflow:hidden;display:flex;flex-direction:column}
+.kimg{height:128px;padding:10px;background:var(--stage);background-image:linear-gradient(var(--stage-grid) 1px,transparent 1px),linear-gradient(90deg,var(--stage-grid) 1px,transparent 1px);background-size:20px 20px;border-bottom:1px solid var(--line)}
+.kimg svg{width:100%;height:100%;display:block}.kimg.photo{padding:0;background:#fff}.kimg.photo img{width:100%;height:100%;object-fit:contain;display:block}.kithero{margin:0 0 16px;display:grid;grid-template-columns:minmax(0,520px) 1fr;gap:16px;align-items:center}.kithero img{width:100%;border-radius:12px;border:1px solid var(--line);display:block}.kithero figcaption{font-size:14px;color:var(--muted);line-height:1.5}@media (max-width:700px){.kithero{grid-template-columns:1fr}}
+.kbody{padding:10px 12px;display:flex;flex-direction:column;gap:3px;font-size:13.5px;color:var(--muted)}
+.kbody b{color:var(--ink);font-size:15px}
+.ktag{align-self:flex-start;font:600 10.5px var(--f-mono);letter-spacing:.04em;color:var(--warn);border:1px solid var(--warn);border-radius:999px;padding:1px 7px}
+.kitnote{margin:0;font-size:12.5px;color:var(--muted)}
+#identify svg .pin text{font-size:13px}
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" id="gdefs"></svg>
+<div class="app">
+  <header>
+    <div class="brand"><h1>Central Line Trainer</h1><span>Ultrasound-guided right internal jugular line, one move at a time</span><span class="beta">BETA*</span></div>
+    <nav class="tabs" role="tablist" aria-label="Mode">
+      <button role="tab" id="tab-practice" aria-selected="true">Practice</button>
+      <button role="tab" id="tab-recall" aria-selected="false">Recall</button>
+    </nav>
+    <div class="tools">
+      <label class="toggle" for="lbls"><input type="checkbox" id="lbls" checked> Labels</label>
+      <label class="toggle" for="cues"><input type="checkbox" id="cues" checked> Glow cue</label>
+      <button class="btn" id="restart">Restart</button>
+    </div>
+  </header>
+
+  <section class="sim" id="simView">
+    <div class="stage">
+      <div class="viewbar"><b>View</b><button class="vbtn" id="zOut" aria-label="Zoom out">−</button><button class="vbtn" id="zIn" aria-label="Zoom in">+</button><button class="vbtn" id="zAuto" aria-pressed="true">Follow the step</button><button class="vbtn" id="zAll" aria-pressed="false">Whole patient</button><span class="sp"></span><b id="zRead">1.0×</b></div>
+      <svg id="scene" viewBox="0 0 1100 700" aria-label="Patient lying supine, anterior view, head up, with the right neck veins shown">
+        <defs>
+          <radialGradient id="skinG" cx=".5" cy=".3" r=".75"><stop offset="0" stop-color="#f8e2d5"/><stop offset=".55" stop-color="#efcfbc"/><stop offset="1" stop-color="#d9aa92"/></radialGradient>
+          <radialGradient id="headG" cx=".44" cy=".45" r=".62"><stop offset="0" stop-color="#f9e3d6"/><stop offset=".7" stop-color="#eecab6"/><stop offset="1" stop-color="#d6a38a"/></radialGradient>
+          <linearGradient id="hairG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e1f17"/><stop offset=".7" stop-color="#4a3326"/><stop offset="1" stop-color="#5a3f30"/></linearGradient>
+          <radialGradient id="heartG" cx=".42" cy=".35" r=".72"><stop offset="0" stop-color="#fbd3cd"/><stop offset=".55" stop-color="#eea59e"/><stop offset="1" stop-color="#d5817a"/></radialGradient>
+          <linearGradient id="boneG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffaf2"/><stop offset="1" stop-color="#e6d6be"/></linearGradient>
+          <linearGradient id="drapeG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b9fd6"/><stop offset=".5" stop-color="#3f84bf"/><stop offset="1" stop-color="#2d6699"/></linearGradient>
+          <linearGradient id="sheetG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#dfe7ec"/><stop offset=".5" stop-color="#f6f8fa"/><stop offset="1" stop-color="#dfe7ec"/></linearGradient>
+          <linearGradient id="probeG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7a8590"/><stop offset=".22" stop-color="#d9dfe4"/><stop offset=".4" stop-color="#ffffff"/><stop offset=".7" stop-color="#d2d9df"/><stop offset="1" stop-color="#77838e"/></linearGradient>
+          <linearGradient id="probeDark" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#121518"/><stop offset=".4" stop-color="#4a525a"/><stop offset="1" stop-color="#14171a"/></linearGradient>
+          <filter id="b1" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1"/></filter>
+          <filter id="b3" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3"/></filter>
+          <filter id="b8" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="8"/></filter>
+          <filter id="b16" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="16"/></filter>
+          <filter id="dsh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="1.5" dy="3" stdDeviation="2.2" flood-color="#1b2633" flood-opacity=".3"/></filter>
+          <filter id="skinTex" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3"/><feColorMatrix values="0 0 0 0 .55  0 0 0 0 .32  0 0 0 0 .25  0 0 0 .07 0"/></filter>
+          <linearGradient id="pillowG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e3eaef"/></linearGradient>
+          <radialGradient id="glowG"><stop offset="0" stop-color="#ffb43c" stop-opacity=".95"/><stop offset=".45" stop-color="#ff9d0a" stop-opacity=".55"/><stop offset="1" stop-color="#ff9d0a" stop-opacity="0"/></radialGradient>
+          <filter id="spk" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="5"/><feColorMatrix values="0.5 0 0 0 0  0.5 0 0 0 0  0.5 0 0 0 0  0 0 0 0 1"/></filter>
+          <linearGradient id="usdepth" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".75"/></linearGradient>
+        </defs>
+        <rect class="sky" x="0" y="0" width="1100" height="700"/>
+        <g id="world"><g id="anat"></g><g id="veinL"></g><g id="under"></g><g id="drapeL"></g><g id="dyn"></g></g>
+        <text class="skytxt" x="18" y="690" style="font-size:11px;letter-spacing:.06em">Anterior view · patient supine · head up</text>
+        <g id="fixed"></g>
+      </svg>
+      <div class="tablebar"><b>Back table · CVC kit</b><div class="traygrid" id="tray"></div></div>
+    </div>
+    <aside class="card" id="panel"></aside>
+  </section>
+
+  <section class="recall" id="recallView" hidden>
+    <div class="card">
+      <div class="eyebrow"><span>Memory scaffold</span><span>5 phases · 24 moves</span></div>
+      <h2 class="step-title" style="font-size:26px">Four checkpoints before anything bigger goes in</h2>
+      <div class="handle123">
+        <div class="h123"><b>1</b><span>See the needle tip</span><small>Real-time ultrasound, probe perpendicular, tip in the IJ</small></div>
+        <div class="h123"><b>2</b><span>Dark flash while aspirating</span><small>Stop as soon as dark, non-pulsatile blood enters the syringe</small></div>
+        <div class="h123"><b>3</b><span>See the wire in the vein</span><small>On ultrasound, before the nick and dilator</small></div>
+        <div class="h123"><b>4</b><span>Hold the wire at brown</span><small>Before the catheter enters the skin</small></div>
+      </div>
+      <div class="phasecards" id="phaseCards"></div>
+      <div class="mnem"><small>Wire rule</small><em>Brown is the way out</em> (distal, 16 G: the wire leaves here) · <b>never let go</b> of the wire</div>
+    </div>
+    <div class="card" id="drills"></div>
+  </section>
+
+  <section class="card" id="kit" aria-label="Kit contents">
+    <h2 class="step-title" style="font-size:28px">Everything you need</h2>
+    <div class="kitgrid" id="kitAll"></div>
+  </section>
+
+  <footer>
+    <p><b>* Beta version: errors are possible.</b> This is an educational aid under development and may contain errors or omissions. Anatomy and devices are schematic, generic and not to scale; they are not any manufacturer's product, and port colors, gauges, lengths and kit contents vary. The sequence reflects common practice for adult ultrasound-guided right internal jugular central venous catheter placement. Always follow the device instructions for use, your institution's protocol and your supervising physician.</p>
+  </footer>
+</div>
+<script>
+/* ================= realistic device art (shared by back table + device bench) ================= */
+const GDEFS=`<defs>
+<linearGradient id="gd-dark" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b6670"/><stop offset=".45" stop-color="#2f363d"/><stop offset="1" stop-color="#15191d"/></linearGradient>
+<linearGradient id="gd-gray" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f6f8"/><stop offset=".35" stop-color="#dfe4e8"/><stop offset=".75" stop-color="#c3cbd2"/><stop offset="1" stop-color="#9aa5ae"/></linearGradient>
+<linearGradient id="gd-white" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#eef1f3"/><stop offset="1" stop-color="#c4ccd2"/></linearGradient>
+<linearGradient id="gd-clear" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".95"/><stop offset=".18" stop-color="#eef6fb" stop-opacity=".7"/><stop offset=".6" stop-color="#dcebf4" stop-opacity=".55"/><stop offset="1" stop-color="#a9c2d2" stop-opacity=".85"/></linearGradient>
+<linearGradient id="gd-steel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7f9fa"/><stop offset=".45" stop-color="#b9c3ca"/><stop offset="1" stop-color="#5f6c76"/></linearGradient>
+<linearGradient id="gd-chg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6b373"/><stop offset=".5" stop-color="#e17b2c"/><stop offset="1" stop-color="#a9521a"/></linearGradient>
+<linearGradient id="gd-foam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe2bc"/><stop offset=".5" stop-color="#f6c58a"/><stop offset="1" stop-color="#d9995a"/></linearGradient>
+<linearGradient id="gd-drape" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5f9ccb"/><stop offset="1" stop-color="#3a74a6"/></linearGradient>
+<linearGradient id="gd-foil" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eef1f3"/><stop offset=".4" stop-color="#c3cad0"/><stop offset=".7" stop-color="#e3e7ea"/><stop offset="1" stop-color="#a3adb5"/></linearGradient>
+<linearGradient id="gd-dil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#cfe3f3"/><stop offset="1" stop-color="#86aac6"/></linearGradient>
+<linearGradient id="gd-gown" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fb0d8"/><stop offset="1" stop-color="#3f77a8"/></linearGradient>
+<linearGradient id="gd-glove" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d9c79a"/><stop offset=".45" stop-color="#f5e8c8"/><stop offset="1" stop-color="#cdb98a"/></linearGradient>
+<linearGradient id="gd-blue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fbcef"/><stop offset=".45" stop-color="#2f6fb5"/><stop offset="1" stop-color="#1b4a80"/></linearGradient>
+<linearGradient id="gd-brown" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b57d55"/><stop offset=".45" stop-color="#7b4a2b"/><stop offset="1" stop-color="#4b2914"/></linearGradient>
+<linearGradient id="gd-pink" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc3da"/><stop offset=".45" stop-color="#f27aa6"/><stop offset="1" stop-color="#b9406c"/></linearGradient>
+<linearGradient id="gd-orange" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc98a"/><stop offset=".45" stop-color="#f08a1c"/><stop offset="1" stop-color="#b25e08"/></linearGradient>
+<linearGradient id="gd-cath" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#f1f1ea"/><stop offset="1" stop-color="#b9bcb2"/></linearGradient>
+<linearGradient id="gd-tube" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".9"/><stop offset=".5" stop-color="#dfe8ee" stop-opacity=".75"/><stop offset="1" stop-color="#9fb4c2" stop-opacity=".9"/></linearGradient>
+<linearGradient id="gd-mask" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9e2f5"/><stop offset="1" stop-color="#86b6dc"/></linearGradient>
+<radialGradient id="gd-disc" cx=".45" cy=".4" r=".65"><stop offset="0" stop-color="#d9f1fb"/><stop offset=".7" stop-color="#9fd4ec"/><stop offset="1" stop-color="#6bb7d8"/></radialGradient>
+<linearGradient id="gd-vial" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c8dce8" stop-opacity=".9"/><stop offset=".3" stop-color="#ffffff" stop-opacity=".85"/><stop offset=".7" stop-color="#e3eef5" stop-opacity=".7"/><stop offset="1" stop-color="#9fb8c8" stop-opacity=".9"/></linearGradient>
+<linearGradient id="gd-hoop" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7fb6e8"/><stop offset=".5" stop-color="#2f7ec4"/><stop offset="1" stop-color="#1b4f86"/></linearGradient>
+<pattern id="pt-weave" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 4H8M4 0V8" stroke="#ffffff" stroke-width="1" opacity=".22"/></pattern>
+<pattern id="pt-pores" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.4" fill="#c9884a" opacity=".55"/><circle cx="8" cy="7" r="1" fill="#c9884a" opacity=".45"/></pattern>
+<pattern id="pt-ribs" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M3 0V6" stroke="#000" stroke-width="1" opacity=".12"/></pattern>
+</defs>`;
+
+const P_=(i,inner)=>`<g class="part" data-p="${i}">${inner}</g>`;
+function syr(x0,len,y,h,{fill='#d6ebf7',fillTo=null,stop=null,flange=true}={}){ // generic barrel helper (no parts)
+ return '';}
+function glovePath(x,y,s){ // hand outline, fingers up
+ const f=(dx,dy,w,h)=>`<rect x="${x+dx*s}" y="${y+dy*s}" width="${w*s}" height="${h*s}" rx="${w*s/2}"/>`;
+ return f(2,0,9,40)+f(13,-6,9,46)+f(24,-4,9,44)+f(35,4,8.5,36)+`<rect x="${x}" y="${y+26*s}" width="${44*s}" height="${44*s}" rx="${12*s}"/>`+
+  `<rect x="${x-12*s}" y="${y+34*s}" width="${11*s}" height="${30*s}" rx="${5.5*s}" transform="rotate(-34 ${x-6*s} ${y+48*s})"/>`}
+
+const DEV={
+probe:{name:'Ultrasound probe',short:'US probe',spec:'Linear array · 6–13 MHz',vb:[800,260],
+ note:'Held perpendicular to the skin, transverse across the IJ. In the sterile field it sits inside a sterile sleeve.',
+ art:`${P_(0,`<path d="M30 236 C 92 234 122 176 176 152" fill="none" stroke="#1f2328" stroke-width="16" stroke-linecap="round"/><path d="M30 231 C 92 229 122 171 176 147" fill="none" stroke="#56606a" stroke-width="3" stroke-linecap="round"/>`)}
+ ${P_(1,`<path d="M166 124 L224 112 L224 172 L166 160Z" fill="url(#gd-dark)"/><path d="M180 122 V162 M193 119 V165 M206 116 V168" stroke="#68737d" stroke-width="2.5"/>`)}
+ ${P_(2,`<path d="M220 104 C 300 92 400 88 480 90 L596 92 C 620 92 630 104 630 120 L630 162 C 630 178 620 190 596 190 L480 192 C 400 194 300 190 220 178 Z" fill="url(#gd-gray)" stroke="#7d8892" stroke-width="2"/><path d="M244 112 C 330 102 420 99 590 101" stroke="#fff" stroke-width="5" opacity=".7" fill="none"/><rect x="300" y="128" width="200" height="34" rx="17" fill="#000" opacity=".06"/><text x="400" y="152" text-anchor="middle" font-family="Arial" font-size="17" font-weight="700" fill="#6a7580">L12-4</text>`)}
+ ${P_(3,`<rect x="580" y="80" width="26" height="13" rx="5" fill="#1e7fd6"/><circle cx="593" cy="86.5" r="3.5" fill="#cfe7ff"/>`)}
+ ${P_(4,`<rect x="626" y="96" width="34" height="92" rx="11" fill="url(#gd-dark)"/><rect x="652" y="102" width="8" height="80" rx="4" fill="#8693a0"/>`)}`,
+ parts:[{n:'Cable',d:'Connects the transducer to the console. On the sterile field it stays inside the sleeve.',ax:96,ay:212,lx:100,ly:252},
+ {n:'Strain relief',d:'Flexible collar where the cable enters the housing.',ax:196,ay:140,lx:196,ly:72},
+ {n:'Housing (grip)',d:'Hold it low, near the face, with the hand resting on the patient, and keep it perpendicular to the skin.',ax:400,ay:186,lx:420,ly:236},
+ {n:'Orientation marker',d:'Matches the dot on the screen. Point it to the patient’s right in the transverse view.',ax:593,ay:86,lx:520,ly:40},
+ {n:'Acoustic lens (footprint)',d:'The face that sits on the skin through gel; this is where the beam comes out.',ax:650,ay:142,lx:790,ly:236,ta:'end'}]},
+
+cover:{name:'Sterile probe cover',short:'Probe cover',spec:'Sleeve · bands · sterile gel',vb:[800,260],
+ note:'Gel goes inside the closed end; the assistant lowers the probe in and the sleeve is unrolled over the cable.',
+ art:`${P_(0,`<path d="M150 92 L630 86 Q700 86 714 120 Q700 154 630 154 L150 148Z" fill="url(#gd-clear)" stroke="#8fb0c4" stroke-width="2"/><path d="M230 92 Q238 120 230 148 M320 90 Q330 120 320 150 M410 89 Q418 120 410 151 M500 88 Q510 120 500 152 M580 87 Q588 120 580 153" stroke="#c2d6e2" stroke-width="2" fill="none"/>`)}
+ ${P_(1,Array.from({length:7},(_,i)=>`<ellipse cx="${66+i*13}" cy="120" rx="11" ry="34" fill="#e3eff7" stroke="#8fb0c4" stroke-width="1.5"/>`).join(''))}
+ ${P_(2,`<path d="M632 86 Q700 86 714 120 Q700 154 632 154Z" fill="#cfe4f2" opacity=".75"/><ellipse cx="668" cy="120" rx="22" ry="16" fill="#9ccbe8" opacity=".7"/>`)}
+ ${P_(3,`<ellipse cx="520" cy="212" rx="36" ry="11" fill="none" stroke="#2b6cb0" stroke-width="6"/><ellipse cx="604" cy="218" rx="36" ry="11" fill="none" stroke="#2b6cb0" stroke-width="6"/>`)}
+ ${P_(4,`<rect x="672" y="176" width="116" height="70" rx="6" fill="url(#gd-foil)" stroke="#8b98a3"/><text x="730" y="208" text-anchor="middle" font-family="Arial" font-size="12" font-weight="700" fill="#4a5864">STERILE</text><text x="730" y="226" text-anchor="middle" font-family="Arial" font-size="12" font-weight="700" fill="#4a5864">GEL</text>`)}`,
+ parts:[{n:'Sleeve',d:'Long clear sheath; covers the probe and cable on the sterile field.',ax:400,ay:90,lx:400,ly:52},
+ {n:'Telescoped open end',d:'Unrolls back over the probe and cable.',ax:90,ay:90,lx:20,ly:52,ta:'start'},
+ {n:'Closed end (probe face)',d:'Sterile gel inside here couples the probe face to the sleeve. Smooth out any air bubbles.',ax:690,ay:104,lx:790,ly:52,ta:'end'},
+ {n:'Elastic bands',d:'Hold the sleeve snug over the probe head.',ax:520,ay:204,lx:440,ly:236,ta:'end'},
+ {n:'Sterile gel packet',d:'Some inside the sleeve, more on the skin over the sleeve.',ax:690,ay:186,lx:600,ly:170,ta:'end'}]},
+
+chg:{name:'Chlorhexidine applicator',short:'Chlorhexidine',spec:'Chlorhexidine skin prep',vb:[800,260],
+ note:'Back-and-forth friction scrub for 30 seconds, then let it air-dry completely before the drape goes on.',
+ art:`${P_(4,`<path d="M118 126 L150 56 L176 64 L172 122 L176 186 L150 196 Z" fill="url(#gd-white)" stroke="#9aa5ad" stroke-width="2"/>`)}
+ ${P_(3,`<rect x="166" y="94" width="372" height="62" rx="28" fill="url(#gd-white)" stroke="#9aa5ad" stroke-width="2"/>`)}
+ ${P_(2,`<rect x="226" y="106" width="256" height="38" rx="18" fill="url(#gd-chg)" stroke="#b9661f" stroke-width="1.5"/><rect x="236" y="110" width="236" height="7" rx="3" fill="#fff" opacity=".55"/>`)}
+ ${P_(5,`<rect x="300" y="99" width="112" height="52" rx="4" fill="#ffffff" opacity=".95" stroke="#c9d1d7"/><text x="356" y="121" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#b4561a">2% CHG</text><text x="356" y="140" text-anchor="middle" font-family="Arial" font-size="12" fill="#555">skin prep</text>`)}
+ ${P_(1,`<path d="M536 104 L586 112 L586 138 L536 146Z" fill="url(#gd-white)" stroke="#9aa5ad" stroke-width="2"/>`)}
+ ${P_(0,`<rect x="584" y="68" width="144" height="114" rx="20" fill="url(#gd-foam)" stroke="#c47a2f" stroke-width="2"/><rect x="584" y="68" width="144" height="114" rx="20" fill="url(#pt-pores)"/>`)}`,
+ parts:[{n:'Foam sponge',d:'Scrub with friction for 30 s over a wide area around the site.',ax:656,ay:125,lx:656,ly:226},
+ {n:'Neck',d:'Solution flows from the ampule through the neck into the sponge.',ax:560,ay:125,lx:560,ly:52},
+ {n:'Crushable ampule (tinted solution)',d:'Tint shows where you have prepped. Alcohol gives the fast kill; chlorhexidine gives the lasting effect.',ax:250,ay:128,lx:226,ly:226},
+ {n:'Handle',d:'Hold sponge-down so the solution runs into the sponge.',ax:510,ay:150,lx:470,ly:252},
+ {n:'Squeeze wings',d:'Press to crush the ampule and release the solution.',ax:150,ay:66,lx:120,ly:30},
+ {n:'Label: 2% CHG / 70% IPA',d:'2% chlorhexidine gluconate in 70% isopropyl alcohol. Flammable until dry.',ax:356,ay:101,lx:356,ly:30}]},
+
+drape:{name:'Full-body sterile drape',short:'Drape',spec:'Fenestrated · adhesive border',vb:[800,260],
+ note:'Covers the patient head to toe. Only drape once the chlorhexidine has dried.',
+ art:`${P_(0,`<rect x="30" y="20" width="740" height="220" rx="8" fill="url(#gd-drape)"/><rect x="30" y="20" width="740" height="220" rx="8" fill="url(#pt-weave)"/><path d="M210 20 V240 M590 20 V240 M30 130 H290 M510 130 H770" stroke="#2f6390" stroke-width="2" stroke-dasharray="7 5" opacity=".7"/>`)}
+ ${P_(2,`<ellipse cx="400" cy="130" rx="96" ry="60" fill="#f3e6a6" stroke="#d8c46b" stroke-width="2"/>`)}
+ ${P_(1,`<ellipse cx="400" cy="130" rx="76" ry="44" fill="#f0cfb8" stroke="#c9a27f" stroke-width="2"/>`)}
+ ${P_(3,`<path d="M468 176 L548 200 L536 228 L458 198Z" fill="#ffffff" stroke="#b9c4cc" stroke-width="1.5"/>`)}
+ ${P_(4,`<text x="400" y="54" text-anchor="middle" font-family="Arial" font-size="17" font-weight="700" fill="#eaf4fb">▲ HEAD ▲</text>`)}`,
+ parts:[{n:'Drape body',d:'Maximal barrier: should cover the whole patient.',ax:130,ay:196,lx:130,ly:254},
+ {n:'Fenestration',d:'The window that sits over the prepped site.',ax:400,ay:130,lx:250,ly:96,ta:'end'},
+ {n:'Adhesive border',d:'Seals the window to dry, prepped skin.',ax:492,ay:112,lx:640,ly:96,ta:'start'},
+ {n:'Release liner',d:'Peel to expose the adhesive once the drape is in place.',ax:504,ay:206,lx:640,ly:216,ta:'start'},
+ {n:'Head-end marking',d:'Orients the drape toward the head.',ax:400,ay:48,lx:560,ly:44,ta:'start'}]},
+
+gown:{name:'Gown, gloves, cap & mask',short:'Gown & gloves',spec:'Maximal sterile barrier',vb:[800,260],
+ note:'Hand hygiene, then cap and mask, then sterile gown, then sterile gloves.',
+ art:`${P_(0,`<rect x="30" y="40" width="240" height="190" rx="8" fill="url(#gd-gown)" stroke="#2f5f84" stroke-width="2"/><path d="M110 40 V230 M190 40 V230" stroke="#356b98" stroke-width="2"/><path d="M60 40 C 50 20 80 14 88 30 M240 40 C 250 20 220 14 212 30" stroke="#2f5f84" stroke-width="3" fill="none"/>`)}
+ ${P_(1,`<rect x="30" y="122" width="240" height="22" fill="#eef2f4"/><g fill="#2f8a57"><path d="M40 125 l8 8 l-8 8z M54 125 l8 8 l-8 8z M68 125 l8 8 l-8 8z"/></g><text x="180" y="139" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#2f5f84">STERILE</text>`)}
+ ${P_(2,`<g fill="url(#gd-glove)" stroke="#a89466" stroke-width="1.2">${glovePath(318,46,1.25)}${glovePath(392,58,1.25)}</g>`)}
+ ${P_(3,`<g fill="#f6ecd2" stroke="#a89466" stroke-width="1.2"><rect x="320" y="138" width="54" height="46" rx="5"/><rect x="394" y="150" width="54" height="46" rx="5"/></g><path d="M320 148 H374 M394 160 H448" stroke="#c3b083"/>`)}
+ ${P_(4,`<rect x="510" y="86" width="130" height="80" rx="10" fill="url(#gd-mask)" stroke="#5f93bd" stroke-width="1.5"/><path d="M516 108 H634 M516 126 H634 M516 144 H634" stroke="#5f93bd" stroke-width="1.5"/><path d="M510 96 C 486 96 486 156 510 156 M640 96 C 664 96 664 156 640 156" stroke="#f4f7f9" stroke-width="3" fill="none"/><path d="M528 90 H622" stroke="#9aa5ad" stroke-width="3"/>`)}
+ ${P_(5,`<path d="M676 150 C 670 80 780 80 776 150 Z" fill="#8fbfe2" stroke="#5f93bd" stroke-width="1.5"/><path d="M672 150 Q 726 166 780 150" stroke="#5f93bd" stroke-width="5" fill="none"/><path d="M690 120 Q 726 110 762 120" stroke="#b9d9ef" stroke-width="2" fill="none"/>`)}`,
+ parts:[{n:'Sterile gown',d:'Front from chest to waist and the sleeves count as sterile.',ax:150,ay:80,lx:150,ly:28},
+ {n:'Sterility indicator',d:'Check the indicator has changed before you open the pack.',ax:180,ay:133,lx:150,ly:254},
+ {n:'Sterile gloves',d:'Put on last, after the gown.',ax:400,ay:80,lx:400,ly:28},
+ {n:'Glove cuff',d:'Pulled over the gown cuff so no skin or knit cuff shows.',ax:420,ay:196,lx:420,ly:254},
+ {n:'Surgical mask',d:'Covers nose and mouth; pinch the nose wire.',ax:575,ay:90,lx:575,ly:40},
+ {n:'Cap',d:'Covers all hair.',ax:726,ay:96,lx:726,ly:40}]},
+
+flush:{name:'Saline flush syringe',short:'Saline flush',spec:'0.9% sodium chloride · 10 mL prefilled',vb:[800,240],
+ note:'Used twice: to prime the catheter before insertion, and to aspirate and flush each lumen after the wire is out.',
+ art:`${P_(0,`<rect x="34" y="64" width="16" height="112" rx="5" fill="url(#gd-white)" stroke="#8a949c" stroke-width="1.5"/>`)}
+ ${P_(1,`<rect x="48" y="106" width="206" height="28" fill="url(#gd-white)" stroke="#8a949c" stroke-width="1.5"/><path d="M48 120 H254" stroke="#b3bcc3" stroke-width="2"/>`)}
+ ${P_(3,`<rect x="208" y="84" width="394" height="72" rx="6" fill="url(#gd-clear)" stroke="#8a949c" stroke-width="1.6"/><rect x="270" y="88" width="328" height="64" fill="#cfe6f6" opacity=".55"/><g stroke="#3d4850" stroke-width="1.3">${Array.from({length:11},(_,i)=>`<line x1="${272+i*32}" y1="84" x2="${272+i*32}" y2="${i%5?94:100}"/>`).join('')}</g>`)}
+ ${P_(2,`<rect x="196" y="58" width="14" height="124" rx="4" fill="url(#gd-white)" stroke="#8a949c" stroke-width="1.5"/>`)}
+ ${P_(4,`<rect x="248" y="86" width="24" height="68" rx="3" fill="url(#gd-dark)"/><path d="M254 86 V154 M262 86 V154" stroke="#6a737c" stroke-width="2"/>`)}
+ ${P_(5,`<rect x="330" y="104" width="200" height="40" rx="3" fill="#ffffff" stroke="#2f6fb5" stroke-width="1.2"/><text x="430" y="121" text-anchor="middle" font-family="Arial" font-size="12.5" font-weight="700" fill="#1d4f8a">0.9% Sodium Chloride</text><text x="430" y="138" text-anchor="middle" font-family="Arial" font-size="12" fill="#1d4f8a">10 mL · sterile field</text>`)}
+ ${P_(6,`<rect x="600" y="108" width="34" height="24" fill="url(#gd-white)" stroke="#8a949c" stroke-width="1.5"/>`)}
+ ${P_(7,`<rect x="632" y="98" width="62" height="44" rx="7" fill="url(#gd-white)" stroke="#8a949c" stroke-width="1.5"/><rect x="636" y="98" width="54" height="44" fill="url(#pt-ribs)"/>`)}`,
+ parts:[{n:'Thumb press',d:'Push slowly with a push-pause motion when flushing.',ax:42,ay:70,lx:20,ly:34,ta:'start'},
+ {n:'Plunger rod',d:'Pull back to aspirate, push to flush.',ax:140,ay:130,lx:140,ly:200},
+ {n:'Finger flange',d:'Grip it between index and middle finger.',ax:203,ay:62,lx:230,ly:34,ta:'start'},
+ {n:'Barrel graduations',d:'1 mL marks. A 10 mL barrel generates lower pressure, which is gentler on catheter lumens.',ax:560,ay:88,lx:560,ly:40},
+ {n:'Rubber stopper',d:'Read the volume at its leading edge.',ax:260,ay:150,lx:300,ly:214},
+ {n:'Label',d:'Check the solution and expiry before use.',ax:470,ay:144,lx:480,ly:214},
+ {n:'Luer tip',d:'Twists onto the lumen hub or needleless connector.',ax:617,ay:130,lx:640,ly:200},
+ {n:'Tip cap',d:'Keeps the tip sterile until use.',ax:690,ay:104,lx:760,ly:60,ta:'end'}]},
+
+lido:{name:'Lidocaine 1% with syringe',short:'Lidocaine',spec:'Syringe · 25 G needle · 1% vial',vb:[800,260],
+ note:'Skin wheal at the entry point, then infiltrate along the planned track. Aspirate before each injection.',
+ art:`${P_(0,`<rect x="18" y="80" width="12" height="62" rx="4" fill="url(#gd-white)" stroke="#8a949c"/><rect x="28" y="103" width="112" height="16" fill="url(#gd-white)" stroke="#8a949c"/>`)}
+ ${P_(1,`<rect x="134" y="72" width="10" height="78" rx="3" fill="url(#gd-white)" stroke="#8a949c"/><rect x="142" y="88" width="258" height="46" rx="5" fill="url(#gd-clear)" stroke="#8a949c" stroke-width="1.5"/><rect x="170" y="90" width="18" height="42" fill="url(#gd-dark)"/><g stroke="#3d4850" stroke-width="1.2">${Array.from({length:6},(_,i)=>`<line x1="${200+i*38}" y1="88" x2="${200+i*38}" y2="98"/>`).join('')}</g><rect x="400" y="102" width="22" height="18" fill="url(#gd-white)" stroke="#8a949c"/>`)}
+ ${P_(2,`<path d="M420 94 L474 102 L474 120 L420 128Z" fill="url(#gd-orange)" stroke="#b25e08" stroke-width="1.2"/><path d="M432 97 V125 M444 98 V124 M456 100 V122" stroke="#a65508" stroke-width="1.5" opacity=".6"/>`)}
+ ${P_(3,`<path d="M474 109 L640 110 L652 111 L640 112.5 L474 113Z" fill="url(#gd-steel)" stroke="#6a7680" stroke-width=".8"/>`)}
+ ${P_(4,`<rect x="694" y="40" width="72" height="22" rx="5" fill="url(#gd-blue)"/>`)}
+ ${P_(5,`<rect x="690" y="60" width="80" height="22" rx="3" fill="url(#gd-steel)"/>`)}
+ ${P_(6,`<path d="M694 82 L766 82 L766 98 Q782 104 782 120 L782 236 Q782 248 770 248 L690 248 Q678 248 678 236 L678 120 Q678 104 694 98Z" fill="url(#gd-vial)" stroke="#8fa9b9" stroke-width="1.5"/><rect x="680" y="128" width="100" height="82" fill="#ffffff" stroke="#c9d3da"/><text x="730" y="152" text-anchor="middle" font-family="Arial" font-size="12" font-weight="700" fill="#333">LIDOCAINE</text><text x="730" y="172" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#c0392b">1%</text><text x="730" y="192" text-anchor="middle" font-family="Arial" font-size="11" fill="#333">10 mg/mL</text>`)}`,
+ parts:[{n:'Plunger',d:'Aspirate before injecting to avoid an intravascular dose.',ax:80,ay:111,lx:80,ly:190},
+ {n:'Syringe barrel (5 mL)',d:'2–5 mL is usually enough for skin and track.',ax:270,ay:90,lx:270,ly:40},
+ {n:'Orange hub = 25 G',d:'Fine needle for a painless skin wheal.',ax:446,ay:111,lx:446,ly:190},
+ {n:'Needle',d:'Can double as a finder needle to locate the vein before the larger needle.',ax:560,ay:111,lx:560,ly:60},
+ {n:'Flip-off cap',d:'Flip off, then wipe the stopper with alcohol before drawing up.',ax:730,ay:46,lx:660,ly:30,ta:'end'},
+ {n:'Crimp and rubber stopper',d:'Pierce the stopper to draw up.',ax:730,ay:72,lx:660,ly:84,ta:'end'},
+ {n:'Vial: lidocaine 1%',d:'1% = 10 mg/mL. Usual maximum about 4.5 mg/kg without epinephrine.',ax:730,ay:220,lx:660,ly:236,ta:'end'}]},
+
+needle:{name:'Introducer needle on syringe',short:'18 G needle',spec:'18 G thin-wall · 6.35 cm',vb:[800,240],
+ note:'Advance under real-time ultrasound with gentle negative pressure. Pull back: dark, non-pulsatile blood that aspirates freely.',
+ art:`${P_(0,`<rect x="18" y="66" width="18" height="108" rx="5" fill="url(#gd-white)" stroke="#8a949c" stroke-width="1.5"/><circle cx="27" cy="120" r="8" fill="#dfe5ea" stroke="#5f6a73" stroke-width="2"/><circle cx="27" cy="120" r="3" fill="#2a3138"/>`)}
+ ${P_(1,`<rect x="34" y="106" width="150" height="28" fill="url(#gd-white)" stroke="#8a949c" stroke-width="1.5"/><path d="M34 120 H184" stroke="#9aa5ad" stroke-dasharray="4 3" stroke-width="2"/><rect x="176" y="62" width="12" height="116" rx="4" fill="url(#gd-white)" stroke="#8a949c" stroke-width="1.5"/>`)}
+ ${P_(2,`<rect x="186" y="86" width="290" height="68" rx="6" fill="url(#gd-clear)" stroke="#8a949c" stroke-width="1.6"/><rect x="204" y="88" width="20" height="64" fill="url(#gd-dark)"/><g stroke="#3d4850" stroke-width="1.2">${Array.from({length:6},(_,i)=>`<line x1="${250+i*42}" y1="86" x2="${250+i*42}" y2="96"/>`).join('')}</g>`)}
+ ${P_(3,`<rect x="474" y="108" width="30" height="24" fill="url(#gd-white)" stroke="#8a949c" stroke-width="1.5"/>`)}
+ ${P_(4,`<path d="M502 96 L560 106 L560 134 L502 144Z" fill="url(#gd-pink)" stroke="#b9406c" stroke-width="1.2"/><path d="M514 99 V141 M526 101 V139 M538 103 V137" stroke="#a63a62" stroke-width="1.5" opacity=".5"/>`)}
+ ${P_(5,`<path d="M560 116 L748 116.5 L748 123.5 L560 124Z" fill="url(#gd-steel)" stroke="#5f6c76" stroke-width="1"/>`)}
+ ${P_(6,`<path d="M744 116.5 L776 120 L744 123.5Z" fill="#7f8a93"/><g fill="#3a444d">${[0,1,2,3].map(i=>`<rect x="${722+i*6}" y="117" width="2.5" height="6"/>`).join('')}</g>`)}`,
+ parts:[{n:'Through-valve wire port',d:'Some syringes let the wire pass through the plunger. Commonly the syringe is removed instead and the hub covered with a thumb.',ax:27,ay:120,lx:20,ly:214,ta:'start'},
+ {n:'Plunger',d:'Keep gentle negative pressure as you advance; pull back to confirm free aspiration.',ax:110,ay:120,lx:110,ly:44},
+ {n:'Syringe barrel',d:'Dark, non-pulsatile blood that draws freely means venous. Bright red or pulsatile: stop.',ax:330,ay:88,lx:330,ly:44},
+ {n:'Luer connection',d:'Where the syringe comes off the needle hub.',ax:489,ay:132,lx:470,ly:200},
+ {n:'Pink hub = 18 G',d:'Lumen accepts the 0.032–0.035" guidewire.',ax:530,ay:100,lx:560,ly:60,ta:'start'},
+ {n:'Thin-wall needle shaft',d:'6.35 cm. On ultrasound, follow the tip, not the shaft.',ax:650,ay:124,lx:650,ly:190},
+ {n:'Bevel and echogenic tip',d:'Bevel up. Watch the vein wall tent, then the tip appear inside the lumen.',ax:760,ay:120,lx:790,ly:30,ta:'end'}]},
+
+wire:{name:'J-tip guidewire',short:'Guidewire',spec:'0.032–0.035" · 45–60 cm',vb:[800,260],
+ note:'Feed it with the advancer about 15–20 cm. It should glide. Never let go of it.',
+ art:`${P_(0,`<circle cx="190" cy="130" r="100" fill="none" stroke="url(#gd-hoop)" stroke-width="20"/><circle cx="190" cy="130" r="104" fill="none" stroke="#a8d2f2" stroke-width="3" opacity=".7"/><circle cx="190" cy="130" r="100" fill="none" stroke="#1c2b36" stroke-width="1.5" stroke-dasharray="9 6" opacity=".8"/>`)}
+ ${P_(1,`<rect x="178" y="18" width="24" height="24" rx="4" fill="#1b4f86"/><rect x="178" y="218" width="24" height="24" rx="4" fill="#1b4f86"/>`)}
+ ${P_(2,`<rect x="288" y="118" width="132" height="24" rx="6" fill="url(#gd-clear)" stroke="#7a9ab0" stroke-width="1.5"/>`)}
+ ${P_(3,`<path d="M326 118 Q348 96 370 118Z" fill="url(#gd-white)" stroke="#7a9ab0" stroke-width="1.5"/><path d="M336 112 V118 M348 106 V118 M360 112 V118" stroke="#9db6c7" stroke-width="2"/>`)}
+ ${P_(4,`<line x1="420" y1="130" x2="704" y2="130" stroke="#39444d" stroke-width="3.5"/><g stroke="#0e1114" stroke-width="5"><line x1="470" y1="130" x2="476" y2="130"/><line x1="540" y1="130" x2="546" y2="130"/><line x1="554" y1="130" x2="560" y2="130"/></g>`)}
+ ${P_(5,`<path d="M702 130 C 748 130 756 94 726 90" fill="none" stroke="#39444d" stroke-width="3.5" stroke-linecap="round"/>`)}`,
+ parts:[{n:'Dispenser hoop',d:'Protects and stores the wire.',ax:96,ay:180,lx:30,ly:254,ta:'start'},
+ {n:'Hoop clip',d:'Holds the coiled sheath together.',ax:190,ay:30,lx:250,ly:24,ta:'start'},
+ {n:'J-straightener / advancer',d:'Straightens the J so it enters the needle hub, then advances the wire.',ax:394,ay:142,lx:394,ly:196},
+ {n:'Thumb tab',d:'Push with the thumb to feed the wire out.',ax:348,ay:106,lx:348,ly:70},
+ {n:'Depth marks',d:'Bands show how much wire is in; stop around 15–20 cm for a right IJ.',ax:543,ay:130,lx:580,ly:84},
+ {n:'J-tip',d:'Soft curved leading end; less traumatic to the vessel wall.',ax:740,ay:104,lx:790,ly:52,ta:'end'}]},
+
+scalpel:{name:'Safety scalpel, #11 blade',short:'#11 scalpel',spec:'Disposable · retractable shield',vb:[800,220],
+ note:'A small stab incision beside the wire, sharp edge facing away from the wire.',
+ art:`${P_(0,`<rect x="40" y="90" width="410" height="42" rx="20" fill="url(#gd-blue)" opacity=".9"/><path d="M80 96 V126 M96 96 V126 M112 96 V126 M128 96 V126 M144 96 V126" stroke="#9cc6ef" stroke-width="3" opacity=".7"/>`)}
+ ${P_(1,`<rect x="352" y="80" width="190" height="62" rx="12" fill="#e9f3fa" fill-opacity=".45" stroke="#8fb0c4" stroke-width="2"/><rect x="398" y="70" width="34" height="14" rx="4" fill="#dfe8ee" stroke="#8fb0c4"/>`)}
+ ${P_(2,`<rect x="446" y="98" width="30" height="26" rx="3" fill="url(#gd-steel)"/>`)}
+ ${P_(3,`<path d="M474 94 L506 94 L664 110 L474 128 Z" fill="url(#gd-steel)" stroke="#6a7680" stroke-width="1.2"/><path d="M490 102 L560 104" stroke="#fff" stroke-width="2" opacity=".6"/>`)}
+ ${P_(4,`<path d="M474 128 L664 110" stroke="#ffffff" stroke-width="3"/><path d="M474 128 L664 110" stroke="#ff9d0a" stroke-width="1" opacity=".5"/>`)}
+ ${P_(5,`<circle cx="664" cy="110" r="5" fill="#5f6c76"/>`)}`,
+ parts:[{n:'Handle',d:'Hold it like a pencil.',ax:200,ay:128,lx:200,ly:190},
+ {n:'Safety shield',d:'Slides forward to cover the blade after use.',ax:470,ay:82,lx:430,ly:36,ta:'end'},
+ {n:'Blade mount',d:'Fixed on a disposable scalpel.',ax:461,ay:120,lx:420,ly:190},
+ {n:'#11 blade',d:'Triangular pointed blade for stab incisions.',ax:580,ay:102,lx:600,ly:56},
+ {n:'Cutting edge',d:'Turn it away from the wire so you do not cut it.',ax:600,ay:117,lx:640,ly:190},
+ {n:'Point',d:'Enters the skin right beside the wire; a few millimetres is enough.',ax:664,ay:110,lx:790,ly:140,ta:'end'}]},
+
+dilator:{name:'Tissue dilator',short:'Dilator',spec:'8 Fr · tapered',vb:[800,200],
+ note:'Over the wire with a twisting motion until only the white hub is outside the skin, then out again over the wire.',
+ art:`${P_(0,`<path d="M40 72 L120 78 L120 122 L40 128Z" fill="url(#gd-white)" stroke="#8a949c" stroke-width="1.6"/><path d="M52 60 L72 60 L72 76 M52 140 L72 140 L72 124" stroke="#8a949c" stroke-width="2" fill="#f4f6f8"/><rect x="52" y="60" width="20" height="16" fill="url(#gd-white)" stroke="#8a949c"/><rect x="52" y="124" width="20" height="16" fill="url(#gd-white)" stroke="#8a949c"/>`)}
+ ${P_(2,`<rect x="118" y="88" width="486" height="24" fill="url(#gd-dil)" stroke="#6f93b0" stroke-width="1.3"/>`)}
+ ${P_(3,`<path d="M604 88 L702 97 Q708 100 702 103 L604 112 Z" fill="url(#gd-dil)" stroke="#6f93b0" stroke-width="1.3"/>`)}
+ ${P_(4,`<circle cx="706" cy="100" r="4" fill="#3d5b72"/>`)}
+ ${P_(1,`<line x1="40" y1="100" x2="704" y2="100" stroke="#ffffff" stroke-width="2.5" stroke-dasharray="7 5" opacity=".9"/>`)}`,
+ parts:[{n:'Hub (stays outside)',d:'White hub. Grip and twist here; it stays outside the skin.',ax:80,ay:100,lx:80,ly:180},
+ {n:'Wire lumen',d:'Runs end to end. The wire must stick out of the hub before the tip enters the skin.',ax:300,ay:100,lx:300,ly:52},
+ {n:'Shaft',d:'Goes in all the way, over the wire, with a gentle twist.',ax:450,ay:112,lx:450,ly:170},
+ {n:'Taper',d:'Spreads the tissue gradually along the wire’s path.',ax:650,ay:96,lx:640,ly:52},
+ {n:'Tip',d:'Follows the wire exactly; never advance it without the wire.',ax:706,ay:100,lx:790,ly:170,ta:'end'}]},
+
+cath:{name:'Triple-lumen central venous catheter',short:'Catheter',spec:'7 Fr · 16 cm · 16 / 18 / 18 G',vb:[900,300],
+ note:'Brown is distal and carries the wire.',
+ art:`${P_(4,`<path d="M110 60 C 230 60 290 140 380 146 M110 150 L380 150 M110 240 C 230 240 290 160 380 154" fill="none" stroke="url(#gd-tube)" stroke-width="13"/><path d="M110 60 C 230 60 290 140 380 146" fill="none" stroke="#c9a487" stroke-width="3" opacity=".7"/><path d="M110 150 L380 150" fill="none" stroke="#9cbbe0" stroke-width="3" opacity=".7"/><path d="M110 240 C 230 240 290 160 380 154" fill="none" stroke="#e1e4e6" stroke-width="3"/>`)}
+ ${P_(0,`<rect x="40" y="45" width="72" height="30" rx="5" fill="url(#gd-brown)"/><path d="M50 45 V75 M60 45 V75 M70 45 V75" stroke="#3a1f0e" stroke-width="2" opacity=".5"/><rect x="34" y="49" width="8" height="22" rx="2" fill="#3a1f0e"/>`)}
+ ${P_(1,`<rect x="40" y="135" width="72" height="30" rx="5" fill="url(#gd-blue)"/><path d="M50 135 V165 M60 135 V165 M70 135 V165" stroke="#123a66" stroke-width="2" opacity=".5"/><rect x="34" y="139" width="8" height="22" rx="2" fill="#123a66"/>`)}
+ ${P_(2,`<rect x="40" y="225" width="72" height="30" rx="5" fill="url(#gd-white)" stroke="#8a8f93"/><path d="M50 225 V255 M60 225 V255 M70 225 V255" stroke="#8a8f93" stroke-width="2" opacity=".5"/><rect x="34" y="229" width="8" height="22" rx="2" fill="#8a8f93"/>`)}
+ ${P_(3,`<g font-family="Arial" font-size="11" font-weight="700" text-anchor="middle"><rect x="168" y="56" width="34" height="22" rx="3" fill="url(#gd-white)" stroke="#888" transform="rotate(14 185 67)"/><text x="185" y="71" fill="#7b4a2b" transform="rotate(14 185 67)">16</text><rect x="168" y="139" width="34" height="22" rx="3" fill="url(#gd-white)" stroke="#888"/><text x="185" y="154" fill="#2f6fb5">18</text><rect x="168" y="222" width="34" height="22" rx="3" fill="url(#gd-white)" stroke="#888" transform="rotate(-14 185 233)"/><text x="185" y="237" fill="#555">18</text></g>`)}
+ ${P_(6,`<rect x="392" y="90" width="30" height="120" rx="14" fill="url(#gd-white)" stroke="#9aa3a8" stroke-width="1.5"/><circle cx="407" cy="106" r="6" fill="#c9d5da" stroke="#8b969c" stroke-width="1.5"/><circle cx="407" cy="194" r="6" fill="#c9d5da" stroke="#8b969c" stroke-width="1.5"/>`)}
+ ${P_(5,`<path d="M368 128 L452 138 L452 162 L368 172 Z" fill="url(#gd-white)" stroke="#9aa3a8" stroke-width="1.5"/>`)}
+ ${P_(9,`<path d="M450 143 L846 144 L846 156 L450 157Z" fill="url(#gd-cath)" stroke="#a9ada4" stroke-width="1.2"/><g stroke="#222" stroke-width="1.4">${Array.from({length:7},(_,k)=>{const x=870-25*(10+k);return `<line x1="${x}" y1="${k%5?145:143}" x2="${x}" y2="${k%5?155:157}"/>`}).join('')}</g><text x="${870-250}" y="140" text-anchor="middle" font-family="Arial" font-size="10" font-weight="700" fill="#333">10</text><text x="${870-375}" y="140" text-anchor="middle" font-family="Arial" font-size="10" font-weight="700" fill="#333">15</text>`)}
+ ${P_(10,`<ellipse cx="770" cy="146" rx="5" ry="2.6" fill="#444"/>`)}
+ ${P_(11,`<ellipse cx="818" cy="154" rx="5" ry="2.6" fill="#444"/>`)}
+ ${P_(12,`<path d="M846 144 L868 146 Q876 150 868 154 L846 156Z" fill="#dbeaf6" stroke="#9db6c7"/><circle cx="874" cy="150" r="2.3" fill="#7b4a2b"/>`)}`,
+ parts:[{n:'Distal hub (brown)',d:'16 G, the largest lumen; opens at the tip. The guidewire comes out here. Central pressure, blood, high flow.',ax:76,ay:60,lx:10,ly:-18,ta:'start'},
+ {n:'Medial hub (blue)',d:'18 G; opens on the side between distal and proximal. Often kept for parenteral nutrition.',ax:76,ay:150,lx:10,ly:198,ta:'start'},
+ {n:'Proximal hub (white)',d:'18 G; opens closest to the hub. Blood sampling and medications.',ax:76,ay:240,lx:10,ly:292,ta:'start'},
+ {n:'Slide clamps',d:'One per extension line, printed with its gauge. Clamp any line not in use.',ax:185,ay:67,lx:200,ly:-18,ta:'start'},
+ {n:'Extension lines',d:'Clear lines from each hub to the juncture hub.',ax:300,ay:118,lx:326,ly:-18,ta:'start'},
+ {n:'Juncture hub',d:'Where the three lumens join the single catheter body.',ax:440,ay:160,lx:420,ly:292},
+ {n:'Suture wings',d:'Suture holes for anchoring the hub to skin.',ax:407,ay:100,lx:504,ly:-18,ta:'start'},
+ {n:'Catheter clamp (blue)',d:'Movable. Used with the fastener to hold the catheter at the chosen depth and sutured to the skin. Always outside the skin.',ax:514,ay:124,lx:650,ly:-18,ta:'start'},
+ {n:'Fastener (white)',d:'Snaps onto the catheter clamp to lock it on the catheter. Always outside the skin.',ax:542,ay:166,lx:560,ly:250,ta:'start'},
+ {n:'cm depth marks',d:'Read the number at the skin. Right IJ is usually about 13–15 cm in adults.',ax:620,ay:150,lx:640,ly:292,ta:'start'},
+ {n:'Proximal exit port',d:'Side hole where the proximal (white) lumen opens.',ax:770,ay:146,lx:760,ly:100,ta:'end'},
+ {n:'Medial exit port',d:'Side hole where the medial (blue) lumen opens.',ax:818,ay:154,lx:890,ly:220,ta:'end'},
+ {n:'Distal tip',d:'Soft tip where the distal (brown) lumen opens. Aim for the lower SVC / cavo-atrial junction.',ax:872,ay:150,lx:890,ly:60,ta:'end'}]},
+
+suture:{name:'Suture',short:'Suture',spec:'3-0 nylon or silk · curved cutting needle',vb:[800,240],
+ note:'Anchor the hub through the suture wings, or use a sutureless securement device.',
+ art:`${P_(0,`<rect x="30" y="30" width="300" height="180" rx="10" fill="url(#gd-foil)" stroke="#8b959e" stroke-width="1.5"/><rect x="50" y="50" width="260" height="80" rx="4" fill="#ffffff"/><text x="180" y="82" text-anchor="middle" font-family="Arial" font-size="18" font-weight="700" fill="#2b3a44">3-0 NYLON</text><text x="180" y="108" text-anchor="middle" font-family="Arial" font-size="13" fill="#55636d">3/8 circle · reverse cutting</text>`)}
+ ${P_(1,`<path d="M478 186 C 430 236 404 118 360 172 C 336 202 300 222 262 196" fill="none" stroke="#1a1d20" stroke-width="3"/>`)}
+ ${P_(2,`<rect x="470" y="176" width="20" height="14" rx="3" fill="url(#gd-steel)" transform="rotate(-30 480 183)"/>`)}
+ ${P_(3,`<path d="M482 180 A 124 124 0 0 1 704 150" fill="none" stroke="url(#gd-steel)" stroke-width="8" stroke-linecap="round"/><path d="M486 176 A 120 120 0 0 1 700 148" fill="none" stroke="#ffffff" stroke-width="2" opacity=".6"/>`)}
+ ${P_(4,`<path d="M700 140 L716 160 L696 158Z" fill="#6f7a82"/>`)}`,
+ parts:[{n:'Suture packet',d:'Check size and material before opening onto the field.',ax:180,ay:200,lx:180,ly:232},
+ {n:'Thread',d:'Monofilament nylon or braided silk. Tie snugly around the wing, not tight on the skin.',ax:400,ay:178,lx:420,ly:232},
+ {n:'Swaged end',d:'Thread is fused to the needle here. Grip the needle about two-thirds back from the point.',ax:480,ay:183,lx:560,ly:226,ta:'start'},
+ {n:'Curved needle body',d:'3/8 circle. Follow its curve through the skin.',ax:590,ay:70,lx:590,ly:32},
+ {n:'Point (reverse cutting)',d:'Cutting edge on the outer curve resists tearing through skin.',ax:706,ay:152,lx:790,ly:110,ta:'end'}]},
+
+dressing:{name:'Biopatch + transparent dressing',short:'Dressing',spec:'Chlorhexidine sponge disc · semipermeable film',vb:[800,240],
+ note:'Disc around the catheter at the skin, film over it, labelled with the date.',
+ art:`${P_(0,`<circle cx="130" cy="120" r="82" fill="url(#gd-disc)" stroke="#5aa9c6" stroke-width="2"/><circle cx="130" cy="120" r="64" fill="none" stroke="#ffffff" stroke-width="2" opacity=".6" stroke-dasharray="4 5"/>`)}
+ ${P_(2,`<path d="M130 120 L130 202" stroke="#ffffff" stroke-width="4"/><path d="M130 120 L130 202" stroke="#5aa9c6" stroke-width="1"/>`)}
+ ${P_(1,`<circle cx="130" cy="120" r="10" fill="#f4f8fa" stroke="#5aa9c6" stroke-width="2"/>`)}
+ ${P_(3,`<rect x="280" y="26" width="490" height="188" rx="16" fill="#e3f1fa" fill-opacity=".45" stroke="#8fb3c9" stroke-width="2"/><path d="M320 60 L520 60" stroke="#fff" stroke-width="5" opacity=".6"/>`)}
+ ${P_(4,`<rect x="288" y="34" width="474" height="142" rx="12" fill="none" stroke="#ffffff" stroke-width="12" opacity=".95"/><rect x="288" y="34" width="474" height="142" rx="12" fill="none" stroke="#c9d6de" stroke-width="1"/>`)}
+ ${P_(5,`<path d="M280 104 Q306 120 280 136Z" fill="#f4f8fa" stroke="#8fb3c9" stroke-width="1.5"/>`)}
+ ${P_(6,`<rect x="280" y="180" width="490" height="34" fill="#ffffff" stroke="#8fb3c9" stroke-width="1.5"/><text x="525" y="202" text-anchor="middle" font-family="Arial" font-size="13" fill="#3a5566">DATE · TIME · INITIALS</text>`)}`,
+ parts:[{n:'Chlorhexidine sponge disc',d:'Goes around the catheter at the insertion site, printed side up.',ax:80,ay:70,lx:30,ly:26,ta:'start'},
+ {n:'Center hole',d:'The catheter sits here, at the insertion site.',ax:130,ay:120,lx:30,ly:232,ta:'start'},
+ {n:'Radial slit',d:'Opens to wrap around the catheter; edges should meet.',ax:130,ay:190,lx:224,ly:232,ta:'start'},
+ {n:'Transparent film',d:'Lets you inspect the site. Change every 7 days, or sooner if loose, damp or soiled.',ax:600,ay:110,lx:660,ly:20},
+ {n:'Paper frame',d:'Supports the film while applying; peel it away afterwards.',ax:420,ay:36,lx:420,ly:20},
+ {n:'Catheter notch',d:'Seal the film around the lines so there are no channels.',ax:288,ay:120,lx:330,ly:100,ta:'start'},
+ {n:'Label strip',d:'Write date, time and initials.',ax:600,ay:197,lx:680,ly:234}]}
+};
+const DEV_ORDER=['probe','cover','gown','chg','drape','flush','lido','needle','wire','scalpel','dilator','cath','suture','dressing'];
+
+document.getElementById('gdefs').innerHTML=GDEFS;
+</script>
+<script>
+(function(){
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const f1=n=>(+n).toFixed(1);
+const ROMAN=['I','II','III','IV','V'];
+
+/* ================= geometry (anterior view, patient supine, head up) =================
+   Body surface is drawn top-down; height above the skin (h, cm) is shown obliquely with OB.
+   s = cm along the device path: 0 at the skin entry, + inside the patient, − outside. */
+const PX=18.6, C45=Math.SQRT1_2, OB={x:.45*.085,y:.45*.996};  // height shows as a shift along the vein axis (viewed from above the head)
+const E={x:496,y:300};                       // skin entry, just cephalad to the probe
+const U={x:.085,y:.996};                     // caudal surface direction of the needle (toward ipsilateral nipple)
+const LD={x:(U.x-OB.x)*C45*PX,y:(U.y-OB.y)*C45*PX};   // projected px per cm along the 45° needle line
+const NPXC=Math.hypot(LD.x,LD.y), ANG=Math.atan2(LD.y,LD.x)*180/Math.PI;
+const LINE=s=>({x:E.x+LD.x*s,y:E.y+LD.y*s});
+const NP0=2.1;                                // needle path length to the centre of the IJ (depth ≈ 1.5 cm)
+const PF={x:E.x+U.x*1.485*PX,y:E.y+U.y*1.485*PX};   // probe footprint centre, right over the vein
+const V0=LINE(NP0);
+const IN_PTS=[V0,{x:501,y:360},{x:503.5,y:388},{x:506,y:412},{x:512,y:440},{x:520,y:465},{x:530,y:482},{x:536,y:520},{x:540,y:560},{x:542,y:585},{x:545,y:610},{x:551,y:650},{x:560,y:690},{x:570,y:730}];
+const OUT_PTS=[LINE(-30),{x:472,y:64},{x:456,y:50},{x:420,y:42},{x:360,y:40},{x:280,y:46},{x:170,y:54},{x:20,y:62}];
+function mkTab(pts,s0,dir,k){const t=[{...pts[0],s:s0}];for(let i=1;i<pts.length;i++){const d=Math.hypot(pts[i].x-pts[i-1].x,pts[i].y-pts[i-1].y)/(PX*k);t.push({...pts[i],s:t[i-1].s+dir*d})}return t}
+const TIN=mkTab(IN_PTS,NP0,1,1), TOUT=mkTab(OUT_PTS,-30,-1,.9);
+function interp(T,s,dir){for(let i=1;i<T.length;i++){const a=T[i-1],b=T[i];if((dir>0&&s<=b.s)||(dir<0&&s>=b.s)||i===T.length-1){const t=(s-a.s)/((b.s-a.s)||1);return{x:lerp(a.x,b.x,t),y:lerp(a.y,b.y,t)}}}return T[T.length-1]}
+function track(s){const sB=NP0+1.6;if(s>NP0&&s<sB){const C=LINE(NP0+.8),B=interp(TIN,sB,1),t=(s-NP0)/(sB-NP0),u=1-t;return{x:u*u*V0.x+2*u*t*C.x+t*t*B.x,y:u*u*V0.y+2*u*t*C.y+t*t*B.y}}if(s>=-30&&s<=NP0)return LINE(s);if(s>NP0)return interp(TIN,s,1);return interp(TOUT,s,-1)}
+function trackPath(s0,s1,step=.25){if(s1<=s0)return '';let d='';for(let s=s0;;s+=step){const v=Math.min(s,s1),p=track(v);d+=(d?' L':'M')+f1(p.x)+' '+f1(p.y);if(v>=s1)break}return d}
+function tAngle(s){const a=track(s-.15),b=track(s+.15);return Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI}
+const CAJ_S=TIN[9].s;
+const veinHalf=t=>.3+.15*t;                  // cm half-height of IJ lumen (Trendelenburg distends)
+const sTop=()=>(1.485-veinHalf(V.tilt))/C45, sBot=()=>(1.485+veinHalf(V.tilt))/C45;
+
+/* ================= steps ================= */
+const PHASES=[
+ {name:'Prepare',mn:'<em>Trendelenburg</em>, turn head left · <em>Gown</em>: cap, mask, gown, gloves'},
+ {name:'Sterile field',mn:'Scrub in circles, let dry · Drape · <em>Flush everything</em>: 3 lumens, dilator, needle + syringe · <em>Clamp</em> blue + white (brown open) · Sheath the probe · Numb'},
+ {name:'Access',mn:'Stick under US <em>aspirating</em>: stop at the dark flash · Syringe off, probe down · Wire · Needle out, <em>hold wire</em> · Probe back: wire in IJ'},
+ {name:'Insert',mn:'Nick · Dilate · Dilator out · Load · <em>Grab at brown</em> · Thread over the wire · Pull wire, <em>clamp brown</em>'},
+ {name:'Secure',mn:'<em>Cap</em> all three · Unclamp, aspirate + flush all three · Stitch (2) · Dress'}];
+const CUEW=[['Tilt','Gown'],['Scrub','Drape','Flush','Clamp','Sheath','Numb'],['Stick','Syringe off','Wire','Withdraw','Verify'],['Nick','Dilate','Out','Load','Grab','Thread','Pull'],['Cap','Flush','Stitch','Dress']];
+const STEPS=[
+ {id:'tilt',ph:0,t:'Trendelenburg, head turned left',kind:'click',part:'tilt',cam:[530,300,1.6],fx:'Trendelenburg 10–15° · the right IJ fills',
+  move:'Click the bed control in the position panel.',see:'The bed tips into Trendelenburg and the head turns slightly to the left. Watch the right IJ widen.',
+  imp:'Trendelenburg distends the IJ and lowers the risk of air embolism. Keep head rotation to about 30°.',fin(){S.tilt=1;T.tilt=1}},
+ {id:'gown',ph:0,t:'Hand hygiene & maximal barrier',kind:'click',part:'gown',cam:[530,300,1.6],fx:'Cap · mask · sterile gown · sterile gloves',
+  move:'Click the gown, gloves, cap and mask on the back table.',see:'Hand hygiene, then cap, mask, sterile gown and sterile gloves.',fin(){S.barrier=1}},
+ {id:'scrub',ph:1,t:'Chlorhexidine scrub, then let it dry',kind:'drag',need:'chg',obj:'sponge',cam:[495,300,2.3],fx:'Chlorhexidine drying…',
+  move:'Pick the chlorhexidine applicator, then scrub in circles: drag the sponge round and round over the site, working outward.',see:'The orange tint spreads outward from the site, then it air-dries.',nudge:'Keep going round in circles, working outward.',fin(){S.chg=1;T.chg=1},anim(){S.dry=1;busy(2600);later(2600,()=>S.dry=0)}},
+ {id:'drape',ph:1,t:'Full-body sterile drape',kind:'click',part:'drape',cam:[505,320,1.7],fx:'Head-to-toe drape · window over the site',
+  move:'Click the sterile drape.',see:'The drape covers the patient; the window sits over the prepped right neck.',fin(){S.drape=1;T.drape=1}},
+ {id:'prep',ph:1,t:'Flush everything with saline',kind:'click',part:'flush',cam:[505,320,1.7],fx:'3 lumens, dilator, needle + syringe flushed',
+  move:'Click the saline flush to prime the three catheter lumens, the dilator, and the needle and syringe.',see:'Saline fills all three lumens, the dilator and the needle and syringe, pushing out the air. All clamps are still open.',fin(){S.prep=1;T.fill=1}},
+ {id:'clampPorts',ph:1,t:'Clamp the blue and white lines',kind:'click',part:'clamps',cam:[505,320,1.7],fx:'Blue + white clamped · brown open',
+  move:'In the prep view, click the clamps on the blue and white lines.',see:'Medial (blue) and proximal (white) are clamped now that they are flushed. Distal (brown) stays open for the wire.',
+  imp:'Leave brown open: the guidewire will come out there.',fin(){S.clp=1}},
+ {id:'cover',ph:1,t:'Sheath the probe and place it on the neck',kind:'click',part:'cover',cam:[505,305,2.5],fx:'Probe perpendicular to the skin, across the IJ',
+  move:'Click the sterile probe cover.',see:'The probe goes into the gel-filled sleeve and sits perpendicular to the skin, transverse across the right IJ. The IJ is lateral and compressible; the right CCA is medial and pulsatile.',
+  fin(){S.probe=1;T.probe=1;S.cover=1},anim(){T.comp=1;later(650,()=>T.comp=0);busy(1100)}},
+ {id:'lido',ph:1,t:'Local anesthesia',kind:'drag',need:'lido',obj:'lido',key:'ls',min:-3,max:1.4,goal:v=>v>=.6,cam:[500,285,2.9],fx:'Skin wheal raised · track numbed',
+  move:'Pick the lidocaine and inject it at the entry site.',see:'A skin wheal rises at the entry site and the track is numbed.',
+  nudge:'A little deeper to raise the wheal and numb the track.',fin(){T.wheal=1;S.ls=null},anim(){S.ls=V.ls;T.ls=-3;later(700,()=>S.ls=null)}},
+ {id:'needle',ph:2,t:'Needle into the IJ, aspirating as you go',kind:'drag',need:'needle',obj:'needle',key:'np',min:-1.2,max:3.3,gain:.55,cam:[500,275,2.5],fx:'Dark flash in the syringe · tip inside the IJ',
+  goal:v=>v>=sTop()+.12&&v<=sBot()-.12,
+  move:'Pick the introducer needle (syringe on) and advance it, keeping gentle back-pressure on the plunger. Stop as soon as blood flashes back.',see:'The vein wall tents, then the tip appears inside the IJ and dark, non-pulsatile blood flashes into the syringe. Stop there.',
+  imp:'Keeping back-pressure while you advance takes practice. Bright red or pulsatile blood means the artery: stop, remove the needle and hold pressure. Too far and you go through the back wall.',nudge:'No flash yet. Keep advancing slowly under ultrasound, aspirating.',fin(){S.np=(sTop()+sBot())/2;T.np=S.np;S.syr=1;T.asp=.22;T.pull=.22;S.aspd=1}},
+ {id:'syrOff',ph:2,t:'Remove the syringe, put the probe down',kind:'click',part:'syringe',cam:[495,262,2.6],fx:'Syringe off · probe down',
+  move:'Click the syringe to twist it off the needle.',see:'The ultrasound probe is put down, the syringe comes off the needle hub. The needle does not move.',
+  imp:'Keep the needle still.',fin(){S.syr=0;T.syr=0;S.thumb=0;S.probe=0;T.probe=0},anim(){busy(900)}},
+ {id:'wire',ph:2,t:'Advance the guidewire',kind:'drag',need:'wire',obj:'wire',key:'ws',min:0,max:24,gain:.32,cam:[510,392,1.65],fx:'J-wire down the IJ into the SVC',
+  goal:v=>v>=15&&v<=20,
+  move:'Pick the J-tip guidewire, then drag the advancer to feed the wire through the needle hub.',see:'The J-tip leaves the needle and runs down the IJ and brachiocephalic vein into the SVC.',
+  imp:'It should glide; never force it. Too far and it reaches the heart and causes ectopy. Never let go of the wire.',nudge:'Keep advancing the wire.',fin(){S.ws=17;T.ws=17;S.hoop=0;S.hold=1;S.syr=0;S.thumb=0}},
+ {id:'needleOut',ph:2,t:'Remove the needle, hold the wire',kind:'drag',obj:'needle',key:'np',min:-8,max:99,gain:.45,dir:-1,goal:v=>v<=-.4,cam:[498,248,2.3],fx:'Needle off · hand stays on the wire',
+  move:'Drag the needle back out over the wire.',see:'The needle slides back along the wire and off its free end; your other hand holds the wire at the skin.',imp:'Never let go of the wire.',nudge:'Pull the needle all the way out.',fin(){S.np=null},anim(){S.np=V.np;T.np=-31;S.loadT=performance.now();busy(1800);later(1750,()=>{S.np=null})}},
+ {id:'verify',ph:2,t:'Probe back on: wire inside the IJ',kind:'click',part:'probe',cam:[505,305,2.5],fx:'Wire seen inside the IJ, not the right CCA',
+  move:'Click the ultrasound probe to bring it back and scan the wire.',see:'A bright dot sits inside the IJ, away from the right CCA; the side view shows the wire running down the vein.',
+  imp:'Confirm the wire is in the vein before you nick or dilate.',fin(){S.verified=1;S.probe=1;T.probe=1},anim(){busy(1100)}},
+ {id:'nick',ph:3,t:'Skin nick',kind:'click',part:'scalpel',cam:[500,292,3.3],fx:'Small nick · blade edge away from the wire',
+  move:'Click the #11 scalpel.',see:'The probe is set aside and a small stab incision is made at the wire insertion site.',imp:'Sharp edge facing away from the wire.',
+  fin(){S.nick=1;S.probe=0;T.probe=0},anim(){S.scalShow=1;T.scal=1;later(750,()=>T.scal=0);later(1400,()=>S.scalShow=0);busy(1400)}},
+ {id:'dilate',ph:3,t:'Dilate the tract',kind:'drag',need:'dilator',obj:'dil',key:'ds',min:-1.5,max:2.4,gain:.45,goal:v=>v>=1.9,cam:[490,250,1.7],fx:'Tract dilated',
+  move:'Pick the dilator: it loads onto the free end of the wire. Then drag it in over the wire with a twisting motion to dilate the skin down to the depth of the vein.',see:'The dilator slides down the wire to the skin and dilates the tract down to the vein.',
+  nudge:'Keep twisting it in a little further.',fin(){S.ds=2.2;T.ds=2.2}},
+ {id:'dilOut',ph:3,t:'Remove the dilator',kind:'drag',obj:'dil',key:'ds',min:-3,max:99,gain:.45,dir:-1,goal:v=>v<=-.6,cam:[495,265,2.2],fx:'Dilator out · pressure on the site · wire stays',
+  move:'Drag the dilator back out over the wire.',see:'The dilator comes out; light pressure on the site, the wire stays put.',nudge:'Pull the dilator all the way out.',fin(){S.ds=null}},
+ {id:'load',ph:3,t:'Thread the catheter onto the wire',kind:'click',part:'cath',cam:[470,200,1.3],fx:'Catheter on the wire · wire feeding back up the brown lumen',
+  move:'Click the triple-lumen catheter.',see:'The catheter tip goes onto the free end of the wire and slides down it to the skin; the wire feeds back up the distal (brown) lumen and comes out of the brown hub. See the hub view.',
+  fin(){S.cath=1;S.cs=-1;T.cs=-1},anim(){V.cs=-28;S.loadT=performance.now();busy(2600)}},
+ {id:'grab',ph:3,t:'Grab the wire at the brown hub',kind:'click',part:'brown',cam:[480,150,1.4],fx:'Wire held where it leaves the brown hub',
+  move:'Click the wire where it comes out of the brown (distal) hub.',see:'The wire tail is out of the brown hub and in your hand.',
+  imp:'Never let go of the guidewire.',fin(){S.grab=1}},
+ {id:'thread',ph:3,t:'Advance the catheter over the wire',kind:'drag',obj:'cath',key:'cs',min:-1,max:16,gain:.32,goal:v=>v>=15.6,cam:[500,330,1.25],fx:'Catheter in over the wire',
+  move:'Drag the catheter in over the wire.',see:'The catheter follows the wire from the right IJ through the right brachiocephalic vein into the lower SVC.',
+  nudge:'Keep advancing the catheter.',fin(){S.cs=16;T.cs=16}},
+ {id:'wireOut',ph:3,t:'Remove the guidewire, clamp brown',kind:'click',part:'wireEnd',cam:[490,215,1.6],fx:'Wire out and intact · brown clamped',
+  move:'Click the wire where it leaves the brown hub to pull it out.',see:'Holding the catheter still, the wire comes out whole and the brown line is clamped straight away.',
+  fin(){S.ws=null;S.brcl=1;S.hold=0;S.grab=0},anim(){S.ws=V.ws;T.ws=-40;busy(1300)}},
+ {id:'caps',ph:4,t:'Cap all three hubs',kind:'click',part:'caps',cam:[490,215,1.8],fx:'Needleless caps on brown, blue and white',
+  move:'Click the needleless caps on the back table.',see:'With all three lines clamped, a needleless connector cap goes on each hub: brown, blue and white.',fin(){S.caps=1}},
+ {id:'flushAll',ph:4,t:'Unclamp, aspirate & flush all three',kind:'click',part:'flush',cam:[490,225,1.6],fx:'Blood return from all three, then flushed',
+  move:'Click the saline flush.',see:'Each line is unclamped; dark blood draws back freely through the cap, then the line is flushed with saline.',
+  fin(){S.flushed=1;T.fl=1},anim(){V.fl=0;busy(1800)}},
+ {id:'suture',ph:4,t:'Suture the hub',kind:'click',part:'suture',cam:[505,272,2.6],fx:'Hub sutured to the skin',
+  move:'Click the suture.',see:'Two stitches, one through each suture wing of the catheter hub, anchor the line at the skin.',fin(){S.sut=1;T.sut=1}},
+ {id:'dress',ph:4,t:'Sterile dressing',kind:'click',part:'dressing',cam:[500,285,2.3],fx:'Biopatch + transparent film · dated',
+  move:'Click the dressing.',see:'A Biopatch goes around the catheter at the skin, transparent film goes over it, and it is labelled with the date.',fin(){S.dress=1;T.dress=1}}];
+const IDX={};STEPS.forEach((s,i)=>IDX[s.id]=i);
+const NSTEP=STEPS.length;
+
+/* ================= state ================= */
+let S,T,V,timers=[],dragging=null,cam={x:530,y:300,z:1.6},camT={...cam},follow=true,zoomMul=1;
+const VDEF={tilt:0,probe:0,comp:0,chg:0,drape:0,fill:0,wheal:0,ls:-3,np:-1.2,syr:0,asp:0,ws:0,ds:-1.5,cs:-14,scal:0,fl:0,sut:0,dress:0,sx:430,sy:310,pulse:0,pull:0};
+function reset(){timers.forEach(clearTimeout);timers=[];
+ S={step:0,err:0,t0:Date.now(),picked:null,fb:null,busyUntil:0,ls:null,np:null,ws:null,ds:null,cs:null,scrub:0,fxText:'',fxUntil:0,done:false,wrongs:new Set(),pulseAt:null,pulseT:0};
+ T={...VDEF};V={...VDEF}}
+function busy(ms){S.busyUntil=performance.now()+ms}
+function later(ms,fn){timers.push(setTimeout(fn,ms))}
+const isBusy=()=>performance.now()<S.busyUntil;
+function fx(t,ms=2600){S.fxText=t;S.fxUntil=performance.now()+ms}
+const step=()=>STEPS[S.step];
+
+/* ================= static anatomy ================= */
+function poly(P){return 'M'+P.map(p=>f1(p.x??p[0])+' '+f1(p.y??p[1])).join(' L')}
+function smooth(P){let d=`M${P[0][0]} ${P[0][1]}`;for(let i=1;i<P.length-1;i++){const mx=(P[i][0]+P[i+1][0])/2,my=(P[i][1]+P[i+1][1])/2;d+=` Q${P[i][0]} ${P[i][1]} ${mx} ${my}`}const l=P[P.length-1];return d+` L${l[0]} ${l[1]}`}
+const IJ_DRAW=[[466,60],[467,110],[468,150],[472,195],[477,232],[484,262],[490,290],[V0.x,V0.y],[501,360],[503.5,388],[506,412],[512,440],[520,465],[530,482]];
+const SVC_DRAW=[[530,482],[536,520],[540,560],[542,585]];
+const SUBCL=[[262,430],[340,436],[430,428],[506,412]];
+const LBRACH=[[596,412],[578,440],[554,466],[530,482]];
+const CAROTID=IJ_DRAW.slice(0,13).map(p=>[p[0]+17,p[1]]);
+function vessel(P,w,kind,op=1){const c=kind==='a'?['#9e3a35','#d4574e','#f2a59d']:['#2a5aa0','#4f86d0','#a9c8f0'];const d=smooth(P);
+ return `<g opacity="${op}"><path d="${d}" stroke="#1d2a3a" stroke-width="${w+6}" fill="none" stroke-linecap="round" opacity=".10" transform="translate(1.5 3)" filter="url(#b3)"/><path d="${d}" stroke="${c[0]}" stroke-width="${w+2.4}" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" stroke="${c[1]}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" stroke="${c[2]}" stroke-width="${f1(Math.max(1.4,w*.22))}" fill="none" stroke-linecap="round" opacity=".8" transform="translate(${f1(-w*.18)} 0)"/></g>`}
+/* neck + upper chest silhouette (no face, no skin tone) */
+const BODY='M444 40 C 446 140 444 214 440 258 C 436 294 420 318 392 330 C 340 350 280 358 240 380 C 200 402 184 448 180 520 L 176 900 L 924 900 L 920 520 C 916 448 900 402 860 380 C 820 358 760 350 708 330 C 680 318 664 294 660 258 C 656 214 654 140 656 40 Z';
+const FADE=`<linearGradient id="fadeG" gradientUnits="userSpaceOnUse" x1="0" y1="60" x2="0" y2="720"><stop offset="0" stop-color="#000"/><stop offset=".19" stop-color="#fff"/><stop offset=".8" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient><mask id="fadeM" maskUnits="userSpaceOnUse" x="-1200" y="-800" width="3600" height="3200"><rect x="-1200" y="-800" width="3600" height="3200" fill="url(#fadeG)"/></mask>
+ <linearGradient id="fadeAG" gradientUnits="userSpaceOnUse" x1="0" y1="160" x2="0" y2="440"><stop offset="0" stop-color="#000"/><stop offset=".25" stop-color="#fff"/><stop offset=".8" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient><mask id="fadeA" maskUnits="userSpaceOnUse" x="-1200" y="-800" width="3600" height="3200"><rect x="-1200" y="-800" width="3600" height="3200" fill="url(#fadeAG)"/></mask>
+ <linearGradient id="muscG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:var(--body-lo)" stop-opacity=".55"/><stop offset=".5" style="stop-color:var(--muscle)" stop-opacity=".9"/><stop offset="1" style="stop-color:var(--body-lo)" stop-opacity=".55"/></linearGradient><radialGradient id="bodyG" gradientUnits="userSpaceOnUse" cx="550" cy="330" r="430"><stop offset="0" style="stop-color:var(--body-hi)"/><stop offset=".7" style="stop-color:var(--body-hi)"/><stop offset="1" style="stop-color:var(--body-lo)"/></radialGradient>`;
+function buildAnat(){let a=`<defs>${FADE}</defs><rect x="-1200" y="-800" width="3600" height="3200" style="fill:var(--scene)"/>`;
+ a+=`<g mask="url(#fadeM)">`;
+ a+=`<path d="${BODY}" style="fill:var(--body-sh)" opacity=".28" transform="translate(0 8)" filter="url(#b16)"/>`;
+ a+=`<path d="${BODY}" fill="url(#bodyG)"/><clipPath id="bodyClip"><path d="${BODY}"/></clipPath>`;
+ a+=`<g clip-path="url(#bodyClip)" fill="none" style="stroke:var(--body-lo)">
+  <path d="${BODY}" stroke-width="44" opacity=".55" filter="url(#b16)"/>
+  <path d="M444 250 C 440 296 422 322 392 334" stroke-width="16" opacity=".5" filter="url(#b8)"/><path d="M656 250 C 660 296 678 322 708 334" stroke-width="16" opacity=".5" filter="url(#b8)"/>
+  <path d="M530 402 Q550 416 570 402" stroke-width="2.6" opacity=".9"/>
+ </g>`;
+ a+=`<path d="${BODY}" fill="none" style="stroke:var(--body-line)" stroke-width="1.6"/>`;
+ a+=`</g>`;
+ /* right common carotid (medial to the IJ), fades out behind the sternum */
+ a+=`<g mask="url(#fadeA)">${vessel(CAROTID,9,'a')}</g>`;
+ $('#anat').innerHTML=a}
+let _vk='',_dk='';
+function drawVeinLayer(){const tu=V.tilt,key=tu.toFixed(3);if(key===_vk)return;_vk=key;
+ const ijw=13+9*tu;$('#veinL').innerHTML=`<g mask="url(#fadeA)">${vessel(IJ_DRAW,ijw,'v')}</g>`}
+function drawDrape(){const d=V.drape,key=d.toFixed(3);if(key===_dk)return;_dk=key;if(d<.01){$('#drapeL').innerHTML='';return}
+ const cx=PF.x,cy=PF.y-14,rx=94,ry=82,s=1+(1-d)*.4,hole=`M${f1(cx-rx)} ${f1(cy)} a${rx} ${ry} 0 1 0 ${2*rx} 0 a${rx} ${ry} 0 1 0 ${-2*rx} 0Z`,outer='M-1200 -800 H2400 V2400 H-1200Z';
+ let g=`<g opacity="${f1(Math.min(1,d*1.3))}" transform="translate(${cx} ${cy}) scale(${f1(s)}) translate(${-cx} ${-cy})"><path fill-rule="evenodd" d="${outer} ${hole}" fill="url(#drapeG)"/><path fill-rule="evenodd" d="${outer} ${hole}" fill="url(#pt-weave)" opacity=".7"/>
+ <clipPath id="drClip"><path fill-rule="evenodd" d="${outer} ${hole}"/></clipPath><g clip-path="url(#drClip)">
+ ${[[-150,-60,-420,-260],[150,-50,460,-300],[-140,70,-470,330],[150,80,470,360],[0,-100,-30,-430],[10,100,40,460]].map(([x1,y1,x2,y2])=>`<path d="M${cx+x1} ${cy+y1} Q${cx+(x1+x2)/2+30} ${cy+(y1+y2)/2} ${cx+x2} ${cy+y2}" stroke="#1d4a73" stroke-width="22" fill="none" opacity=".35" filter="url(#b8)"/><path d="M${cx+x1+10} ${cy+y1} Q${cx+(x1+x2)/2+40} ${cy+(y1+y2)/2} ${cx+x2+10} ${cy+y2}" stroke="#9cc6ea" stroke-width="8" fill="none" opacity=".3" filter="url(#b8)"/>`).join('')}
+ <ellipse cx="${cx}" cy="${cy}" rx="${rx+8}" ry="${ry+8}" fill="none" stroke="#0e2d4a" stroke-width="10" opacity=".35" filter="url(#b3)"/></g>
+ <ellipse cx="${cx}" cy="${cy}" rx="${rx+5}" ry="${ry+5}" fill="none" stroke="#f1e3a8" stroke-width="9" opacity=".95"/><ellipse cx="${cx}" cy="${cy}" rx="${rx+1}" ry="${ry+1}" fill="none" stroke="#000" stroke-width="2" opacity=".15"/></g>`;
+ $('#drapeL').innerHTML=g}
+
+/* ================= helpers ================= */
+const rotAt=(p,deg,inner,attrs='')=>`<g transform="translate(${f1(p.x)} ${f1(p.y)}) rotate(${f1(deg)})" ${attrs}>${inner}</g>`;
+function label(ax,ay,lx,ly,txt){if(!$('#lbls').checked)return '';{const f=clamp(1.5/cam.z,.4,1);lx=ax+(lx-ax)*f;ly=ay+(ly-ay)*f}const k=1/cam.z,w=(txt.length*10.4+28)*k,h=34*k;
+ return `<g pointer-events="none"><line class="lbl-line" x1="${f1(ax)}" y1="${f1(ay)}" x2="${f1(lx)}" y2="${f1(ly)}" style="stroke-width:${f1(1.5*k)}"/><circle cx="${f1(ax)}" cy="${f1(ay)}" r="${f1(3*k)}" fill="var(--label-ink)" opacity=".7"/><rect class="lbl-bg" x="${f1(lx-w/2)}" y="${f1(ly-h/2)}" width="${f1(w)}" height="${f1(h)}" rx="${f1(h/2)}" style="stroke-width:${f1(1.2*k)}"/><text class="lbl" x="${f1(lx)}" y="${f1(ly+5.5*k)}" text-anchor="middle" style="font-size:${f1(19*k)}px">${txt}</text></g>`}
+function cue(x,y,r,word,z,arrow){if(!$('#cues').checked)return '';const t=performance.now()/1000,pu=(Math.sin(t*4.2)+1)/2,k=1/z;
+ let g=`<g pointer-events="none"><circle cx="${f1(x)}" cy="${f1(y)}" r="${f1((r+16+pu*12)*k)}" fill="url(#glowG)" opacity="${f1(.55+.4*pu)}"/><circle cx="${f1(x)}" cy="${f1(y)}" r="${f1((r+pu*4)*k)}" class="cue-ring-under" style="stroke-width:${f1(10*k)}"/><circle cx="${f1(x)}" cy="${f1(y)}" r="${f1((r+pu*4)*k)}" class="cue-ring" style="stroke-width:${f1(5*k)}"/>`;
+ if(arrow){const L=70*k,ex=x+arrow.x*(r*k+L),ey=y+arrow.y*(r*k+L),sx=x+arrow.x*(r*k+10*k),sy=y+arrow.y*(r*k+10*k),hx=-arrow.y,hy=arrow.x,h=12*k;
+  g+=`<line class="cue-arrow-under" x1="${f1(sx)}" y1="${f1(sy)}" x2="${f1(ex)}" y2="${f1(ey)}" style="stroke-width:${f1(14*k)}"/><line class="cue-arrow" x1="${f1(sx)}" y1="${f1(sy)}" x2="${f1(ex)}" y2="${f1(ey)}" style="stroke-width:${f1(8*k)}"/><path class="cue-head" d="M${f1(ex+arrow.x*h*1.6)} ${f1(ey+arrow.y*h*1.6)} L${f1(ex+hx*h)} ${f1(ey+hy*h)} L${f1(ex-hx*h)} ${f1(ey-hy*h)}Z"/>`}
+ const tw=(word.length*9.8+26)*k,ty=y-(r+22)*k;
+ g+=`<rect class="cue-tag" x="${f1(x-tw/2)}" y="${f1(ty-13*k)}" width="${f1(tw)}" height="${f1(26*k)}" rx="${f1(13*k)}"/><text class="cue-tagtxt" x="${f1(x)}" y="${f1(ty+5.5*k)}" text-anchor="middle" style="font-size:${f1(16*k)}px">${word}</text></g>`;
+ return g}
+const ldir=(sign=1)=>{const n=NPXC;return{x:sign*LD.x/n,y:sign*LD.y/n}};
+function handG(x,y,txt,k=1){return `<g pointer-events="none" transform="translate(${f1(x)} ${f1(y)}) scale(${f1(k)})"><ellipse cx="0" cy="0" rx="15" ry="11" fill="#a9bcec" stroke="#5a72b8" stroke-width="1.6"/><path d="M-11 -5 q-7 -6 -2 -11 M-3 -9 v-9 M5 -9 v-8" stroke="#5a72b8" stroke-width="5" stroke-linecap="round" fill="none"/>${txt?`<text x="0" y="26" text-anchor="middle" style="font:700 11px var(--f-body);fill:#3c55a0">${txt}</text>`:''}</g>`}
+
+/* devices drawn in the scene (local x = cm along the line × NPXC, + inward) */
+function needleG(np,syr,asp,hoop,thumb,pull=asp){const c=NPXC,hub=-(6.35-np)*c,hl=1.6*c;
+ let g=`<line x1="${f1(hub-hl-7*c)}" y1="0" x2="${f1(-.4*c)}" y2="0" class="hit22"/>`;
+ g+=`<rect x="${f1(hub)}" y="-1.5" width="${f1(-hub)}" height="3" fill="url(#gd-steel)"/><path d="M0 -1.5 L3 0 L0 1.5Z" fill="#7f8a93"/>`;
+ if(np>0)g+=`<line x1="${f1(-np*c)}" y1="0" x2="0" y2="0" stroke="#f1d4c4" stroke-width="3.6" opacity=".55"/>`;
+ g+=`<path d="M${f1(hub-hl)} -6 L${f1(hub)} -2.8 L${f1(hub)} 2.8 L${f1(hub-hl)} 6Z" fill="url(#gd-pink)" stroke="#b9406c" stroke-width=".8"/>`;
+ if(syr>.02){const sl=(1-syr)*-3*c,L0=hub-hl-2,bl=5.2*c,fl=(bl-4)*.85*asp,stp=L0-3-(bl-4)*.85*Math.max(pull,asp),part=step()&&step().id==='syrOff'?'data-part="syringe"':'';
+  g+=`<g opacity="${f1(Math.min(1,syr*1.4))}" transform="translate(${f1(sl)} 0)" ${part}><rect x="${f1(L0-bl-12)}" y="-14" width="${f1(bl+16)}" height="28" fill="transparent"/>
+  <rect x="${f1(L0-2)}" y="-2.5" width="4" height="5" fill="#f3f5f6" stroke="#8a949c" stroke-width=".6"/><rect x="${f1(L0-bl)}" y="-8" width="${f1(bl-2)}" height="16" rx="2.5" fill="url(#gd-clear)" stroke="#8a949c" stroke-width=".8"/>
+  ${fl>1?`<rect x="${f1(L0-2-fl)}" y="-6.5" width="${f1(fl)}" height="13" fill="#4e1020"/>`:''}<rect x="${f1(stp-4)}" y="-7.5" width="4" height="15" fill="url(#gd-dark)"/>
+  <rect x="${f1(stp-4-4.6*c)}" y="-2.6" width="${f1(4.6*c)}" height="5.2" fill="url(#gd-white)" stroke="#8a949c" stroke-width=".6"/><rect x="${f1(stp-8-4.6*c)}" y="-9" width="4.5" height="18" rx="1.5" fill="url(#gd-white)" stroke="#8a949c" stroke-width=".6"/>
+  <rect x="${f1(L0-bl-3)}" y="-12" width="3.5" height="24" rx="1.5" fill="url(#gd-white)" stroke="#8a949c" stroke-width=".6"/>
+  <g stroke="#3d4850" stroke-width=".6">${[1,2,3,4].map(i=>`<line x1="${f1(L0-2-i*(bl-4)/5)}" y1="-8" x2="${f1(L0-2-i*(bl-4)/5)}" y2="-5"/>`).join('')}</g></g>`}
+ if(thumb)g+=`<g transform="translate(${f1(hub-hl-5)} 0)"><ellipse cx="0" cy="0" rx="9" ry="7.5" fill="#a9bcec" stroke="#5a72b8" stroke-width="1.2"/><path d="M-6 -3 q4 -3 8 0" stroke="#5a72b8" stroke-width="1" fill="none"/></g>`;
+ if(hoop)g+=`<rect x="${f1(hub-hl-20)}" y="-4" width="18" height="8" rx="2.5" fill="url(#gd-clear)" stroke="#7a9ab0"/><path d="M${f1(hub-hl-26)} -6 l8 0" stroke="#7a9ab0" stroke-width="3"/><circle cx="${f1(hub-hl-48)}" cy="-30" r="28" fill="none" stroke="url(#gd-hoop)" stroke-width="6"/><circle cx="${f1(hub-hl-48)}" cy="-30" r="28" fill="none" stroke="#bfe0fa" stroke-width="1.2" opacity=".8"/>`;
+ return rotAt(LINE(np),ANG,g,`data-drag="needle" filter="url(#dsh)"`)}
+function lidoG(ls){const c=NPXC,hub=-2.5*c,bl=4.2*c;const g=`<line x1="${f1(hub-bl-4*c)}" y1="0" x2="${f1(-.4*c)}" y2="0" class="hit22"/><line x1="${f1(hub)}" y1="0" x2="0" y2="0" stroke="#8a949c" stroke-width="1.4"/>${ls>0?`<line x1="${f1(-ls*c)}" y1="0" x2="0" y2="0" stroke="#f1d4c4" stroke-width="2.6" opacity=".55"/>`:''}
+ <path d="M${f1(hub-1.1*c)} -4.5 L${f1(hub)} -2 L${f1(hub)} 2 L${f1(hub-1.1*c)} 4.5Z" fill="url(#gd-orange)" stroke="#b25e08" stroke-width=".7"/><rect x="${f1(hub-1.1*c-bl)}" y="-6.5" width="${f1(bl)}" height="13" rx="2" fill="url(#gd-clear)" stroke="#8a949c" stroke-width=".7"/><rect x="${f1(hub-1.1*c-bl+4)}" y="-6" width="4" height="12" fill="url(#gd-dark)"/><rect x="${f1(hub-1.1*c-bl-3.4*c)}" y="-2.2" width="${f1(3.4*c+4)}" height="4.4" fill="url(#gd-white)" stroke="#8a949c" stroke-width=".5"/><rect x="${f1(hub-1.1*c-bl-3.4*c-4)}" y="-8" width="4" height="16" rx="1.5" fill="url(#gd-white)" stroke="#8a949c" stroke-width=".5"/><rect x="${f1(hub-1.1*c-bl-2)}" y="-10" width="3" height="20" rx="1.5" fill="url(#gd-white)" stroke="#8a949c" stroke-width=".5"/>`;
+ return rotAt(LINE(ls),ANG,g,`data-drag="lido" filter="url(#dsh)"`)}
+function probeG(){const ax={x:U.x*100,y:U.y*100},pp={x:-U.y,y:U.x},P=f=>({x:PF.x+ax.x*f,y:PF.y+ax.y*f});
+ const W=[[0,37],[.16,37],[.3,31],[.42,24],[.6,22],[.74,21],[.8,17],[.92,12],[1,9]],wid=f=>{for(let i=1;i<W.length;i++)if(f<=W[i][0]){const t=(f-W[i-1][0])/(W[i][0]-W[i-1][0]),e=(1-Math.cos(t*Math.PI))/2;return W[i-1][1]+(W[i][1]-W[i-1][1])*e}return 9};
+ const fs=Array.from({length:41},(_,i)=>i/40),side=sg=>fs.map(f=>{const p=P(f),w=wid(f)*sg;return[p.x+pp.x*w,p.y+pp.y*w]});
+ const R_=side(1),L_=side(-1).reverse(),outline='M'+R_.concat(L_).map(p=>f1(p[0])+' '+f1(p[1])).join(' L')+'Z';
+ const end=P(1),cab=`M${f1(end.x)} ${f1(end.y)} C ${f1(end.x+ax.x*.4)} ${f1(end.y+ax.y*.4)} ${f1(end.x-60)} ${f1(end.y+70)} ${f1(end.x-170)} ${f1(end.y+66)}`;
+ const srel='M'+side(1).filter((_,i)=>i>=31).concat(side(-1).filter((_,i)=>i>=31).reverse()).map(p=>f1(p[0])+' '+f1(p[1])).join(' L')+'Z';
+ let g=`<rect x="${f1(PF.x-37)}" y="${f1(PF.y-22)}" width="74" height="22" fill="#7fe0ff" opacity="${f1(.18*V.probe)}"/>`;
+ g+=`<g opacity="${f1(V.probe)}" ${step()&&step().id==='verify'?'data-part="probe"':''} filter="url(#dsh)">`;
+ g+=`<path d="${cab}" stroke="#16191c" stroke-width="7.5" fill="none" stroke-linecap="round"/><path d="${cab}" stroke="#5b646d" stroke-width="2" fill="none" stroke-linecap="round" transform="translate(-1.5 -1)"/>`;
+ g+=`<path d="${outline}" fill="url(#probeG)" stroke="#6c7782" stroke-width="1.1"/><path d="${srel}" fill="url(#probeDark)"/>`;
+ [.84,.88,.92,.96].forEach(f=>{const p=P(f),w=wid(f)-1;g+=`<line x1="${f1(p.x-w)}" y1="${f1(p.y)}" x2="${f1(p.x+w)}" y2="${f1(p.y)}" stroke="#14171a" stroke-width="1" opacity=".6"/>`});
+ [.5,.55,.6,.65].forEach(f=>{const p=P(f),w=wid(f)-4;g+=`<line x1="${f1(p.x-w)}" y1="${f1(p.y)}" x2="${f1(p.x+w)}" y2="${f1(p.y)}" stroke="#aab3bb" stroke-width="1.3" opacity=".7"/>`});
+ const hl=fs.filter(f=>f>.04&&f<.78).map(f=>{const p=P(f),w=wid(f)*.42;return f1(p.x-w)+' '+f1(p.y)}).join(' L');g+=`<path d="M${hl}" stroke="#ffffff" stroke-width="4" fill="none" opacity=".75" filter="url(#b1)"/>`;
+ const m=P(.08);g+=`<rect x="${f1(m.x-wid(.08)-3)}" y="${f1(m.y-5)}" width="6" height="10" rx="2" fill="#1e7fd6"/><circle cx="${f1(m.x-wid(.08))}" cy="${f1(m.y)}" r="1.6" fill="#cfe7ff"/>`;
+ g+=`<rect x="${f1(PF.x-37)}" y="${f1(PF.y-4)}" width="74" height="8" rx="3.5" fill="url(#gd-dark)"/><rect x="${f1(PF.x-33)}" y="${f1(PF.y-3.5)}" width="66" height="1.5" rx=".7" fill="#8693a0"/>`;
+ if(S.cover){const off=6,R2=side(1).map((p,i)=>[p[0]+pp.x*off,p[1]+pp.y*off]),L2=side(-1).map(p=>[p[0]-pp.x*off,p[1]-pp.y*off]).reverse();
+  g+=`<path d="M${R2.concat(L2).map(p=>f1(p[0])+' '+f1(p[1])).join(' L')}Z" fill="#dff0fb" fill-opacity=".32" stroke="#9cc4dc" stroke-width="1.1"/><path d="${cab}" stroke="#dff0fb" stroke-opacity=".4" stroke-width="22" fill="none" stroke-linecap="round"/><path d="${cab}" stroke="#9cc4dc" stroke-opacity=".5" stroke-width="22" fill="none" stroke-linecap="round" stroke-dasharray="1 9"/>`;
+  [.2,.7].forEach(f=>{const p=P(f),w=wid(f)+7;g+=`<path d="M${f1(p.x-w)} ${f1(p.y)} Q${f1(p.x)} ${f1(p.y+4)} ${f1(p.x+w)} ${f1(p.y)}" stroke="#2b6cb0" stroke-width="2.6" fill="none" opacity=".9"/>`});
+  g+=`<ellipse cx="${PF.x}" cy="${PF.y}" rx="40" ry="7" fill="#bfe3fa" opacity=".45"/>`}
+ g+=`</g>`;return g}
+/* catheter outside the skin: juncture hub, extension lines with clamps, Luer hubs and needleless caps (local x = outward) */
+function capG(x,y,k=1){return `<g transform="translate(${x} ${y}) scale(${k})"><rect x="0" y="-4.2" width="4.5" height="8.4" rx="1" fill="url(#gd-clear)" stroke="#8fb0c4" stroke-width=".6"/><path d="M1.2 -4.2 V4.2 M2.6 -4.2 V4.2" stroke="#8fb0c4" stroke-width=".5"/><path d="M4.5 -5.4 L11 -5 Q12.4 -4.8 12.4 -3.4 L12.4 3.4 Q12.4 4.8 11 5 L4.5 5.4Z" fill="url(#gd-clear)" stroke="#8fb0c4" stroke-width=".7"/><rect x="5.5" y="-3.4" width="5.5" height="6.8" rx="1.2" fill="#eef4f7" opacity=".9"/><rect x="12.2" y="-3.6" width="2.4" height="7.2" rx="1.1" fill="#7f9bb8" stroke="#5c7894" stroke-width=".5"/><path d="M14.6 -1.6 V1.6" stroke="#2d4256" stroke-width=".6"/></g>`}
+function hubGroup(fl,primed,distCap,wireThru,sut,brCl){
+ const flash=j=>{const p=clamp(fl*3.2-j*.9,0,1);return p>0&&p<1?Math.sin(p*Math.PI):0};
+ const tube=(dd,j,col)=>`<path d="${dd}" fill="none" stroke="#b9c6ce" stroke-width="5"/><path d="${dd}" fill="none" stroke="#eef4f7" stroke-width="3" opacity=".9"/><path d="${dd}" fill="none" stroke="${col}" stroke-width="1.2" opacity=".55"/>${flash(j)>.02?`<path d="${dd}" fill="none" stroke="#7a1f33" stroke-width="2.6" opacity="${f1(flash(j))}"/>`:''}`;
+ const hubL=(x,y,grad,stroke)=>`<g transform="translate(${x} ${y})"><rect x="0" y="-5.5" width="15" height="11" rx="2" fill="url(#${grad})" stroke="${stroke}" stroke-width=".7"/><path d="M4 -5.5 V5.5 M7.5 -5.5 V5.5 M11 -5.5 V5.5" stroke="#000" stroke-opacity=".18" stroke-width="1"/><rect x="14" y="-7" width="3" height="14" rx="1" fill="url(#${grad})" stroke="${stroke}" stroke-width=".7"/></g>`;
+ const clampG=(x,y,a,txt,col,shut)=>`<g transform="translate(${x} ${y}) rotate(${a})"><rect x="-7" y="-8" width="14" height="16" rx="3" fill="url(#gd-white)" stroke="${shut?'#5d6a74':'#9aa5ad'}" stroke-width="${shut?1.2:.8}"/>${shut?`<path d="M-7 0 H7" stroke="#38434c" stroke-width="2.4"/><path d="M-5 -8 L5 -8 L7 -11 L-7 -11Z" fill="#5d6a74"/>`:`<path d="M-7 -2 H7 M-7 2 H7" stroke="#9aa5ad" stroke-width=".8"/>`}<text x="0" y="7" text-anchor="middle" style="font:700 5px Arial;fill:${col}">${txt}</text></g>`;
+ const dB='M18 0 L118 0',dM='M18 -3 C 50 -5 80 -24 112 -30',dP='M18 3 C 50 5 80 24 112 30';
+ let h='';
+ if(wireThru)h+=`<path d="M0 0 L142 0 C 170 0 186 4 214 10" class="wire-o"/><path d="M0 0 L142 0 C 170 0 186 4 214 10" class="wire-i"/>`;
+ h+=tube(dB,0,'#9a6a46')+tube(dM,1,'#5d90d0')+tube(dP,2,'#c9ced2');
+ const bw=!!S.clp&&!S.flushed;h+=clampG(66,0,0,'16','#7b4a2b',brCl&&!S.flushed)+clampG(64,-13,-24,'18','#2f6fb5',bw)+clampG(64,13,24,'18','#555',bw);
+ h+=hubL(118,0,'gd-brown','#4b2914')+hubL(110,-31,'gd-blue','#1b4a80')+hubL(110,31,'gd-white','#8a8f93');
+ if(primed)h+=capG(127,-31)+capG(127,31);
+ if(distCap)h+=capG(135,0);
+ h+=`<path d="M-2 -4.5 L20 -7 L20 7 L-2 4.5Z" fill="url(#gd-white)" stroke="#9aa3a8" stroke-width=".9"/><path d="M5 -6 L5 -17 Q9 -21 13 -17 L13 -6Z M5 6 L5 17 Q9 21 13 17 L13 6Z" fill="url(#gd-white)" stroke="#9aa3a8" stroke-width=".9"/><circle cx="9" cy="-14" r="1.8" fill="#c9d5da"/><circle cx="9" cy="14" r="1.8" fill="#c9d5da"/>`;
+ if(sut>.05)h+=`<g opacity="${f1(sut)}" fill="none" stroke="#1d1f22" stroke-width="1.2"><path d="M9 -14 C 4 -22 14 -26 16 -22 M9 14 C 4 22 14 26 16 22"/><path d="M15 -24 l3 3 m0 -3 l-3 3 M15 20 l3 3 m0 -3 l-3 3" stroke-width="1"/></g>`;
+ return h}
+/* ================= world render ================= */
+function drawWorld(now){const st=step(),z=cam.z;let g='';
+ drawVeinLayer();drawDrape();
+ if($('#lbls').checked){const k=1/z,at=(x,y,t,anchor='start')=>`<text class="anat" x="${x}" y="${y}" text-anchor="${anchor}" style="font-size:${f1(17*k)}px;stroke-width:${f1(4*k)}px">${t}</text>`;
+  g+=at(V0.x-16,V0.y-26,'Right IJ','end')+at(520,272,'Right CCA')}
+ /* chlorhexidine tint, wheal, nick -> under layer */
+ let u='';
+ if(V.chg>.01){const r=30+95*Math.min(1,V.chg/.9);u+=`<circle cx="${PF.x}" cy="${PF.y-12}" r="${f1(r)}" fill="#e8822f" opacity="${f1(.18+.26*V.chg)}"/><circle cx="${PF.x}" cy="${PF.y-12}" r="${f1(r*.6)}" fill="#e8822f" opacity=".12"/>`}
+ if(V.wheal>.01)u+=`<circle cx="${E.x}" cy="${E.y}" r="${f1(7*V.wheal)}" fill="#f5d6c6" stroke="#d9a68c"/>`;
+ if(S.nick)u+=`<path d="M${E.x-5} ${E.y+1} L${E.x+5} ${E.y-1}" stroke="#7a1f1f" stroke-width="2.4"/>`;
+ $('#under').innerHTML=u;
+ /* drape (separate cached layer) */
+ if(false){const s=1+(1-V.drape)*.4;g+=`<g opacity="${f1(Math.min(1,V.drape*1.3))}" transform="translate(${PF.x} ${PF.y-10}) scale(${f1(s)}) translate(${-PF.x} ${-(PF.y-10)})"><path fill-rule="evenodd" d="M-1200 -800 H2400 V2400 H-1200Z M${f1(PF.x-92)} ${f1(PF.y-10)} a92 80 0 1 0 184 0 a92 80 0 1 0 -184 0Z" fill="#3f7fae"/><path fill-rule="evenodd" d="M-1200 -800 H2400 V2400 H-1200Z M${f1(PF.x-92)} ${f1(PF.y-10)} a92 80 0 1 0 184 0 a92 80 0 1 0 -184 0Z" fill="url(#pt-weave)"/><ellipse cx="${PF.x}" cy="${PF.y-10}" rx="96" ry="84" fill="none" stroke="#f3e6a6" stroke-width="8"/></g>`}
+ /* ultrasound probe */
+ if(V.probe>.02){g+=probeG();if(V.probe>.6)g+=label(PF.x+30,PF.y+40,PF.x+180,PF.y+60,S.cover?'Probe ⟂ skin, in sterile sleeve':'Probe ⟂ skin')}
+ /* guidewire */
+ if(S.ws!==null){const tail=V.ws-45,from=S.cath?Math.max(V.cs-16,tail):(S.np!==null&&S.hoop)?V.np-6.35-1.6:Math.max(tail,-40);const d=trackPath(from,V.ws);
+  if(V.ws>from)g+=`<path d="${d}" class="wire-o"/><path d="${d}" class="wire-i"/>`;
+  if(V.ws>NP0+.6){const tp=track(V.ws),an=tAngle(V.ws);g+=rotAt(tp,an,`<path d="M0 0 C 5 0 8 -2.5 7.5 -5.5 C 7 -8.5 3.5 -9.5 1 -8" class="wire-o"/><path d="M0 0 C 5 0 8 -2.5 7.5 -5.5 C 7 -8.5 3.5 -9.5 1 -8" class="wire-i"/>`)}
+  if(!S.cath&&V.ws>4){const p=track(Math.min(V.ws-1.5,13));g+=label(p.x,p.y,p.x-150,p.y+30,'J-tip guidewire')}}
+ /* dilator (follows the wire, hub stays outside) */
+ if(S.ds!==null){const ds=V.ds,d=trackPath(ds-7,ds,.2);g+=`<g data-drag="dil" filter="url(#dsh)"><path d="${d}" class="hit22"/><path d="${d}" stroke="#6f93b0" stroke-width="8.5" fill="none" stroke-linecap="round"/><path d="${d}" stroke="#d6e8f6" stroke-width="5.5" fill="none" stroke-linecap="round"/>`;
+  g+=rotAt(track(ds-7),tAngle(ds-7),`<path d="M0 -6 L-20 -8 L-20 8 L0 6Z" fill="url(#gd-white)" stroke="#8a949c"/><rect x="-16" y="-14" width="7" height="6" fill="#f4f6f8" stroke="#8a949c"/><rect x="-16" y="8" width="7" height="6" fill="#f4f6f8" stroke="#8a949c"/>`)+`</g>`;
+  const p=track(ds-7);g+=label(p.x,p.y,p.x+120,p.y-60,ds>1.8?'Tract dilated':'Dilator (twist)')}
+ /* catheter */
+ if(S.cath){const cs=V.cs,d=trackPath(cs-16,cs,.2);
+  g+=`<g data-drag="cath" filter="url(#dsh)"><path d="${d}" class="hit22"/><path d="${d}" stroke="#a9ada4" stroke-width="8" fill="none" stroke-linecap="round"/><path d="${d}" stroke="#f4f4ef" stroke-width="5.5" fill="none" stroke-linecap="round"/>`;
+  for(let k=10;k<=15;k++){const p=track(cs-k);g+=rotAt(p,tAngle(cs-k),`<line x1="0" y1="${k%5?-2.6:-4}" x2="0" y2="${k%5?2.6:4}" stroke="#222" stroke-width="${k%5?1:1.8}"/>`)}
+  const ph=track(cs-16),ah=tAngle(cs-16)+180;
+  g+=rotAt(ph,ah,hubGroup(V.fl,S.caps,S.caps,S.ws!==null&&V.ws-45<cs-16,V.sut,S.brcl))+`</g>`;
+  }
+ /* needle */
+ if(S.np!==null){g+=needleG(V.np,V.syr,V.asp,S.hoop&&st&&st.id==='wire',S.thumb,V.pull);const p=LINE(V.np-4);g+=label(p.x,p.y,p.x-140,p.y-30,'18 G needle')}
+ if(S.ls!==null){g+=lidoG(V.ls);const p=LINE(V.ls-4);g+=label(p.x,p.y,p.x-130,p.y-30,'Lidocaine, 25 G')}
+ /* hands */
+ if(S.hold&&S.ws!==null&&!S.cath){const p=S.np!==null&&V.np>-.2?LINE(-10.6):LINE(-1.2);g+=handG(p.x+12,p.y,'Hold wire',1/Math.max(1,z*.7));if(st&&st.id==='needleOut'){const q=LINE(V.np-3.2);g+=label(q.x,q.y,q.x+130,q.y-10,'Needle slides back over the wire')}}
+ if(S.cath&&S.grab&&S.ws!==null&&V.ws-45<V.cs-16){const p=track(V.cs-16);const a=(tAngle(V.cs-16)+180)*Math.PI/180;g+=handG(p.x+Math.cos(a)*190-Math.sin(a)*6,p.y+Math.sin(a)*190+Math.cos(a)*6,'Hold wire',1/Math.max(1,z*.7))}
+ /* sponge */
+ if(st&&st.id==='scrub'&&S.picked==='chg'){const x=V.sx,y=V.sy;g+=`<g data-drag="sponge"><circle cx="${f1(x)}" cy="${y}" r="40" fill="transparent"/><rect x="${f1(x+14)}" y="${y-58}" width="20" height="62" rx="9" fill="url(#gd-white)" stroke="#9aa5ad" transform="rotate(35 ${f1(x+24)} ${y-6})"/><rect x="${f1(x-26)}" y="${y-17}" width="52" height="34" rx="9" fill="url(#gd-foam)" stroke="#c47a2f" stroke-width="1.5"/><rect x="${f1(x-26)}" y="${y-17}" width="52" height="34" rx="9" fill="url(#pt-pores)"/></g>`}
+ /* scalpel */
+ if(S.scalShow){const o=1-V.scal,tp={x:E.x+6+o*30,y:E.y-2-o*60};g+=rotAt(tp,-70,`<path d="M0 0 L-30 -5 L-30 3Z" fill="url(#gd-steel)" stroke="#6a7680"/><path d="M0 0 L-30 3" stroke="#fff" stroke-width="1.4"/><rect x="-38" y="-5" width="8" height="9" fill="url(#gd-steel)"/><rect x="-110" y="-6" width="72" height="12" rx="6" fill="url(#gd-blue)"/>`);g+=label(E.x+4,E.y-4,E.x+120,E.y-70,'#11 blade · edge away from wire')}
+ /* dressing */
+ if(V.dress>.02)g+=`<g opacity="${f1(V.dress)}"><circle cx="${E.x}" cy="${E.y}" r="13" fill="url(#gd-disc)" stroke="#5aa9c6"/><circle cx="${E.x}" cy="${E.y}" r="2.5" fill="#f4f8fa"/><rect x="${E.x-50}" y="${E.y-70}" width="100" height="96" rx="10" fill="#e3f1fa" fill-opacity=".35" stroke="#8fb3c9" stroke-width="1.5"/><rect x="${E.x-50}" y="${E.y+16}" width="100" height="10" fill="#fff" opacity=".9"/></g>`;
+ /* success pulse */
+ if(S.pulseAt&&now-S.pulseT<800){const t=(now-S.pulseT)/800;g+=`<circle cx="${f1(S.pulseAt.x)}" cy="${f1(S.pulseAt.y)}" r="${f1((14+50*t)/z)}" fill="none" stroke="#2fd18a" stroke-width="${f1(5*(1-t)/z+.5)}" opacity="${f1(1-t)}"/>`}
+ g+=worldCue(z);
+ $('#dyn').innerHTML=g}
+function cuePoint(){const st=step();if(!st||S.done)return null;
+ if(st.kind==='click'){if((st.part==='wireEnd'||st.part==='brown')&&S.cath){const p=track(V.cs-16),a=(tAngle(V.cs-16)+180)*Math.PI/180;return{x:p.x+Math.cos(a)*180-Math.sin(a)*4,y:p.y+Math.sin(a)*180+Math.cos(a)*4,w:'world'}}
+  if(st.part==='syringe'&&S.np!==null){return{...LINE(V.np-6.35-1.6-2.4),w:'world'}}
+  if(st.part==='probe'&&V.probe>.5)return{x:PF.x+U.x*55,y:PF.y+U.y*55,w:'world',probe:1};return null}
+ if(st.need&&S.picked!==st.need)return null;
+ if(st.obj==='sponge')return{x:V.sx,y:V.sy,w:'world'};
+ if(st.obj==='lido')return{...LINE(V.ls-5),w:'world'};
+ if(st.obj==='needle')return st.id==='needleOut'?{...LINE(V.np-6.35-.5),w:'world'}:{...LINE(V.np-7.8),w:'world'};
+ if(st.obj==='wire')return{...LINE(V.np-6.35-1.4),w:'world'};
+ if(st.obj==='dil')return{...track(V.ds-7.4),w:'world'};
+ if(st.obj==='cath')return{...track(Math.min(V.cs-2,-1.5)),w:'world'};
+ return null}
+function worldCue(z){const st=step();if(!st||S.done||isBusy())return '';const p=cuePoint();if(!p)return '';let extra='';
+ if(st.part==='wireEnd'||st.part==='brown')extra=`<g data-part="${st.part}"><circle cx="${f1(p.x)}" cy="${f1(p.y)}" r="${f1(22/z)}" fill="transparent"/></g>`;
+ if(st.kind==='click')return extra+cue(p.x,p.y,24,st.part==='probe'?'Click: scan':st.part==='syringe'?'Click: syringe off':st.part==='brown'?'Click: grab wire':'Click: pull wire',z);
+ if(st.obj==='sponge'){const C={x:PF.x,y:PF.y-12},r=70,k=1/z,t=performance.now()/600;let arc='';if($('#cues').checked){const a0=t%(2*Math.PI),a1=a0+4.6;arc=`<path d="M${f1(C.x+r*Math.cos(a0))} ${f1(C.y+r*Math.sin(a0))} A${r} ${r} 0 1 1 ${f1(C.x+r*Math.cos(a1))} ${f1(C.y+r*Math.sin(a1))}" fill="none" stroke="#ff9d0a" stroke-width="${f1(6*k)}" stroke-linecap="round" opacity=".85" pointer-events="none"/><circle cx="${f1(C.x+r*Math.cos(a1))}" cy="${f1(C.y+r*Math.sin(a1))}" r="${f1(7*k)}" fill="#ff9d0a" pointer-events="none"/>`}return arc+cue(p.x,p.y,24,'Drag in circles',z)}
+ const a=ldir(st.dir===-1?-1:1);
+ return cue(p.x,p.y,24,st.obj==='wire'?'Drag advancer':'Drag',z,a)}
+
+/* ================= fixed overlays ================= */
+const US={x:872,y:14,w:214,h:150}, SV={x:872,y:172,w:214,h:166}, LP={x:14,y:14,w:312,h:140};
+function drawFixed(now){const st=step();let g='';
+ if(S.step<=0&&!S.done){const tl=V.tilt;g+=`<g data-part="tilt"><rect x="${LP.x}" y="${LP.y}" width="240" height="100" rx="10" class="qc-panel"/><text class="qc-title" x="${LP.x+12}" y="${LP.y+19}">POSITION · BED CONTROL</text><g transform="rotate(${f1(-11*tl)} 134 78)"><rect x="50" y="80" width="170" height="7" rx="3" fill="#8b98a3"/><circle cx="66" cy="68" r="10" fill="#e8bc9a" stroke="#b07f60"/><rect x="78" y="64" width="128" height="14" rx="7" fill="#9ec0de"/></g><line x1="84" y1="92" x2="84" y2="106" stroke="#8b98a3" stroke-width="3"/><line x1="194" y1="92" x2="194" y2="106" stroke="#8b98a3" stroke-width="3"/><text class="qc-lbl" x="${LP.x+228}" y="${LP.y+19}" text-anchor="end">${tl>.5?'Trendelenburg 15°':'Flat'}</text></g>`;
+  if(st&&st.part==='tilt')g+=cue(134,72,46,'Click',1)}
+ /* ultrasound (transverse) — linear probe image */
+ if(V.probe>.02){const o=V.probe,x0=US.x,y0=US.y,w=US.w,hh=US.h,ix=x0+8,iy=y0+18,iw=w-34,ih=hh-28,k=ih/3.6,dep=d=>iy+d*k,cx=ix+iw*.36,ccx=ix+iw*.74;
+  const ry=veinHalf(V.tilt)*k*(1-.82*V.comp);let tip='',ten=0;
+  if(S.np!==null&&V.np>.6){const st0=sTop();if(V.np>st0-.35&&V.np<st0)ten=(V.np-(st0-.35))/.35;const ty=dep(V.np*C45);if(ty<iy+ih-4)tip=`<circle cx="${f1(cx)}" cy="${f1(ty)}" r="3" fill="#fff"/><path d="M${f1(cx)} ${f1(ty+5)} v12" stroke="#fff" stroke-width="1.4" opacity=".35"/>`}
+  const ryy=ry*(1-.4*ten),cyy=dep(1.485)+ry*.4*ten,pr=12.5+1.4*Math.max(0,Math.sin(now/1000*7)),ccy=dep(1.8),wireIn=S.ws!==null&&V.ws>NP0;
+  g+=`<g opacity="${f1(o)}" ${st&&st.id==='verify'?'data-part="probe"':''}><rect x="${x0}" y="${y0}" width="${w}" height="${hh}" rx="10" fill="#14191e" stroke="#2c343c"/>
+  <text x="${x0+10}" y="${y0+13}" style="font:600 9px var(--f-mono);fill:#8fa2ad">L12-4 · D 3.5 cm · GAIN 58</text>
+  <clipPath id="usclip"><rect x="${ix}" y="${iy}" width="${iw}" height="${ih}"/></clipPath><g clip-path="url(#usclip)">
+  <rect x="${ix}" y="${iy}" width="${iw}" height="${ih}" filter="url(#spk)"/><rect x="${ix}" y="${iy}" width="${iw}" height="${ih}" fill="url(#usdepth)"/>
+  <rect x="${ix}" y="${iy}" width="${iw}" height="4" fill="#e6e6e6" opacity=".75"/><rect x="${ix}" y="${f1(dep(.1))}" width="${iw}" height="${f1(.25*k)}" fill="#cfcfcf" opacity=".22"/>
+  <path d="M${ix} ${f1(dep(.42))} Q${f1(ix+iw*.5)} ${f1(dep(.3))} ${ix+iw} ${f1(dep(.48))} L${ix+iw} ${f1(dep(.95))} Q${f1(ix+iw*.5)} ${f1(dep(.8))} ${ix} ${f1(dep(.9))}Z" fill="#8e8e8e" opacity=".28"/>
+  ${[0,1,2,3,4].map(i=>`<path d="M${ix} ${f1(dep(.45+i*.1))} Q${f1(ix+iw*.5)} ${f1(dep(.33+i*.1))} ${ix+iw} ${f1(dep(.51+i*.1))}" stroke="#bdbdbd" stroke-width=".8" fill="none" opacity=".35"/>`).join('')}
+  <rect x="${f1(ccx-14)}" y="${f1(ccy+pr)}" width="28" height="${f1(ih)}" fill="#ffffff" opacity=".07"/>
+  <ellipse cx="${f1(cx)}" cy="${f1(cyy)}" rx="${f1(ry*1.55+5)}" ry="${f1(Math.max(1.5,ryy))}" fill="#040404" stroke="#d0d0d0" stroke-width="1.3"/>
+  <circle cx="${f1(ccx)}" cy="${f1(ccy)}" r="${f1(pr)}" fill="#040404" stroke="#efefef" stroke-width="3"/>${tip}
+  ${wireIn?`<circle cx="${f1(cx+2)}" cy="${f1(cyy+1)}" r="3.4" fill="#fff"/><path d="M${f1(cx+2)} ${f1(cyy+6)} v10" stroke="#fff" opacity=".3"/>`:''}${S.cath&&V.cs>NP0?`<circle cx="${f1(cx+2)}" cy="${f1(cyy+1)}" r="6" fill="none" stroke="#fff" stroke-width="2"/>`:''}</g>
+  <circle cx="${ix+7}" cy="${iy+8}" r="3" fill="#1e7fd6"/>
+  <g style="font:600 8.5px var(--f-mono);fill:#8fa2ad">${[0,1,2,3].map(d=>`<line x1="${ix+iw+3}" y1="${f1(dep(d))}" x2="${ix+iw+9}" y2="${f1(dep(d))}" stroke="#8fa2ad"/>${d?`<text x="${ix+iw+12}" y="${f1(dep(d)+3)}">${d}</text>`:''}`).join('')}</g>
+  <text x="${f1(cx-6)}" y="${f1(cyy+ry+13)}" style="font:700 10px Arial;fill:#ffd666">IJ</text><text x="${f1(ccx)}" y="${f1(ccy+pr+13)}" text-anchor="middle" style="font:700 10px Arial;fill:#ff8a80">CCA</text>
+  <text x="${x0+10}" y="${y0+hh-3}" style="font:500 8.5px var(--f-mono);fill:#a8bcc4">${st&&st.id==='verify'&&S.verified?'WIRE IN IJ ✓':'TRANSVERSE · PROBE ⟂ SKIN'}</text></g>`}
+ /* side view (sagittal through the probe) */
+ const showSide=(V.probe>.3||S.np!==null||S.ds!==null||(S.cath&&V.cs>0)||(S.ws!==null&&!S.cath))&&!S.done&&S.step<IDX.caps;
+ if(showSide){const x0=SV.x,y0=SV.y,w=SV.w,hh=SV.h,k=26,sk=y0+44,xp=x0+128,xe=xp-1.485*k,vc=sk+1.485*k,vh=veinHalf(V.tilt)*k;
+  const P2=s=>s<=NP0?{x:xe+s*C45*k,y:sk+s*C45*k}:{x:xe+NP0*C45*k+(s-NP0)*k,y:vc};
+  const path2=(a,b)=>{let d='';for(let s=a;;s+=.2){const v=Math.min(s,b),p=P2(v);d+=(d?' L':'M')+f1(p.x)+' '+f1(p.y);if(v>=b)break}return d};
+  g+=`<g><clipPath id="svclip"><rect x="${x0}" y="${y0}" width="${w}" height="${hh}" rx="8"/></clipPath><rect x="${x0}" y="${y0}" width="${w}" height="${hh}" rx="8" class="qc-panel"/><g clip-path="url(#svclip)">
+  <rect x="${x0}" y="${sk}" width="${w}" height="${hh}" fill="#efd498"/><rect x="${x0}" y="${sk}" width="${w}" height="5" fill="#d99678"/><rect x="${x0}" y="${sk+16}" width="${w}" height="${f1(vc-vh-sk-22)}" fill="#c8665e" opacity=".55"/>
+  <rect x="${x0}" y="${f1(vc-vh-3)}" width="${w}" height="${f1(2*vh+6)}" fill="#6a5d86"/><rect x="${x0}" y="${f1(vc-vh)}" width="${w}" height="${f1(2*vh)}" fill="#5c1528"/><text x="${x0+8}" y="${f1(vc+4)}" style="font:700 10px var(--f-body);fill:#ffd9d9">IJ</text>
+  ${V.probe>.05?`<g opacity="${f1(V.probe)}"><rect x="${xp-3}" y="${sk}" width="6" height="${f1(vc-sk+vh+18)}" fill="#62d6ff" opacity=".28"/><rect x="${xp-10}" y="${y0+8}" width="20" height="${sk-y0-8}" rx="4" fill="url(#gd-gray)" stroke="#7d8892"/><rect x="${xp-10}" y="${sk-4}" width="20" height="5" fill="#2f363d"/></g>`:''}`;
+  if(S.ws!==null){const a=Math.max(-3,V.ws-30);g+=`<path d="${path2(Math.max(a,-3),V.ws)}" stroke="#2f373f" stroke-width="1.8" fill="none"/>`}
+  if(S.ds!==null&&V.ds>-1.5){g+=`<path d="${path2(Math.max(V.ds-7,-2),V.ds)}" stroke="#86aac6" stroke-width="5" fill="none" stroke-linecap="round"/>`}
+  if(S.cath&&V.cs>-1){g+=`<path d="${path2(Math.max(V.cs-16,-3),V.cs)}" stroke="#bfc3b9" stroke-width="5" fill="none" stroke-linecap="round"/><path d="${path2(Math.max(V.cs-16,-3),V.cs)}" stroke="#f4f4ef" stroke-width="3" fill="none" stroke-linecap="round"/>`}
+  if(S.np!==null){const tp=P2(Math.min(V.np,NP0+2)),tip={x:xe+V.np*C45*k,y:sk+V.np*C45*k},hub={x:xe+(V.np-6.35)*C45*k,y:sk+(V.np-6.35)*C45*k};g+=`<line x1="${f1(hub.x)}" y1="${f1(hub.y)}" x2="${f1(tip.x)}" y2="${f1(tip.y)}" stroke="#55606a" stroke-width="2.4"/><circle cx="${f1(tip.x)}" cy="${f1(tip.y)}" r="2.2" fill="#ffd666"/>`}
+  if(S.ls!==null){const tip={x:xe+V.ls*C45*k,y:sk+V.ls*C45*k},hub={x:xe+(V.ls-2.5)*C45*k,y:sk+(V.ls-2.5)*C45*k};g+=`<line x1="${f1(hub.x)}" y1="${f1(hub.y)}" x2="${f1(tip.x)}" y2="${f1(tip.y)}" stroke="#8a949c" stroke-width="1.6"/>`}
+  g+=`</g><text class="qc-title" x="${x0+10}" y="${y0+16}" style="fill:#3b4a58">SIDE VIEW · DEPTH</text><text x="${x0+w-8}" y="${sk-6}" text-anchor="end" style="font:600 9.5px var(--f-mono);fill:#5d6b7c">skin</text><text x="${x0+w-8}" y="${y0+hh-6}" text-anchor="end" style="font:600 9.5px var(--f-mono);fill:#5d6b7c">head ← → heart</text></g>`}
+ /* panel at left: prep / syringe / hub */
+ const showPrep=S.step>=IDX.prep&&S.step<=IDX.clampPorts+1&&!S.cath, showSyr=st&&((st.id==='needle'&&S.picked==='needle')||st.id==='syrOff'), showHub=S.cath&&S.step<=IDX.flushAll, wireOutHub=S.ws!==null&&V.ws-45<V.cs-16;
+ if(showSyr){const x0=LP.x,y0=LP.y+110,bx=x0+64,bw=180,pull=Math.max(V.pull,V.asp),mL=bw/5.4,stop=bx+bw-12-pull*5*mL,blood=V.asp;
+  g+=`<g><rect x="${x0}" y="${y0}" width="${LP.w}" height="${LP.h}" rx="10" class="qc-panel"/><text class="qc-title" x="${x0+12}" y="${y0+19}">SYRINGE · ASPIRATE WHILE ADVANCING</text>
+  <rect x="${bx}" y="${y0+52}" width="${bw}" height="40" rx="6" fill="url(#gd-clear)" stroke="#8a949c" stroke-width="1.5"/>${blood>.01?`<rect x="${f1(bx+bw-12-blood*5*mL)}" y="${y0+55}" width="${f1(blood*5*mL)}" height="34" rx="3" fill="#4a0e1d"/><rect x="${f1(bx+bw-12-blood*5*mL)}" y="${y0+56}" width="${f1(blood*5*mL)}" height="5" fill="#8a2a3c" opacity=".6"/>`:''}
+  <g stroke="#3d4850" stroke-width="1">${[0,1,2,3,4,5].map(i=>`<line x1="${f1(bx+bw-12-i*mL)}" y1="${y0+52}" x2="${f1(bx+bw-12-i*mL)}" y2="${y0+(i?60:64)}"/>${i?`<text x="${f1(bx+bw-12-i*mL)}" y="${y0+48}" text-anchor="middle" style="font:600 9px var(--f-mono);fill:${i===1?'#c2303a':'#5d6b7c'}">${i}</text>`:''}`).join('')}</g>
+  <line x1="${f1(bx+bw-12-mL)}" y1="${y0+50}" x2="${f1(bx+bw-12-mL)}" y2="${y0+94}" stroke="#c2303a" stroke-width="1.5" stroke-dasharray="3 2"/>
+  <rect x="${f1(stop)}" y="${y0+54}" width="9" height="36" rx="2" fill="url(#gd-dark)"/><rect x="${f1(stop-150)}" y="${y0+66}" width="150" height="12" fill="url(#gd-white)" stroke="#8a949c"/>
+  <rect x="${f1(stop-158)}" y="${y0+46}" width="10" height="52" rx="3" fill="url(#gd-white)" stroke="#8a949c"/>${blood<.05?`<path d="M${f1(stop-176)} ${y0+72} h-0 l10 -6 v12z" fill="#c2303a"/><text x="${f1(stop-182)}" y="${y0+60}" text-anchor="middle" style="font:700 9px var(--f-mono);fill:#c2303a">PULL</text>`:''}
+  <rect x="${bx-6}" y="${y0+40}" width="6" height="64" rx="2" fill="url(#gd-white)" stroke="#8a949c"/><rect x="${bx+bw}" y="${y0+66}" width="14" height="12" fill="url(#gd-white)" stroke="#8a949c"/><path d="M${bx+bw+14} ${y0+64} L${bx+bw+40} ${y0+68} L${bx+bw+40} ${y0+76} L${bx+bw+14} ${y0+80}Z" fill="url(#gd-pink)" stroke="#b9406c"/><line x1="${bx+bw+40}" y1="${y0+72}" x2="${x0+LP.w-6}" y2="${y0+72}" stroke="#55606a" stroke-width="3"/>
+  <text class="qc-lbl" x="${x0+LP.w/2}" y="${y0+126}" text-anchor="middle">${blood>.15?'Dark, non-pulsatile flash: tip in the vein. Stop.':'Gentle back-pressure, no blood yet'}</text></g>`;
+  }
+ if(showPrep||showHub){const x0=showHub?1100-LP.w-14:LP.x,y0=showHub?350:LP.y+110,PH=showPrep?212:LP.h,hx=x0+250,hy=y0+76;
+  g+=`<g${showPrep?` transform="translate(${x0} ${y0}) scale(1.3) translate(${-x0} ${-y0})"`:''}><rect x="${x0}" y="${y0}" width="${LP.w}" height="${PH}" rx="10" class="qc-panel"/><text class="qc-title" x="${x0+12}" y="${y0+19}">${showPrep?'CATHETER PREP':'HUB VIEW · OUTSIDE THE PATIENT'}</text>
+  <line x1="${hx}" y1="${hy}" x2="${x0+LP.w-6}" y2="${hy}" stroke="#a9ada4" stroke-width="8"/><line x1="${hx}" y1="${hy}" x2="${x0+LP.w-6}" y2="${hy}" stroke="#f4f4ef" stroke-width="5"/>`;
+  const fl=V.fl,flash=j=>{const p=clamp(fl*3.2-j*.9,0,1);return p>0&&p<1?Math.sin(p*Math.PI):0};
+  const L=(d,j,col)=>`<path d="${d}" fill="none" stroke="#c7d1d6" stroke-width="6"/><path d="${d}" fill="none" stroke="${col}" stroke-width="2" opacity=".8"/>${flash(j)>.02?`<path d="${d}" fill="none" stroke="#7a1f33" stroke-width="4" opacity="${f1(flash(j))}"/>`:''}`;
+  let h=L('M-34 0 L-182 0',0,'#c9a487')+L('M-34 -3 C -80 -6 -120 -40 -172 -48',1,'#9cbbe0')+L('M-34 3 C -80 6 -120 40 -172 48',2,'#e1e4e6');
+  h+=`<rect x="-204" y="-8" width="22" height="16" rx="3" fill="url(#gd-brown)"/><rect x="-194" y="-56" width="22" height="16" rx="3" fill="url(#gd-blue)"/><rect x="-194" y="40" width="22" height="16" rx="3" fill="url(#gd-white)" stroke="#8a8f93"/>`;
+  const pcl=(x,y,a,shut,col)=>`<g transform="translate(${x} ${y}) rotate(${a})"><rect x="-9" y="-11" width="18" height="22" rx="3.5" fill="url(#gd-white)" stroke="${shut?'#4f5b64':'#9aa5ad'}" stroke-width="${shut?1.6:1}"/>${shut?`<path d="M-9 0 H9" stroke="#2f3a42" stroke-width="3.4"/><path d="M-7 -11 L7 -11 L9 -15 L-9 -15Z" fill="${col}"/>`:`<path d="M-9 -3 H9 M-9 3 H9" stroke="#9aa5ad" stroke-width="1"/>`}</g>`;
+  const bwc=!!S.clp&&!S.flushed,brc=!!S.brcl&&!S.flushed,ckp=st&&st.part==='clamps';
+  h+=pcl(-110,0,0,brc,'#7b4a2b')+`<g ${ckp?'data-part="clamps"':''}><rect x="-130" y="-50" width="40" height="100" fill="transparent"/>`+pcl(-112,-30,-33,bwc,'#2f6fb5')+pcl(-112,30,33,bwc,'#6b7277')+`</g>`;
+  h+=`<text x="-92" y="-38" style="font:700 9px var(--f-mono);fill:#2f6fb5">${bwc?'CLAMPED':'OPEN'}</text><text x="-92" y="48" style="font:700 9px var(--f-mono);fill:#5d6b7c">${bwc?'CLAMPED':'OPEN'}</text><text x="-206" y="22" style="font:700 9px var(--f-mono);fill:#7b4a2b">${brc?'CLAMPED':'OPEN'}</text>`;
+  if(S.caps)h+=`<g transform="scale(-1.3 1.3)">${capG(149,-37)+capG(149,37)+capG(157,0)}</g>`;
+  h+=`<rect x="-30" y="-25" width="15" height="50" rx="7" fill="url(#gd-white)" stroke="#9aa3a8"/><path d="M2 -5 L-34 -11 L-34 11 L2 5Z" fill="url(#gd-white)" stroke="#9aa3a8"/><rect x="10" y="-9" width="9" height="18" rx="2" fill="url(#gd-blue)"/><rect x="19" y="-7" width="8" height="14" rx="2" fill="url(#gd-white)" stroke="#999"/>`;
+  g+=`<g transform="translate(${hx} ${hy})">${h}</g>`;
+  if(showPrep&&V.fill>.02)g+=`<g transform="translate(${hx} ${hy})" opacity="${f1(V.fill)}" pointer-events="none"><path d="M-34 0 L-182 0 M-34 -3 C -80 -6 -120 -40 -172 -48 M-34 3 C -80 6 -120 40 -172 48" fill="none" stroke="#9fd0f0" stroke-width="3" stroke-dasharray="200" stroke-dashoffset="${f1(200*(1-V.fill))}"/></g>`;
+  g+=`<text class="qc-lbl" x="${hx-206}" y="${hy-13}" style="font-size:10px">DISTAL</text>`;
+  if(showPrep){const dy=y0+152,dx0=x0+150,dx1=x0+300;g+=`<rect x="${dx0-26}" y="${dy-7}" width="26" height="14" rx="3" fill="url(#gd-white)" stroke="#8a949c"/><rect x="${dx0}" y="${dy-4}" width="${dx1-dx0-26}" height="8" fill="url(#gd-dil)" stroke="#6f93b0"/><path d="M${dx1-26} ${dy-4} L${dx1} ${dy} L${dx1-26} ${dy+4}Z" fill="url(#gd-dil)" stroke="#6f93b0"/>${V.fill>.02?`<line x1="${dx0}" y1="${dy}" x2="${f1(dx0+(dx1-dx0)*V.fill)}" y2="${dy}" stroke="#4fa8e0" stroke-width="2.5"/>`:''}${V.fill>.95?`<circle cx="${dx1+3}" cy="${dy+5}" r="2.4" fill="#4fa8e0"/>`:''}<text class="qc-lbl" x="${dx0-30}" y="${dy+3}" text-anchor="end" style="font-size:10px">DILATOR</text>`}
+  if(showPrep){const ny=y0+176,nx0=x0+190,nx1=x0+300;g+=`<rect x="${nx0-58}" y="${ny-8}" width="40" height="16" rx="3" fill="url(#gd-clear)" stroke="#8a949c"/><path d="M${nx0-18} ${ny-6} L${nx0} ${ny-3} L${nx0} ${ny+3} L${nx0-18} ${ny+6}Z" fill="url(#gd-pink)" stroke="#b9406c"/><rect x="${nx0}" y="${ny-1.5}" width="${nx1-nx0}" height="3" fill="url(#gd-steel)"/>${V.fill>.02?`<rect x="${nx0-56}" y="${ny-6}" width="${f1(36*V.fill)}" height="12" fill="#9fd0f0" opacity=".8"/>`:''}${V.fill>.95?`<circle cx="${nx1+3}" cy="${ny+4}" r="2.4" fill="#4fa8e0"/>`:''}<text class="qc-lbl" x="${x0+12}" y="${ny+3}" style="font-size:10px">SYRINGE + NEEDLE</text>`;
+   g+=`<text class="qc-lbl" x="${x0+LP.w/2}" y="${y0+PH-6}" text-anchor="middle" style="font-size:10.5px">${V.fill>.6?(S.clp?'all flushed · blue + white clamped · brown open':'all flushed · clamps still open'):'unflushed'}</text>`}
+  if(showPrep&&st&&st.part==='clamps')g+=cue(hx-112,hy,34,'Click: clamp',1);
+  if(showHub){if(S.ws!==null&&wireOutHub){g+=`<line x1="${hx-204}" y1="${hy}" x2="${x0+4}" y2="${hy}" class="wire-o"/><line x1="${hx-204}" y1="${hy}" x2="${x0+4}" y2="${hy}" class="wire-i"/><g data-part="${st&&st.id==='wireOut'?'wireEnd':'brown'}"><rect x="${x0+2}" y="${hy-24}" width="44" height="48" fill="transparent"/></g>`;if(S.grab)g+=handG(x0+24,hy-2,'')}
+   g+=`<text class="qc-lbl" x="${x0+LP.w/2}" y="${y0+LP.h-8}" text-anchor="middle" style="font-size:10.5px">${S.ws!==null&&wireOutHub?'Wire leaves through the DISTAL (brown) hub':S.ws!==null?'Wire feeding up the brown lumen…':S.flushed?'Unclamped, aspirated + flushed through the caps':S.caps?'All three capped, still clamped':S.brcl?'Wire out · brown clamped':''}</text>`;
+   }
+  g+=`</g>`}
+ /* banners */
+ const ect=S.ws!==null&&V.ws>20&&!S.cath;
+ if(ect)g+=`<g pointer-events="none"><rect x="380" y="560" width="340" height="34" rx="17" fill="#c2303a"/><text x="550" y="582" text-anchor="middle" class="fx-text">Ectopy on the monitor: pull the wire back</text></g>`;
+ if(now<S.fxUntil){let txt=S.fxText;if(S.dry){const left=Math.max(0,Math.ceil((S.fxUntil-now)/2600*30));txt=`Chlorhexidine drying… ${left} s`}
+  const w=txt.length*8.4+40;g+=`<g pointer-events="none"><rect class="fx-banner" x="${f1(550-w/2)}" y="604" width="${f1(w)}" height="36" rx="18" opacity=".95"/><text class="fx-text" x="550" y="627" text-anchor="middle">${txt}</text></g>`}
+ $('#fixed').innerHTML=g}
+
+/* ================= camera ================= */
+function setCam(){const st=step();if(follow&&st&&!S.done){const [x,y,z]=st.cam;camT={x,y,z:z*zoomMul}}else camT={x:560,y:420,z:.66*zoomMul}}
+function applyCam(dt){const r=Math.min(1,dt*4.5);cam.x+=(camT.x-cam.x)*r;cam.y+=(camT.y-cam.y)*r;cam.z+=(camT.z-cam.z)*r;
+ $('#world').setAttribute('transform',`translate(${f1(550-cam.x*cam.z)} ${f1(350-cam.y*cam.z)}) scale(${cam.z.toFixed(3)})`);$('#zRead').textContent=cam.z.toFixed(1)+'×'}
+$('#zIn').onclick=()=>{zoomMul=Math.min(2.5,zoomMul*1.2);setCam()};$('#zOut').onclick=()=>{zoomMul=Math.max(.5,zoomMul/1.2);setCam()};
+$('#zAuto').onclick=()=>{follow=true;$('#zAuto').setAttribute('aria-pressed','true');$('#zAll').setAttribute('aria-pressed','false');zoomMul=1;setCam()};
+$('#zAll').onclick=()=>{follow=false;$('#zAll').setAttribute('aria-pressed','true');$('#zAuto').setAttribute('aria-pressed','false');zoomMul=1;setCam()};
+
+/* ================= loop ================= */
+let last=performance.now();
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+ for(const k in T){if(dragging&&dragging.key===k)continue;const r=Math.min(1,dt*((k==='cs'||k==='ds'||k==='np')&&S.loadT&&now-S.loadT<2600?1.9:6));V[k]+=(T[k]-V[k])*r}
+ if(S.ws!==null&&T.ws<-20&&V.ws<-12)S.ws=null;
+ if(!$('#simView').hidden){applyCam(dt);drawWorld(now);drawFixed(now)}
+ requestAnimationFrame(frame)}
+
+/* ================= back table ================= */
+DEV.caps={name:'Needleless connectors (caps)',short:'Caps',spec:'',vb:[400,200],art:`${[0,1,2].map(i=>`<g transform="translate(${80+i*120} 100) rotate(-90) scale(7.2)">${capG(-7,0)}</g>`).join('')}`,parts:[]};
+const TRAY=['probe','gown','chg','drape','flush','cover','lido','needle','wire','scalpel','dilator','cath','caps','suture','dressing'];
+$('#tray').innerHTML=TRAY.map(id=>{const d=DEV[id];return `<button class="ttile" data-tool="${id}" title="${d.name}"><svg viewBox="0 0 ${d.vb[0]} ${d.vb[1]}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${d.art}</svg><span>${d.short}</span></button>`}).join('');
+$$('#tray .ttile').forEach(b=>b.onclick=()=>pickTool(b.dataset.tool,b));
+function onTable(){const st=step();return !!(st&&!S.done&&((st.kind==='click'&&TRAY.includes(st.part))||(st.kind==='drag'&&st.need&&S.picked!==st.need)))}
+function updTray(){const st=step();$$('#tray .ttile').forEach(b=>{const id=b.dataset.tool;const want=st&&!S.done&&((st.kind==='click'&&st.part===id&&!(id==='probe'&&V.probe>.5&&false))||(st.kind==='drag'&&st.need===id&&S.picked!==id));b.classList.toggle('glow',!!want)})}
+
+/* ================= interaction ================= */
+const PARTNAME={clamps:'Clamps',caps:'Caps',syringe:'Syringe',tilt:'Bed control',brown:'Brown hub',wireEnd:'Guidewire',needle:'Needle',lido:'Lidocaine syringe',dil:'Dilator',cath:'Catheter',sponge:'Chlorhexidine sponge',plunger:'Plunger',probe:'Ultrasound probe'};
+function wrong(name,el){S.err++;S.wrongs.add(S.step);S.fb={c:'bad',t:`<strong>${name}:</strong> not this step. ${$('#cues').checked?'Follow the glowing circle.':'Think about what comes next.'}`};if(el){el.classList.remove('wrong');void el.offsetWidth;el.classList.add('wrong')}renderPanel()}
+function pickTool(id,el){if(S.done||isBusy())return;const st=step();
+ if(st.kind==='click'&&st.part===id)return complete();
+ if(st.kind==='drag'&&st.need===id&&S.picked!==id){S.picked=id;
+  if(id==='lido'){S.ls=-3;V.ls=T.ls=-3}
+  if(id==='needle'){S.np=-1.2;V.np=T.np=-1.2;S.syr=1;V.syr=T.syr=1;V.asp=T.asp=0;V.pull=T.pull=.14;S.thumb=0}
+  if(id==='wire'){S.thumb=0;S.ws=V.np-.2;V.ws=T.ws=S.ws;S.hoop=1}
+  if(id==='dilator'){S.ds=-1.5;V.ds=-31;T.ds=-1.5;S.loadT=performance.now();busy(2200);fx('Dilator loaded onto the wire',2200)}
+  if(id==='chg'){V.sx=T.sx=PF.x+40;V.sy=T.sy=PF.y-12;S.scrub=0;S.lastAng=null}
+  S.fb={c:'',t:`Now ${st.obj==='sponge'?'scrub with the sponge':'drag it'}, following the glowing circle.`};renderPanel();updTray();return}
+ if(st.kind==='drag'&&st.need===id&&S.picked===id)return;
+ wrong(DEV[id].name,el)}
+const svg=$('#scene');
+function worldPt(e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform($('#world').getScreenCTM().inverse())}
+function fixedPt(e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())}
+svg.addEventListener('pointerdown',e=>{if(S.done||isBusy())return;const st=step();
+ const part=e.target.closest('[data-part]'),dr=e.target.closest('[data-drag]');
+ if(part){e.preventDefault();const id=part.dataset.part;if(st.kind==='click'&&st.part===id)complete();else if(!(id==='wireEnd'||id==='brown')||st.kind==='click')wrong(PARTNAME[id]||id);return}
+ if(dr){const id=dr.dataset.drag;const ok=st.kind==='drag'&&(st.obj===id||(st.obj==='wire'&&id==='needle'))&&(!st.need||S.picked===st.need);
+  if(!ok){wrong(PARTNAME[id]||id);return}
+  e.preventDefault();svg.setPointerCapture(e.pointerId);svg.classList.add('dragging');
+  const key=st.obj==='sponge'?'sx':st.key,inFixed=st.obj==='plunger',p=inFixed?fixedPt(e):worldPt(e);dragging={key,start:p,v0:V[key],inFixed}}});
+svg.addEventListener('pointermove',e=>{if(!dragging)return;const st=step(),p=dragging.inFixed?fixedPt(e):worldPt(e);
+ if(dragging.key==='sx'){const C={x:PF.x,y:PF.y-12},dx=p.x-C.x,dy=p.y-C.y,r=Math.hypot(dx,dy),k=r>115?115/r:1;V.sx=T.sx=C.x+dx*k;V.sy=T.sy=C.y+dy*k;
+  if(r>14){const ang=Math.atan2(dy,dx);if(S.lastAng!=null){let d=ang-S.lastAng;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;S.scrub+=Math.abs(d)}S.lastAng=ang}
+  T.chg=V.chg=Math.min(1,S.scrub/(4*Math.PI))*.9;if(S.scrub>=4*Math.PI){endDrag(e);complete()}return}
+ let dv;if(dragging.key==='asp')dv=-(p.x-dragging.start.x)/167;else{const n=ldir(1);dv=((p.x-dragging.start.x)*n.x+(p.y-dragging.start.y)*n.y)/NPXC*(st.gain||1)*2.2}
+ let mx=st.max,mn=st.min;if(st.id==='needleOut'||st.id==='dilOut')mx=dragging.v0;if(st.id==='wire')mn=V.np-.2;
+ const v=clamp(dragging.v0+dv,mn,mx);V[dragging.key]=T[dragging.key]=v;
+ if(st.id==='lido')T.wheal=V.wheal=clamp((v-.1)/.5,0,1);
+ if(st.id==='needle'&&st.goal(v)){endDrag(e);complete()}});
+function endDrag(e){if(!dragging)return;try{svg.releasePointerCapture(e.pointerId)}catch(_){}svg.classList.remove('dragging');const k=dragging.key;dragging=null;return k}
+svg.addEventListener('pointerup',e=>{if(!dragging)return;const st=step();const k=endDrag(e);if(k==='sx'){S.fb={c:'',t:st.nudge};renderPanel();return}
+ const v=V[k];if(st.goal(v))return complete();
+ let msg=st.nudge,c='';
+ if(st.id==='needle'&&v>sBot()-.12){msg='Through the back wall: withdraw slowly until the tip is back inside the IJ.';c='bad'}
+ if(st.id==='wire'&&v>20){msg='Ectopy: pull the wire back a little.';c='bad'}
+ S.fb={c,t:msg};renderPanel()});
+svg.addEventListener('pointercancel',e=>endDrag(e));
+
+function complete(){const st=step();const cp=cuePoint();st.fin();if(st.anim)st.anim();
+ if(st.kind==='click')busy(Math.max(S.busyUntil-performance.now(),700));
+ if(cp&&cp.w==='world'){S.pulseAt=cp;S.pulseT=performance.now()}else{S.pulseAt=st.obj==='plunger'||st.part==='tilt'||st.part==='brown'?null:{x:PF.x,y:PF.y};S.pulseT=performance.now()}
+ fx(st.fx||st.t);S.fb={c:'ok',t:`<strong>✓ ${st.t}.</strong>`};
+ S.step++;S.picked=null;if(S.step>=NSTEP){S.done=true;S.tEnd=Date.now()}
+ setCam();renderPanel();updTray()}
+
+/* ================= panel ================= */
+function renderPanel(){const el=$('#panel');
+ const list=`<details><summary>All ${NSTEP} steps</summary><div class="steplist">${PHASES.map((ph,p)=>`<h4>${ROMAN[p]} · ${ph.name}</h4><ol>${STEPS.map((s,i)=>s.ph===p?`<li class="${i<S.step?'done':i===S.step?'cur':''}"><span class="n">${i+1}</span><span>${s.t}</span></li>`:'').join('')}</ol>`).join('')}</div></details>`;
+ if(S.done){const secs=Math.round((S.tEnd-S.t0)/1000);
+  el.innerHTML=`<div class="eyebrow"><span>Complete</span><span>${NSTEP} / ${NSTEP}</span></div><div class="prog"><i style="width:100%"></i></div><h2 class="step-title">Line in and secured</h2>
+  <div class="stats"><div class="stat"><b>${NSTEP-S.wrongs.size}</b><small>clean steps</small></div><div class="stat"><b>${S.err}</b><small>wrong moves</small></div><div class="stat"><b>${Math.floor(secs/60)}:${String(secs%60).padStart(2,'0')}</b><small>time</small></div></div>
+  ${S.wrongs.size?`<div class="feedback bad"><strong>Review:</strong> ${[...S.wrongs].sort((a,b)=>a-b).map(i=>`${i+1}. ${STEPS[i].t}`).join(' · ')}</div>`:`<div class="feedback ok"><strong>Clean run.</strong> Turn off the glow cue and try it from memory.</div>`}
+  <div class="row"><button class="btn primary" id="again">Run again</button><button class="btn" id="goRecall">Go to Recall</button><button class="btn" id="back">← Step back</button></div>${list}`;
+  $('#again').onclick=restart;$('#goRecall').onclick=()=>showTab('recall');$('#back').onclick=stepBack;return}
+ const st=step(),ph=PHASES[st.ph];let move=st.move;if(st.need&&S.picked===st.need)move=move.replace(/^Pick[^,]*, then /,'').replace(/^Pick[^.]*\. /,'').replace(/^./,c=>c.toUpperCase());
+ el.innerHTML=`<div class="eyebrow"><span>${ROMAN[st.ph]} · ${ph.name}</span><span>Step ${S.step+1} / ${NSTEP}</span></div><div class="prog"><i style="width:${S.step/NSTEP*100}%"></i></div>
+ <h2 class="step-title">${st.t}</h2><div class="move">${move}</div><p class="see">${st.see}</p>${st.imp?`<div class="imp"><b>Important</b>${st.imp}</div>`:''}
+ <div class="feedback ${S.fb?S.fb.c:''}">${S.fb?S.fb.t:($('#cues').checked?(onTable()?'Pick the glowing item on the back table.':'Follow the glowing circle.'):'Cues are off: work it out from memory.')}</div>
+ <div class="mnem"><small>Phase ${ROMAN[st.ph]} memory line</small>${ph.mn}</div>
+ <div class="row"><button class="btn" id="back" ${S.step?'':'disabled'}>← Step back</button><button class="btn" id="restart2">Restart</button></div>${list}`;
+ $('#back').onclick=stepBack;$('#restart2').onclick=restart}
+function rebuild(n){reset();for(let i=0;i<n;i++){STEPS[i].fin();S.step=i+1}Object.assign(V,T);S.done=n>=NSTEP;if(S.done)S.tEnd=Date.now();setCam();renderPanel();updTray()}
+function stepBack(){const n=Math.max(0,(S.done?NSTEP:S.step)-1),e=S.err,w=S.wrongs,t0=S.t0;rebuild(n);S.err=e;S.wrongs=w;S.t0=t0;renderPanel()}
+function restart(){rebuild(0)}
+$('#restart').onclick=restart;$('#cues').onchange=()=>{document.body.classList.toggle('nocue',!$('#cues').checked);renderPanel()};
+
+/* ================= tabs ================= */
+function showTab(t){$('#tab-practice').setAttribute('aria-selected',t==='practice');$('#tab-recall').setAttribute('aria-selected',t==='recall');
+ $('#simView').hidden=t!=='practice';$('#recallView').hidden=t!=='recall';if(t==='recall')renderDrill();window.scrollTo({top:0})}
+$('#tab-practice').onclick=()=>showTab('practice');$('#tab-recall').onclick=()=>showTab('recall');
+
+/* ================= recall ================= */
+$('#phaseCards').innerHTML=PHASES.map((p,i)=>`<div class="pc"><div class="eyebrow"><span>${ROMAN[i]} · ${p.name}</span></div><p>${p.mn}</p></div>`).join('');
+const FACTS=[
+ ['The guidewire exits through which catheter port?',['Distal (brown, 16 G)','Medial (blue, 18 G)','Proximal (white, 18 G)','Any open port'],'The distal lumen runs to the tip, so the wire comes out of the brown hub. Leave it uncapped when you prime the catheter.'],
+ ['How long do you scrub with chlorhexidine?',['30 seconds, then let it dry','5 seconds','2 minutes, then blot dry','No scrub; just paint it on'],'Friction scrub for 30 s, then let it air-dry completely before draping.'],
+ ['Why use Trendelenburg for an IJ line?',['Distends the vein and lowers air-embolism risk','Moves the right CCA medially','Reduces pneumothorax risk','Improves ultrasound resolution'],'Trendelenburg raises venous pressure in the neck: a bigger target and less chance of drawing in air.'],
+ ['How should the probe sit for a transverse IJ view?',['Perpendicular to the skin, across the vein','Flat along the vein','Tilted 45° toward the head','Anywhere, as long as there is gel'],'Perpendicular and transverse gives a true short-axis view of the IJ beside the right CCA.'],
+ ['Typical insertion depth for a right IJ catheter in an adult?',['≈13–15 cm','≈18–20 cm','≈8–10 cm','≈22–24 cm'],'Right IJ is shorter to the cavo-atrial junction; left IJ usually needs about 2–3 cm more.'],
+ ['What does a good aspiration look like?',['Dark, non-pulsatile blood that draws freely','Bright red, pulsatile blood','Clear fluid','Air bubbles'],'Bright red or pulsatile means the artery: stop, remove the needle and hold pressure.'],
+ ['When do you confirm the wire is in the vein?',['On ultrasound, before the skin nick and dilator','After the catheter is in','Only if it feels wrong','Never; the flash is enough'],'Dilating an artery is the disaster this check prevents.'],
+ ['With the #11 blade, the sharp edge faces:',['Away from the wire','Toward the wire','Toward the patient’s head','It doesn’t matter'],'Facing away avoids cutting the wire.'],
+ ['Which ultrasound finding identifies the IJ (vs. the right CCA)?',['Compresses with light probe pressure','Round with a thick wall','Pulsatile','Smaller than the right CCA'],'IJ: larger, oval, compressible, lateral. Right CCA: round, thick-walled, pulsatile, medial.'],
+ ['Maximal sterile barrier precautions include:',['Cap, mask, sterile gown, sterile gloves, full-body drape','Sterile gloves and a small drape','Mask and gloves only','Gown and gloves only'],'All five are part of the central line insertion bundle.'],
+ ['Before the catheter tip enters the skin, you must:',['See and hold the wire at the brown hub','Remove the wire','Flush the distal port','Clamp the distal port'],'If the wire is not held at the hub it can be carried into the patient.'],
+ ['Right after removing the guidewire:',['Check it is intact; clamp the brown line','Suture the hub','Flush only the medial port','Remove the drape'],'Then cap all three hubs, unclamp, aspirate and flush each one.'],
+ ['Where is a hubbed catheter sutured?',['Through the suture wings of the hub','Through the extension lines','Around the catheter body under the skin','It is not sutured'],'Two stitches through the hub wings anchor it at the skin.']];
+let DR='next';const tally={next:[0,0],facts:[0,0]};const RC={ph:-1,cue:0,forder:[],fpos:0};
+function newOrder(){const idx=STEPS.map((s,i)=>i).filter(i=>RC.ph<0||STEPS[i].ph===RC.ph);RC.order={idx,pool:shuffle(idx),done:[],err:0}}newOrder();
+function renderDrill(){const el=$('#drills');
+ const chips=`<div class="seg">${[['next','What comes next?'],['order','Put the steps in order'],['cue','Cue cards'],['facts','Key facts']].map(([k,n])=>`<button class="chipbtn" data-d="${k}" aria-pressed="${DR===k}">${n}</button>`).join('')}</div>`;
+ if(DR==='next'){const i=Math.floor(Math.random()*(NSTEP-1)),ans=i+1;const opts=shuffle([ans,...shuffle(STEPS.map((s,k)=>k).filter(k=>k!==ans&&k!==i&&Math.abs(k-ans)<=5)).slice(0,3)]);
+  el.innerHTML=`${chips}<div class="eyebrow"><span>Choose the next step</span><span>${tally.next[0]} / ${tally.next[1]} correct</span></div><div class="qbox"><small>You have just done step ${i+1}</small><div class="q">${STEPS[i].t}</div><small>${ROMAN[STEPS[i].ph]} · ${PHASES[STEPS[i].ph].name}</small></div>
+  <div class="opts">${opts.map(k=>`<button class="opt" data-k="${k}">${STEPS[k].t}</button>`).join('')}</div><div id="dfb"></div>`;
+  $$('.opt').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;tally.next[1]++;if(k===ans)tally.next[0]++;$$('.opt').forEach(x=>{x.disabled=true;if(+x.dataset.k===ans)x.classList.add('right')});if(k!==ans)b.classList.add('wrongpick');
+   $('#dfb').innerHTML=`<div class="feedback ${k===ans?'ok':'bad'}"><strong>${ans+1}. ${STEPS[ans].t}.</strong> ${STEPS[ans].imp||STEPS[ans].see}</div><div class="row" style="margin-top:8px"><button class="btn primary" id="nx">Next question</button></div>`;$('#nx').onclick=renderDrill})}
+ if(DR==='order'){const o=RC.order,fin=o.done.length===o.idx.length;
+  el.innerHTML=`${chips}<div class="eyebrow"><span>Tap the steps in order</span><span>${o.done.length}/${o.idx.length} · ${o.err} wrong</span></div>
+  <div class="seg">${['All '+NSTEP,...PHASES.map((p,i)=>ROMAN[i]+' '+p.name)].map((n,i)=>`<button class="chipbtn" data-p="${i-1}" aria-pressed="${RC.ph===i-1}">${n}</button>`).join('')}</div>
+  ${o.done.length?`<ol class="seq">${o.done.map(i=>`<li><span class="n">${i+1}</span><span>${STEPS[i].t}</span></li>`).join('')}</ol>`:''}
+  ${fin?`<div class="feedback ${o.err?'':'ok'}"><strong>${o.err?'Done.':'Perfect order.'}</strong> ${o.err?o.err+' wrong taps. Go again until it is clean.':''}</div><div class="row"><button class="btn primary" id="oa">Shuffle again</button></div>`:`<div class="pool">${o.pool.filter(i=>!o.done.includes(i)).map(i=>`<button data-i="${i}">${STEPS[i].t}</button>`).join('')}</div>`}`;
+  $$('[data-p]').forEach(b=>b.onclick=()=>{RC.ph=+b.dataset.p;newOrder();renderDrill()});if(fin)$('#oa').onclick=()=>{newOrder();renderDrill()};
+  $$('.pool button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,ex=o.idx[o.done.length];if(i===ex){o.done.push(i);renderDrill()}else{o.err++;b.classList.remove('wrong');void b.offsetWidth;b.classList.add('wrong');$('#drills .eyebrow span:last-child').textContent=`${o.done.length}/${o.idx.length} · ${o.err} wrong`}})}
+ if(DR==='cue'){const i=RC.cue%NSTEP,s=STEPS[i],w=CUEW[s.ph][i-STEPS.findIndex(x=>x.ph===s.ph)];
+  el.innerHTML=`${chips}<div class="eyebrow"><span>Card ${i+1} / ${NSTEP} · tap to flip</span><span>${ROMAN[s.ph]} · ${PHASES[s.ph].name}</span></div>
+  <div class="flash" id="card" tabindex="0" role="button"><small>Memory cue</small><div class="q">“${w}”</div><div class="a" id="ans" hidden>${i+1}. ${s.t}</div><div id="ans2" hidden style="font-size:14px">${s.move}${s.imp?`<br><span style="color:var(--muted)">${s.imp}</span>`:''}</div></div>
+  <div class="row"><button class="btn" id="cp">← Prev</button><button class="btn primary" id="cn">Next card →</button><button class="btn" id="cs">Random</button></div>`;
+  const flip=()=>{$('#ans').hidden=!$('#ans').hidden;$('#ans2').hidden=$('#ans').hidden};$('#card').onclick=flip;$('#card').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();flip()}};
+  $('#cn').onclick=()=>{RC.cue=(RC.cue+1)%NSTEP;renderDrill()};$('#cp').onclick=()=>{RC.cue=(RC.cue+NSTEP-1)%NSTEP;renderDrill()};$('#cs').onclick=()=>{RC.cue=Math.floor(Math.random()*NSTEP);renderDrill()}}
+ if(DR==='facts'){if(RC.fpos>=RC.forder.length){RC.forder=shuffle(FACTS.map((f,i)=>i));RC.fpos=0}
+  const f=FACTS[RC.forder[RC.fpos]],cor=f[1][0],opts=shuffle(f[1]);
+  el.innerHTML=`${chips}<div class="eyebrow"><span>Key fact ${RC.fpos+1} / ${FACTS.length}</span><span>${tally.facts[0]} / ${tally.facts[1]} correct</span></div><div class="qbox"><div class="q">${f[0]}</div></div><div class="opts">${opts.map(o=>`<button class="opt">${o}</button>`).join('')}</div><div id="dfb"></div>`;
+  $$('.opt').forEach(b=>b.onclick=()=>{tally.facts[1]++;const ok=b.textContent===cor;if(ok)tally.facts[0]++;$$('.opt').forEach(x=>{x.disabled=true;if(x.textContent===cor)x.classList.add('right')});if(!ok)b.classList.add('wrongpick');
+   $('#dfb').innerHTML=`<div class="feedback ${ok?'ok':'bad'}"><strong>${cor}.</strong> ${f[2]}</div><div class="row" style="margin-top:8px"><button class="btn primary" id="nx">Next</button></div>`;RC.fpos++;$('#nx').onclick=renderDrill})}
+ $$('[data-d]').forEach(b=>b.onclick=()=>{DR=b.dataset.d;renderDrill()})}
+
+/* ================= kit contents ================= */
+const KIT=[
+ ['usm','Ultrasound machine','Real-time guidance for the whole procedure.'],
+ ['probe','Linear ultrasound probe','High-frequency linear probe for the transverse IJ view.'],
+ ['cover','Sterile probe cover + gel','Sleeve, bands and sterile gel.'],
+ ['gown','Sterile gown, gloves, cap and mask','Maximal sterile barrier.'],
+ ['chg','Chlorhexidine applicator','Skin prep after gowning and gloving; let it dry.'],
+ ['drape','Full-body sterile drape','Fenestrated, head to toe.'],
+ ['flush','Saline flush syringes','Prime the lumens, dilator, needle and syringe; flush again at the end.'],
+ ['lidovial','Lidocaine 1%','With a syringe and 25 G / 22 G needles for the skin and track.'],
+ ['needle','18 G introducer needle + syringe','Thin-wall needle; aspirate as you advance.'],
+ ['wire','J-tip guidewire','In its dispenser hoop with a J-straightener / advancer.'],
+ ['scalpel','#11 safety scalpel','Small skin nick beside the wire.'],
+ ['dilator','Tissue dilator','Tapered; flushed before use.'],
+ ['cath','Triple-lumen catheter','7 Fr, 16 cm; brown distal, blue medial, white proximal.'],
+ ['caps','Needleless connectors (caps)','One for each hub.'],
+ ['suture','Suture with needle','Two stitches through the hub suture wings.'],
+ ['gauze','Sterile gauze','Pressure and cleanup.'],
+ ['disc','Biopatch','Around the catheter at the skin.'],
+ ['film','Transparent dressing','Over the site and Biopatch; label with the date.']];
+const EXTRA_ART={
+ caps:{vb:[400,200],art:`${[0,1,2].map(i=>`<g transform="translate(${80+i*120} 100) rotate(-90) scale(7.2)">${capG(-7,0)}</g>`).join('')}`},
+ gauze:{vb:[400,200],art:`<g transform="rotate(-6 200 100)"><rect x="90" y="40" width="220" height="130" rx="6" fill="#fbfbf8" stroke="#d6d6cc" stroke-width="2"/><rect x="90" y="40" width="220" height="130" rx="6" fill="url(#pt-weave)" opacity="0"/>${Array.from({length:12},(_,i)=>`<line x1="${100+i*18}" y1="44" x2="${100+i*18}" y2="166" stroke="#e7e5da" stroke-width="2"/>`).join('')}${Array.from({length:7},(_,i)=>`<line x1="94" y1="${52+i*18}" x2="306" y2="${52+i*18}" stroke="#e7e5da" stroke-width="2"/>`).join('')}</g><rect x="70" y="60" width="220" height="130" rx="6" fill="#ffffff" stroke="#d6d6cc" stroke-width="2" opacity=".9"/>`},
+ film:{vb:[400,220],art:`<rect x="40" y="20" width="320" height="180" rx="16" fill="#e3f1fa" fill-opacity=".5" stroke="#8fb3c9" stroke-width="2"/><rect x="48" y="28" width="304" height="132" rx="12" fill="none" stroke="#fff" stroke-width="12"/><path d="M40 92 Q64 110 40 128Z" fill="#f4f8fa" stroke="#8fb3c9"/><rect x="40" y="164" width="320" height="36" fill="#fff" stroke="#8fb3c9"/><text x="200" y="187" text-anchor="middle" font-family="Arial" font-size="14" fill="#3a5566">DATE · TIME · INITIALS</text>`},
+ disc:{vb:[400,220],art:`<circle cx="200" cy="110" r="90" fill="url(#gd-disc)" stroke="#5aa9c6" stroke-width="2.5"/><circle cx="200" cy="110" r="70" fill="none" stroke="#fff" stroke-width="2" opacity=".6" stroke-dasharray="5 6"/><path d="M200 110 L200 200" stroke="#fff" stroke-width="4"/><circle cx="200" cy="110" r="11" fill="#f4f8fa" stroke="#5aa9c6" stroke-width="2"/>`},
+ usm:{vb:[400,240],art:`<rect x="60" y="20" width="230" height="150" rx="12" fill="#2a3036" stroke="#151a1e" stroke-width="2"/><rect x="74" y="34" width="202" height="112" rx="4" fill="#06090b"/><rect x="80" y="40" width="190" height="100" filter="url(#spk)" opacity=".85"/><ellipse cx="150" cy="96" rx="26" ry="16" fill="#040404" stroke="#ccc"/><circle cx="214" cy="104" r="13" fill="#040404" stroke="#eee" stroke-width="3"/><rect x="90" y="172" width="170" height="30" rx="6" fill="#3a4148"/><g fill="#5e6770">${Array.from({length:8},(_,i)=>`<rect x="${98+i*20}" y="180" width="14" height="14" rx="3"/>`).join('')}</g><path d="M290 120 C 330 130 340 170 320 200" stroke="#1f2328" stroke-width="7" fill="none"/><path d="M300 196 L346 196 L352 226 L294 226Z" fill="url(#gd-gray)" stroke="#6f7a84"/><rect x="296" y="222" width="54" height="8" rx="3" fill="url(#gd-dark)"/>`},
+ lidovial:{vb:[400,240],art:`<g transform="translate(150 0)"><rect x="24" y="16" width="72" height="22" rx="5" fill="url(#gd-blue)"/><rect x="20" y="36" width="80" height="22" rx="3" fill="url(#gd-steel)"/><path d="M24 58 L96 58 L96 74 Q112 80 112 96 L112 214 Q112 226 100 226 L20 226 Q8 226 8 214 L8 96 Q8 80 24 74Z" fill="url(#gd-vial)" stroke="#8fa9b9" stroke-width="1.5"/><rect x="10" y="106" width="100" height="82" fill="#ffffff" stroke="#c9d3da"/><text x="60" y="130" text-anchor="middle" font-family="Arial" font-size="12" font-weight="700" fill="#333">LIDOCAINE</text><text x="60" y="152" text-anchor="middle" font-family="Arial" font-size="15" font-weight="700" fill="#c0392b">1%</text><text x="60" y="172" text-anchor="middle" font-family="Arial" font-size="11" fill="#333">10 mg/mL</text></g>`}};
+function kitArt(id){const d=EXTRA_ART[id]||DEV[id];return `<svg viewBox="0 0 ${d.vb[0]} ${d.vb[1]}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${d.art}</svg>`}
+function kitCards(list){return list.map(([id,n])=>`<div class="kcard"><div class="kimg">${kitArt(id)}</div><div class="kbody"><b>${n}</b></div></div>`).join('')}
+
+$('#kitAll').innerHTML=kitCards(KIT);
+
+/* ================= boot ================= */
+buildAnat();rebuild(0);requestAnimationFrame(frame);
+window.__cvc={U,get S(){return S},get V(){return V},STEPS,complete,pickTool,rebuild,LINE,track,PF,E,NPXC,LD,cam:()=>cam};
+})();
+
+</script>
+
+</body></html>
