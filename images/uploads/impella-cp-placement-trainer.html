@@ -935,7 +935,7 @@ function pumpLocal(easy,load){
   // wire inside the pump (follows the EasyGuide path) and exiting beyond it
   const ux=0.95, uy=-0.3, out=0;
   if(load>0.02){
-    const wl=easy<0.05?Math.min(100*load,84):100*load; d+=`<path d="${EG_PATH}" stroke="#2f373f" stroke-width="2.4" fill="none" pathLength="100" stroke-dasharray="${f1(wl)} 200" opacity=".7"/>`;
+    const wl=100*load; d+=`<path d="${EG_PATH}" stroke="#2f373f" stroke-width="2.4" fill="none" pathLength="100" stroke-dasharray="${f1(wl)} 200" opacity=".7"/>`;
   }
   if(easy>0.002 || load>0.5){
     const eAll=(1-easy)*1.35, e=Math.min(1,eAll);
