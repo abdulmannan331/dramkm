@@ -14,8 +14,8 @@
     },
     {
       "featured": false,
-      "title": "Angioseal",
-      "button_label": "Try Angioseal",
+      "title": "Angioseal VIP",
+      "button_label": "Try Angioseal VIP",
       "file": "/images/uploads/angio-seal-vip-trainer.html"
     },
     {
@@ -47,6 +47,24 @@
       "title": "Central Line",
       "button_label": "Try Central Line",
       "file": "/images/uploads/central-line-trainer.html"
+    },
+    {
+      "featured": false,
+      "title": "Pericardiocentesis",
+      "button_label": "Try Pericardiocentesis",
+      "file": "/images/uploads/pericardiocentesis-trainer.html"
+    },
+    {
+      "featured": false,
+      "title": "Transvenous pacemaker",
+      "button_label": "Try Transvenous pacemaker",
+      "file": "/images/uploads/tvp-trainer.html"
+    },
+    {
+      "featured": false,
+      "title": "Manifold",
+      "button_label": "Try Manifold",
+      "file": "/images/uploads/manifold-injection-trainer.html"
     }
   ]
 }

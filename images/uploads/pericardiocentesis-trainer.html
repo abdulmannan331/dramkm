@@ -1,0 +1,1012 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Pericardiocentesis Trainer</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Saira+Condensed:wght@500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: cath-lab work surface — a large cutaway scene beside a procedure card; Recall swaps the scene for drills. */
+:root{
+  --bg:#eef1f5; --panel:#ffffff; --ink:#152030; --muted:#566578; --line:#d5dce5; --chip:#eef2f7;
+  --accent:#1f57c3; --accent-soft:#e3ebfa; --accent-ink:#ffffff;
+  --ok:#17845a; --ok-soft:#e1f3ea; --bad:#c2303a; --bad-soft:#fbe6e7; --warn:#a86200;
+  --sky:#e6ebf1; --cue:#ff9d0a; --sky-ink:#5d6b7c; --label-bg:rgba(255,255,255,.92); --label-ink:#152030;
+  --f-display:"Saira Condensed","Arial Narrow",system-ui,sans-serif;
+  --f-body:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0c1117; --panel:#131a23; --ink:#e4ebf3; --muted:#91a0b2; --line:#243040; --chip:#1a2430;
+  --accent:#78a2f2; --accent-soft:#1b2a45; --accent-ink:#0c1117;
+  --ok:#3fc58c; --ok-soft:#12291f; --bad:#ff7079; --bad-soft:#331a1d; --warn:#f0a440;
+  --sky:#18212c; --sky-ink:#8c9bad; --label-bg:rgba(16,22,30,.9); --label-ink:#e4ebf3; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0c1117; --panel:#131a23; --ink:#e4ebf3; --muted:#91a0b2; --line:#243040; --chip:#1a2430;
+  --accent:#78a2f2; --accent-soft:#1b2a45; --accent-ink:#0c1117;
+  --ok:#3fc58c; --ok-soft:#12291f; --bad:#ff7079; --bad-soft:#331a1d; --warn:#f0a440;
+  --sky:#18212c; --sky-ink:#8c9bad; --label-bg:rgba(16,22,30,.9); --label-ink:#e4ebf3; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5}
+.app{max-width:1560px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:14px 36px;display:flex;flex-direction:column;gap:14px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;justify-content:space-between}
+.brand{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.brand h1{font-family:var(--f-display);font-weight:700;font-size:30px;letter-spacing:.01em;margin:0;line-height:1}
+.brand span{color:var(--muted);font-size:13px}
+.tabs{display:flex;background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:3px}
+.tabs button{font:600 15px var(--f-display);letter-spacing:.06em;text-transform:uppercase;border:0;background:none;color:var(--muted);padding:6px 16px;border-radius:999px;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--ink);color:var(--bg)}
+.tools{display:flex;gap:8px;align-items:center}
+.btn{font:700 13px var(--f-body);border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:7px 12px;border-radius:8px;cursor:pointer}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn:focus-visible,.tabs button:focus-visible,.chipbtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.toggle{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--muted);cursor:pointer;user-select:none}
+.sim{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px;align-items:start}
+@media (max-width:980px){.sim{grid-template-columns:minmax(0,1fr)}}
+.stage{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;min-width:0}
+.stage svg{display:block;width:100%;height:auto;touch-action:none;user-select:none;-webkit-user-select:none}
+.viewbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line)}
+.viewbar .sp{flex:1}
+.viewbar b{font:500 11px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.vbtn{font:700 13px var(--f-body);min-width:34px;height:32px;padding:0 10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;cursor:pointer}
+.vbtn[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.vbtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tablebar{border-top:1px solid var(--line);padding:6px 10px 2px;display:flex;flex-direction:column;gap:2px}
+.tablebar b{font:500 11px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+#tray{max-height:120px}
+.parts{display:flex;flex-direction:column;gap:12px}
+.parts .pfig{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--sky)}
+.parts .pfig svg{display:block;width:100%;min-width:720px;height:auto}
+.ptitle{fill:var(--muted);font:600 15px var(--f-display);letter-spacing:.08em;text-transform:uppercase}
+.cl-line{stroke:var(--ink);stroke-width:1.3;opacity:.55}
+.cl-dot{fill:var(--ink)}
+.cl-badge{fill:var(--panel);stroke:var(--ink);stroke-width:1.6}
+.cl-num{fill:var(--ink);font:700 14px var(--f-mono)}
+.callout{cursor:pointer}
+.callout.on .cl-badge{fill:var(--accent);stroke:var(--accent)} .callout.on .cl-num{fill:var(--accent-ink)} .callout.on .cl-line{stroke:var(--accent);opacity:1;stroke-width:2.2}
+.plist{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media (max-width:980px){.plist{grid-template-columns:minmax(0,1fr)}}
+.pgroup h4{margin:0 0 6px;font:600 15px var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.pgroup ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.pgroup li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;padding:8px;border-radius:8px;cursor:pointer}
+.pgroup li:hover,.pgroup li.on{background:var(--accent-soft)}
+.pgroup li:focus-visible{outline:2px solid var(--accent)}
+.pn{display:inline-flex;width:26px;height:26px;border-radius:50%;border:1.6px solid var(--ink);align-items:center;justify-content:center;font:700 13px var(--f-mono)}
+.pgroup li.on .pn{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.pgroup li b{display:block;font-size:15px}
+.pgroup li b em{font-style:normal;font:700 12px var(--f-mono);color:var(--accent);margin-left:4px}
+.pgroup li div span{display:block;font-size:14px;color:var(--ink)}
+.pgroup li small{font:500 11px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.monitor{display:flex;flex-wrap:wrap;gap:6px 14px;padding:10px 14px;border-top:1px solid var(--line);font-size:14px}
+.mon{display:flex;gap:6px;align-items:baseline}
+.mon b{font:500 11px var(--f-mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.mon span{font-weight:700}
+.mon span.red{color:var(--bad)} .mon span.green{color:var(--ok)} .mon span.blue{color:var(--accent)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.eyebrow{font:500 11.5px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);display:flex;justify-content:space-between;gap:8px}
+.step-title{font-family:var(--f-display);font-weight:700;font-size:30px;line-height:1.05;margin:0;text-wrap:balance}
+.badge{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:26px;padding:0 6px;border-radius:7px;background:var(--accent);color:var(--accent-ink);font:700 15px var(--f-mono);vertical-align:3px;margin-left:6px}
+.kv{display:grid;grid-template-columns:86px minmax(0,1fr);gap:6px 10px;font-size:14px}
+.kv dt{font:500 11px var(--f-mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding-top:3px}
+.kv dd{margin:0}
+.move{background:var(--accent-soft);border-radius:8px;padding:10px 12px;font-weight:700}
+.mnem{font:600 17px var(--f-display);letter-spacing:.02em;color:var(--ink);background:var(--chip);border-radius:8px;padding:8px 12px}
+.mnem small{display:block;font:500 10.5px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.mnem em{font-style:normal;color:var(--accent)}
+.feedback{border-radius:8px;padding:10px 12px;font-size:14px;min-height:44px;background:var(--chip)}
+.feedback.ok{background:var(--ok-soft);color:var(--ok)} .feedback.bad{background:var(--bad-soft);color:var(--bad)}
+.feedback strong{color:inherit}
+.prog{height:6px;background:var(--chip);border-radius:3px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--accent);transition:width .3s}
+.steplist{display:flex;flex-direction:column;gap:10px;font-size:13.5px}
+.steplist h4{margin:0;font:600 14px var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.steplist ol{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:2px}
+.steplist li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:6px;padding:3px 6px;border-radius:6px;color:var(--muted)}
+.steplist li .n{font:500 12px var(--f-mono);font-variant-numeric:tabular-nums;padding-top:1px}
+.steplist li.done{color:var(--ink)} .steplist li.done .n{color:var(--ok)}
+.steplist li.cur{background:var(--accent-soft);color:var(--ink);font-weight:700}
+.steplist li.hiddenStep span{filter:blur(4px)}
+details summary{cursor:pointer;font-weight:700;font-size:14px}
+.summary{display:flex;flex-direction:column;gap:8px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stat{background:var(--chip);border-radius:8px;padding:8px 10px}
+.stat b{display:block;font:700 26px var(--f-display);font-variant-numeric:tabular-nums}
+.stat small{font:500 10.5px var(--f-mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.intro{font-size:13.5px;color:var(--muted)}
+.intro b{color:var(--ink)}
+/* Recall */
+.recall{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px;align-items:start}
+@media (max-width:980px){.recall{grid-template-columns:minmax(0,1fr)}}
+.handle123{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media (max-width:760px){.handle123{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.h123{background:var(--chip);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:2px}
+.h123 b{font:700 34px var(--f-display);line-height:1;color:var(--accent)}
+.h123 span{font-weight:700;font-size:14px}
+.h123 small{color:var(--muted);font-size:12.5px}
+.phasecards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media (max-width:560px){.phasecards,.handle123{grid-template-columns:minmax(0,1fr)}}
+.pc{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:4px}
+.pc .eyebrow{justify-content:flex-start}
+.pc p{margin:0;font:600 17px var(--f-display);letter-spacing:.02em;line-height:1.25}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.chipbtn{font:700 13px var(--f-body);border:1px solid var(--line);background:var(--chip);color:var(--ink);padding:6px 11px;border-radius:999px;cursor:pointer}
+.chipbtn[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pool{display:flex;flex-wrap:wrap;gap:6px}
+.pool button{font:400 13.5px var(--f-body);text-align:left;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:7px 10px;border-radius:8px;cursor:pointer;max-width:100%}
+.pool button:hover{border-color:var(--accent)}
+.pool button.wrong{animation:shake .35s;border-color:var(--bad);background:var(--bad-soft)}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.seq{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:3px;font-size:13.5px;counter-reset:s}
+.seq li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:6px;padding:4px 8px;border-radius:6px;background:var(--ok-soft)}
+.seq li .n{font:500 12px var(--f-mono);color:var(--ok)}
+.flash{border:1px solid var(--line);border-radius:12px;min-height:170px;padding:18px;display:flex;flex-direction:column;justify-content:center;gap:10px;cursor:pointer;background:var(--panel)}
+.flash .q{font:600 22px var(--f-display);line-height:1.15;text-wrap:balance}
+.flash .a{font-size:16px;font-weight:700;color:var(--accent)}
+.flash small{color:var(--muted);font:500 11px var(--f-mono);letter-spacing:.06em;text-transform:uppercase}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+footer{font-size:12.5px;color:var(--muted);max-width:80ch}
+footer a{color:var(--accent)}
+/* SVG classes */
+.sky{fill:var(--sky)} .skytxt{fill:var(--sky-ink);font:600 13px var(--f-display);letter-spacing:.1em;text-transform:uppercase}
+.tray{fill:var(--panel);stroke:var(--line);stroke-width:1.5}
+.traytxt{fill:var(--muted);font:500 11px var(--f-mono);letter-spacing:.08em}
+.trayname{fill:var(--ink);font:700 15px var(--f-body)}
+.used{fill:var(--muted);font:400 11.5px var(--f-body);font-style:italic}
+.chipsvg{fill:var(--chip);stroke:var(--line);stroke-width:1.5}
+.chiptxt{fill:var(--ink);font:700 14px var(--f-body)}
+.lbl-bg{fill:var(--label-bg);stroke:var(--line);stroke-width:1.2}
+.lbl{fill:var(--label-ink);font:700 17px var(--f-body)}
+.lbl-line{stroke:var(--label-ink);stroke-width:1.5;opacity:.6}
+.lbl,.lbl-bg,.lbl-line,.tissuetxt,.lumentxt,.skytxt{pointer-events:none}
+#dyn > *{pointer-events:none}
+#dyn [data-part],#dyn [data-drag]{pointer-events:visiblePainted}
+.cue-glow{fill:var(--cue)}
+.cue-ring{fill:none;stroke:var(--cue);stroke-width:6}
+.cue-ring-under{fill:none;stroke:#1b1406;stroke-width:10;opacity:.35}
+.cue-dot{fill:var(--cue)}
+.cue-tag{fill:var(--cue);stroke:#1b1406;stroke-opacity:.3}
+.cue-tagtxt{fill:#1b1406;font:800 14px var(--f-body);letter-spacing:.04em}
+.cue-arrow{stroke:var(--cue);stroke-width:9;stroke-linecap:round}
+.cue-arrow-under{stroke:#1b1406;stroke-width:14;stroke-linecap:round;opacity:.3}
+.fx-banner{fill:#17845a}
+.fx-text{fill:#ffffff;font:700 15px var(--f-body)}
+.fx-arrow{stroke:#2fd18a;stroke-width:8;stroke-linecap:round}
+.fx-head{fill:#2fd18a;stroke:#0b4a2f;stroke-opacity:.4;stroke-width:1.5}
+.qbox{background:var(--chip);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.qbox small{font:500 11px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.qbox .q{font:600 22px var(--f-display);line-height:1.15}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{font:600 15px var(--f-body);text-align:left;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);padding:12px 14px;border-radius:10px;cursor:pointer}
+.opt:hover:not([disabled]){border-color:var(--accent)}
+.opt.right{border-color:var(--ok);background:var(--ok-soft);color:var(--ok)}
+.opt.wrongpick{border-color:var(--bad);background:var(--bad-soft);color:var(--bad)}
+.btn[disabled]{opacity:.45;cursor:default}
+.qc-panel{fill:var(--panel);stroke:var(--line);stroke-width:1.5}
+.qc-title{fill:var(--muted);font:700 11px var(--f-mono);letter-spacing:.08em}
+.qc-lbl{fill:var(--ink);font:700 11px var(--f-body)}
+.qc-cap{fill:var(--chip)}
+.qc-captxt{fill:var(--ink);font:700 11.5px var(--f-body)}
+.cue-head{fill:var(--cue);stroke:#1b1406;stroke-opacity:.35;stroke-width:1.5}
+.slot{fill:transparent;stroke:transparent}
+#tray [data-part]{cursor:pointer}
+#tray [data-part]:hover .slot{fill:var(--chip);stroke:var(--line)}
+.wire-o{stroke:#2f373f;stroke-width:3.2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.wire-i{stroke:#a5afba;stroke-width:1.1;fill:none;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
+.hit14,.hit18,.hit22{stroke:transparent;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.hit14{stroke-width:14}.hit18{stroke-width:20}.hit22{stroke-width:24}
+.tissuetxt{fill:#6e5233;font:600 16px var(--f-display);letter-spacing:.1em;text-transform:uppercase;opacity:.75}
+.lumentxt{fill:#ffd9d9;font:600 17px var(--f-display);letter-spacing:.12em;text-transform:uppercase;opacity:.85}
+[data-part],[data-drag]{cursor:pointer}
+[data-drag]{cursor:grab}
+.dragging [data-drag]{cursor:grabbing}
+@media (prefers-reduced-motion: reduce){.pool button.wrong{animation:none}}
+</style><style>
+#tray{max-height:none}
+.tools{flex-wrap:wrap}
+.seg .chipbtn{font-size:13px}
+.devgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media (max-width:860px){.devgrid{grid-template-columns:minmax(0,1fr)}}
+.dev{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.dev-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.dev-top h3{margin:0;font:700 20px var(--f-display);letter-spacing:.02em}
+.dev-top span{font:500 11px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.dev .pfig svg{min-width:0}
+.d-plastic{fill:#e7ecf1;stroke:#4d5965;stroke-width:1.6}
+.d-metal{fill:#8d99a6}.d-metal-d{fill:#4d5965}
+.d-tick{stroke:#1d2630;stroke-width:1.5}
+.d-wire{fill:none;stroke:#2f373f;stroke-width:3.5;stroke-linecap:round}
+.d-hole{fill:#ffffff;stroke:#1d2630;stroke-width:1}
+.key{font-size:15.5px;line-height:1.55;margin:0}
+.steplist li{cursor:pointer}
+.steplist li:hover{background:var(--chip);color:var(--ink)}
+.steplist li:focus-visible{outline:2px solid var(--accent)}
+.steplist .hint{font-size:12.5px;color:var(--muted);margin:0}
+#cueTop [data-part],#cueTop [data-drag]{cursor:pointer}
+.checks{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.checks li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:start;padding:10px 12px;border-radius:10px;background:var(--chip);color:var(--muted);font-size:15px;transition:background .4s,color .4s}
+.checks li.on{background:var(--ok-soft);color:var(--ink)}
+.checks .ck{display:inline-flex;width:26px;height:26px;border-radius:50%;border:1.6px solid currentColor;align-items:center;justify-content:center;font:700 13px var(--f-mono)}
+.checks li.on .ck{background:var(--ok);border-color:var(--ok);color:#fff}
+</style>
+<div class="app">
+  <header>
+    <div class="brand"><h1>Pericardiocentesis Trainer</h1></div>
+    <nav class="tabs" role="tablist" aria-label="Mode">
+      <button role="tab" id="tab-practice" data-mode="practice" aria-selected="true">Practice</button>
+      <button role="tab" id="tab-recall" data-mode="recall" aria-selected="false">Recall</button>
+    </nav>
+    <div class="tools">
+      <label class="toggle" for="lbls"><input type="checkbox" id="lbls" checked> Labels</label>
+      <button class="btn" id="restart">Restart</button>
+    </div>
+  </header>
+
+  <section class="sim" id="simView">
+    <div class="stage">
+      <div class="viewbar"><b>View</b><button class="vbtn" id="zOut" aria-label="Zoom out">−</button><button class="vbtn" id="zIn" aria-label="Zoom in">+</button><button class="vbtn" id="zAll" aria-pressed="true">Whole scene</button><span class="sp"></span><b id="zRead">1.0×</b></div>
+      <svg id="scene" viewBox="-90 0 1190 757" aria-label="Sagittal cutaway of the lower chest and upper abdomen showing the subxiphoid route to a pericardial effusion">
+        <defs>
+          <linearGradient id="fat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7eedb"/><stop offset="1" stop-color="#eedcb8"/></linearGradient>
+          <linearGradient id="dermis" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d99678"/><stop offset="1" stop-color="#efcda5"/></linearGradient>
+          <linearGradient id="muscleG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9584f"/><stop offset="1" stop-color="#9c4038"/></linearGradient>
+          <radialGradient id="liverG" cx=".4" cy=".3" r=".9"><stop offset="0" stop-color="#a24a38"/><stop offset="1" stop-color="#6e2a20"/></radialGradient>
+          <radialGradient id="heartG" cx=".38" cy=".3" r=".85"><stop offset="0" stop-color="#d9636a"/><stop offset=".6" stop-color="#b8404a"/><stop offset="1" stop-color="#8a222c"/></radialGradient>
+          <radialGradient id="cavG" cx=".5" cy=".4" r=".7"><stop offset="0" stop-color="#7a1a24"/><stop offset="1" stop-color="#52101a"/></radialGradient>
+          <radialGradient id="lungG" cx=".6" cy=".5" r=".7"><stop offset="0" stop-color="#f0c4c4"/><stop offset="1" stop-color="#d9a0a3"/></radialGradient>
+          <radialGradient id="boneG" cx=".5" cy=".3" r=".8"><stop offset="0" stop-color="#f6efdc"/><stop offset="1" stop-color="#dccb9f"/></radialGradient>
+          <radialGradient id="xrayG" cx=".5" cy=".5" r=".7"><stop offset="0" stop-color="#d9dde1"/><stop offset="1" stop-color="#9aa1a8"/></radialGradient>
+          <linearGradient id="gSteel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef1f4"/><stop offset=".5" stop-color="#a8b2bd"/><stop offset="1" stop-color="#6d7885"/></linearGradient>
+          <linearGradient id="gBarrel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".9"/><stop offset=".5" stop-color="#e3eaf2" stop-opacity=".85"/><stop offset="1" stop-color="#b8c4d1" stop-opacity=".9"/></linearGradient>
+          <linearGradient id="gProbe" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3b4654"/><stop offset=".45" stop-color="#7d8a9a"/><stop offset="1" stop-color="#2b333d"/></linearGradient>
+          <pattern id="lob" width="46" height="34" patternUnits="userSpaceOnUse"><path d="M0 17 L10 4 L28 2 L42 12 L40 28 L22 33 L6 30 Z" fill="#fdf6e6" opacity=".6" stroke="#e3d0ab" stroke-width="1"/></pattern>
+          <pattern id="speck" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="3" cy="4" r="1.1" fill="#fff" opacity=".18"/><circle cx="9" cy="9" r=".9" fill="#fff" opacity=".12"/></pattern>
+          <pattern id="fib" width="16" height="10" patternUnits="userSpaceOnUse"><path d="M0 3 Q8 1 16 3 M0 8 Q8 6 16 8" stroke="#7f2e28" stroke-width=".8" fill="none" opacity=".5"/></pattern>
+          <radialGradient id="ctrG" cx=".42" cy=".62" r=".7"><stop offset="0" stop-color="#2f363e"/><stop offset=".7" stop-color="#4b545e"/><stop offset="1" stop-color="#6b737c"/></radialGradient>
+          <clipPath id="fanClip"><path d="M111 22 L12 164 Q111 206 210 164 Z"/></clipPath>
+          <clipPath id="xrClip"><rect x="10" y="22" width="202" height="160" rx="6"/></clipPath>
+        </defs>
+        <rect class="sky" x="-100" y="-10" width="1300" height="820"/>
+        <g id="world"><g id="anat"></g><g id="dyn"></g></g>
+        <g id="cueTop"></g>
+      </svg>
+      <div class="tablebar"><b>Back table</b><svg id="tray" viewBox="0 0 1100 232" aria-label="Back table instruments"></svg></div>
+    </div>
+    <aside class="card" id="panel"></aside>
+  </section>
+
+  <section class="card parts" id="partsView">
+    <div class="eyebrow"><span>Device anatomy</span><span id="partsCount"></span></div>
+    <h2 class="step-title" style="font-size:28px">Know every device before you start</h2>
+    <div class="devgrid" id="devGrid"></div>
+  </section>
+
+  <section class="recall" id="recallView" hidden>
+    <div class="card">
+      <div class="eyebrow"><span>Memory scaffold</span><span id="recallCount"></span></div>
+      <h2 class="step-title" style="font-size:26px">The needle rule: aim · aspirate · stop · confirm</h2>
+      <div class="handle123">
+        <div class="h123"><b>1</b><span>Aim</span><small>Left shoulder, about 30° to the skin</small></div>
+        <div class="h123"><b>2</b><span>Aspirate</span><small>Continuous suction while advancing</small></div>
+        <div class="h123"><b>3</b><span>Stop</span><small>At the first fluid return</small></div>
+        <div class="h123"><b>4</b><span>Confirm</span><small>Wire on imaging, contrast puff, no clot, bubbles, before you dilate</small></div>
+      </div>
+      <div class="phasecards" id="phaseCards"></div>
+      <div class="mnem"><small>Other approaches</small><b>Parasternal:</b> left 5th (or 6th) intercostal space just lateral to the sternum, over the top of the rib, needle perpendicular. <b>Apical:</b> about 1 cm lateral to the apex beat within the 5th–7th intercostal space, over the top of the rib, aimed toward the right shoulder.</div>
+      <div class="mnem"><small>Wire rule</small><em>Wire wraps the heart</em> = pericardial space · <b>wire heads to the PA</b> = you are in the RV, pull back</div>
+    </div>
+    <div class="card" id="drills"></div>
+  </section>
+
+  <footer><b>Beta version: errors are possible.</b> Educational aid for clinicians in training. The scene is a schematic sagittal cutaway, not to scale, and the devices are generic illustrations of a typical pericardiocentesis kit, not any manufacturer's artwork. Needle and catheter sizes, drainage limits and removal thresholds vary by kit, patient and institution. Always follow the device Instructions for Use, your institution's protocol and supervised training. Background reading: <a href="https://litfl.com/procedure-pericardiocentesis-instructions/" target="_blank" rel="noopener">LITFL</a>, <a href="https://coreem.net/core/ultrasound-guided-pericardiocentesis/" target="_blank" rel="noopener">Core EM</a>, <a href="https://traumaicu.org/pericardiocentesis/" target="_blank" rel="noopener">Trauma ICU</a>.</footer>
+</div>
+<script>
+(function(){
+const RAD=Math.PI/180;
+const E={x:360,y:250};                  // skin entry (subxiphoid)
+const ANG=30;                           // needle angle to skin, degrees
+const D={x:Math.cos(ANG*RAD),y:Math.sin(ANG*RAD)};
+const P=s=>({x:E.x+D.x*s,y:E.y+D.y*s});
+const C={x:780,y:460};
+const HEART={rx:190,ry:130};
+const PERI={rx:265,ry:180}, PERI_D={rx:236,ry:165};
+const MID={rx:221,ry:151};
+const inEll=(p,e)=>((p.x-C.x)/e.rx)**2+((p.y-C.y)/e.ry)**2;
+let S_PERI=0,S_HEART=0,S_TIP=0;
+for(let s=0;s<600;s+=0.5){ if(!S_PERI && inEll(P(s),PERI)<=1) S_PERI=s; if(!S_TIP && inEll(P(s),MID)<=1) S_TIP=s; if(!S_HEART && inEll(P(s),HEART)<=1){S_HEART=s;break;} }
+const TH0=Math.atan2((P(S_TIP).y-C.y)/MID.ry,(P(S_TIP).x-C.x)/MID.rx);
+const TH1=TH0-205*RAD;   // wire runs around the apex and inferior wall toward the LV side
+const ARC=[]; {let L=0,prev=null; for(let th=TH0;th>=TH1-1e-6;th-=1*RAD){const p={x:C.x+MID.rx*Math.cos(th),y:C.y+MID.ry*Math.sin(th)}; if(prev)L+=Math.hypot(p.x-prev.x,p.y-prev.y); ARC.push({p,L,th}); prev=p;}}
+const ARC_LEN=ARC[ARC.length-1].L;
+const f=p=>`${p.x.toFixed(1)} ${p.y.toFixed(1)}`;
+function pathPt(u){
+  if(u<=S_TIP) return P(u);
+  const l=Math.min(u-S_TIP,ARC_LEN);
+  let th=ARC[ARC.length-1].th;
+  for(let i=1;i<ARC.length;i++) if(ARC[i].L>=l){const a=ARC[i-1],b=ARC[i],t=(l-a.L)/((b.L-a.L)||1); th=a.th+(b.th-a.th)*t; break;}
+  return arcPoint(th);
+}
+// path point at angle th: on the mid-ellipse, sliding to halfway between heart and sac as the effusion drains
+function heartR(th){return 0.93+0.07*Math.pow(Math.max(0,Math.cos(th-150*RAD)),4)-0.05*Math.pow(Math.max(0,Math.cos(th+35*RAD)),2);}
+function arcPoint(th){
+  const c=Math.cos(th), s=Math.sin(th), m={x:C.x+MID.rx*c,y:C.y+MID.ry*s};
+  if(typeof V==='undefined'||!V) return m;
+  const w=clamp(1-V.eff,0,1); if(w<=0) return m;
+  const bo=clamp(V.bed/35,0,1), r=heartR(th);
+  const PRx=lerp(PERI_D.rx,PERI.rx,V.eff), PRy=lerp(PERI_D.ry,PERI.ry,V.eff);
+  const hx=C.x+HOFF.x*bo+HEART.rx*r*c, hy=C.y+HOFF.y*bo+HEART.ry*r*s, sx=C.x+PRx*c, sy=C.y+PRy*s;
+  const g={x:(hx+sx)/2,y:(hy+sy)/2};
+  return {x:m.x+(g.x-m.x)*w,y:m.y+(g.y-m.y)*w};
+}
+function pathD(u0,u1){
+  const R0=70;
+  if(u0<S_TIP&&u1>S_TIP+R0){
+    const e=pathPt(S_TIP+R0), e2=pathPt(S_TIP+R0+6), tl=Math.hypot(e2.x-e.x,e2.y-e.y)||1;
+    const c1=P(S_TIP+R0*0.3), c2={x:e.x-(e2.x-e.x)/tl*R0*0.5,y:e.y-(e2.y-e.y)/tl*R0*0.5};
+    let d=`M${f(pathPt(u0))} L${f(P(S_TIP))} C${f(c1)} ${f(c2)} ${f(e)}`;
+    for(let u=S_TIP+R0+6;u<u1;u+=6) d+=` L${f(pathPt(u))}`;
+    return d+` L${f(pathPt(u1))}`;
+  }
+  let d=`M${f(pathPt(u0))}`;
+  if(u1<=S_TIP) return d+` L${f(pathPt(u1))}`;
+  if(u0<S_TIP) d+=` L${f(P(S_TIP))}`;
+  for(let u=Math.max(u0,S_TIP)+6;u<u1;u+=6) d+=` L${f(pathPt(u))}`;
+  return d+` L${f(pathPt(u1))}`;
+}
+const lerp=(a,b,t)=>a+(b-a)*t;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const ROMAN=['I','II','III','IV','V'];
+const NEEDLE=320, BARREL=90, DIL=300, CATH=Math.round(S_TIP+ARC_LEN*0.8+100);
+const X0=-90, W0=1190, H0=W0*700/1100;   // scene view, widened left so devices stay outside the skin
+const ECHO={x:860,y:20}, BED={x:640,y:14}, PROBE={x:418,y:250};   // panels sit in the sky; probe on the xiphoid
+
+function heartPts(k){
+  const pts=[];
+  for(let a=0;a<360;a+=4){const th=a*RAD;
+    const r=heartR(th);
+    pts.push({x:C.x+HEART.rx*k*r*Math.cos(th),y:C.y+HEART.ry*k*r*Math.sin(th)});}
+  return pts;
+}
+function smooth(pts){
+  let d=`M${f(pts[0])}`;
+  for(let i=0;i<pts.length;i++){const p0=pts[(i-1+pts.length)%pts.length],p1=pts[i],p2=pts[(i+1)%pts.length],p3=pts[(i+2)%pts.length];
+    d+=` C${(p1.x+(p2.x-p0.x)/6).toFixed(1)} ${(p1.y+(p2.y-p0.y)/6).toFixed(1)} ${(p2.x-(p3.x-p1.x)/6).toFixed(1)} ${(p2.y-(p3.y-p1.y)/6).toFixed(1)} ${f(p2)}`;}
+  return d+'Z';
+}
+const HOFF={x:7,y:6};   // heart settles slightly toward the head and back once the bed is up
+const HP0=heartPts(1), HEART_D=smooth(HP0), HP=HP0.map(p=>({x:p.x+HOFF.x,y:p.y+HOFF.y}));
+function inPoly(p,pts){let c=false;for(let i=0,j=pts.length-1;i<pts.length;j=i++){const a=pts[i],b=pts[j];if(((a.y>p.y)!=(b.y>p.y))&&(p.x<(b.x-a.x)*(p.y-a.y)/(b.y-a.y)+a.x))c=!c;}return c;}
+let S_WALL=0; for(let s=S_PERI;s<700;s+=0.5){ if(inPoly(P(s),HP)){S_WALL=s;break;} }
+const S_DIA=(466-E.x)/D.x;   // needle meets the diaphragm just behind the xiphoid
+
+
+const PHASES=[
+  {name:'Prepare',mn:'<em>Echo</em> the effusion · Head up 30–45°'},
+  {name:'Site & sterile field',mn:'Mark <em>below the xiphoid</em> · Prep & drape · Lidocaine'},
+  {name:'Needle access & confirmation',mn:'Aim <em>left shoulder</em>, aspirate · <em>Stop at fluid</em> · J-wire · Confirm: <em>wire on imaging</em>, contrast puff, <em>no clot</em>, bubbles'},
+  {name:'Seldinger exchange',mn:'Needle out · <em>Nick</em> · Dilate · Pigtail over wire · Wire out'},
+  {name:'Drain & aftercare',mn:'Stopcock + <em>samples</em> · Drain · Bag · <em>Fluoro</em> · <em>Suture</em>'}
+];
+
+let TECH='fluoro';   // cath lab: echo + fluoro
+function buildSteps(){
+  const fl=TECH==='fluoro';
+  return [
+ {id:'echo',ph:0,t:'Review the effusion on echo',kind:'click',part:'probe',focus:'all',
+  move:'Click the echo probe.',
+  key:'Find the deepest fluid with a short path clear of the heart, liver and lung.',
+  apply(){S.echo=1;}},
+ {id:'position',ph:0,t:'Raise the head of the bed to 30–45°',kind:'click',part:'bed',focus:'all',
+  move:'Click the bed panel above the scene.',
+  key:'Fluid pools inferiorly and anteriorly, toward the subxiphoid window.',
+  apply(){S.bed=35; busy(900);}},
+ {id:'mark',ph:1,t:'Mark the subxiphoid entry site',kind:'click',part:'site',focus:'all',
+  move:'Click the skin just below the xiphoid.',
+  key:'About 1 cm below the xiphoid tip, just left of midline.<br><br><b>Other approaches.</b> Parasternal: left 5th (or 6th) intercostal space just lateral to the sternum, over the top of the rib, needle perpendicular to the chest wall. Apical: about 1 cm lateral to the apex beat within the 5th–7th intercostal space, over the top of the rib, aimed toward the right shoulder.',
+  apply(){S.mark=1;}},
+ {id:'prep',ph:1,t:'Prep, drape and probe cover',kind:'click',part:'chg',focus:'all',
+  move:'Click the chlorhexidine applicator.',
+  key:'Full sterile prep and drape; sterile sleeve on the probe so you can scan during the procedure.',
+  apply(){S.prep=1;}},
+ {id:'local',ph:1,t:'Local anaesthetic along the tract',kind:'click',part:'lido',focus:'all',
+  move:'Click the lidocaine syringe.',
+  key:'1–2% lidocaine: skin wheal, then along the planned tract.',
+  apply(){S.local=1; busy(900);}},
+ {id:'load',ph:2,t:'Attach the needle to a syringe',kind:'click',part:'needle',focus:'all',
+  move:'Click the 18G needle on the back table.',
+  key:'18G needle (about 9 cm; 15 cm for a deep window) on a syringe. Aim toward the left shoulder at about 30° to the skin.',
+  apply(){S.ndl=1; S.syr=1; S.ns=-18; V.ns=-120; if(fl) S.fluoro=1;}},
+ {id:'advance',ph:2,t:fl?'Advance under fluoro while aspirating':'Advance under echo while aspirating',kind:'drag',obj:'needle',min:-18,max:()=>S_WALL+4,dir:1,focus:'all',
+  goal:v=>v>=S_PERI+6&&v<=S_WALL-4,fin:()=>S_TIP,
+  move:'Drag the syringe along the needle path. Stop as soon as fluid fills the syringe.',
+  key:fl?'Advance toward the cardiac silhouette on fluoro with continuous suction. Stop at the first fluid return; further in is the RV wall.':'Watch the needle tip on echo with continuous suction. Stop at the first fluid return; further in is the RV wall.',
+  nudge:'No fluid yet. Keep advancing slowly while aspirating.',
+  done(){S.flash=1;}},
+ {id:'wire',ph:2,t:'Pass the J-tip guidewire',kind:'click',part:'jwire',focus:'all',
+  move:'Click the J-wire on the back table.',
+  key:'Keep the aspirate for the clot check. Syringe off, 0.035″ J-wire through the needle into the sac.',
+  apply(){S.syr=0; S.cfm=0; S.wire=1; S.wireArc=1; V.wireArc=0; busy(1600);}},
+ {id:'confirm',ph:2,t:'Confirm placement',kind:'click',part:'fluoroBtn',focus:'all',hold:6200,
+  move:'Click the fluoro pedal (echo probe is on too) to run the checks.',
+  key:'Before you dilate, confirm that the needle and wire are in the pericardial space, for example:',
+  checks:['Visualize the wire on fluoro and echo inside the pericardial space.','Contrast puff: a few mL through the needle under fluoro layers around the heart border.','Aspirate: pericardial blood does not clot.','Agitated saline shows bubbles on echo in the pericardial space.'],
+  apply(){S.cfmStage=0; S.wireGlow=1;
+    later(150,()=>{S.cfmStage=1;renderPanel();});
+    later(1650,()=>{S.cfmStage=2; S.wireGlow=0; S.wireHide=1; S.syr=1; S.cfm=0; S.ctr=1; S.ctrT=NOW(); renderPanel();});
+    later(3150,()=>{S.cfmStage=3; S.ctr=0; S.flash=1; S.tube=1; renderPanel();});
+    later(4650,()=>{S.cfmStage=4; S.cfm=1; S.bub=1; S.bubT=NOW(); renderPanel();});
+    later(6200,()=>{S.wireHide=0; S.syr=0; S.cfm=0;});}},
+ {id:'needleOut',ph:3,t:'Withdraw the needle over the wire',kind:'drag',obj:'needle',min:-330,max:()=>S_TIP,dir:-1,focus:'all',
+  goal:v=>v<=-150,fin:()=>-150,
+  move:'Drag the needle back out along the wire.',
+  key:'Hold the wire at the skin and never let go of it.',
+  nudge:'Keep pulling the needle back until it is clear of the skin.',
+  done(){S.ns=-420; later(500,()=>{S.ndl=0;});}},
+ {id:'nick',ph:3,t:'Make a small skin nick at the wire',kind:'click',part:'scalpel',focus:'all',
+  move:'Click the scalpel.',
+  key:'A 2–3 mm nick beside the wire, blade facing away from it, so the dilator and catheter pass the skin easily.',
+  apply(){S.nick=1;}},
+ {id:'dilLoad',ph:3,t:'Load the dilator onto the wire',kind:'click',part:'dilator',focus:'all',
+  move:'Click the dilator on the back table.',
+  key:'Thread the dilator over the wire down to the skin.',
+  apply(){S.dil=-30; V.dil=-160;}},
+ {id:'dilAdv',ph:3,t:'Dilate the tract',kind:'drag',obj:'dil',min:-30,max:()=>S_PERI+10,dir:1,focus:'all',
+  goal:v=>v>=S_PERI-8,fin:()=>S_PERI,
+  move:'Drag the dilator in over the wire along the tract.',
+  key:'Dilate along the tract, then withdraw the dilator and keep the wire.',
+  nudge:'Keep advancing along the tract.',
+  done(){busy(1200); later(400,()=>{S.dil=-330;}); later(1100,()=>{S.dil=null;});}},
+ {id:'pigLoad',ph:3,t:'Load the pigtail catheter onto the wire',kind:'click',part:'pigtail',focus:'all',
+  move:'Click the pigtail catheter on the back table.',
+  key:'Thread the pigtail catheter onto the wire.',
+  apply(){S.pig=-20; V.pig=-150;}},
+ {id:'pigAdv',ph:3,t:'Advance the pigtail over the wire',kind:'drag',obj:'pig',min:-20,max:()=>S_TIP+ARC_LEN*0.9,dir:1,focus:'all',
+  goal:v=>v>=S_TIP+ARC_LEN*0.6,fin:()=>S_TIP+ARC_LEN*0.8,
+  move:'Drag the catheter along the wire into the pericardial space.',
+  key:'All side holes must sit inside the sac.',
+  nudge:'Advance further so the side holes are well inside the sac.'},
+ {id:'wireOut',ph:3,t:'Remove the guidewire',kind:'click',part:'wire',focus:'all',
+  move:'Click the guidewire where it leaves the catheter hub.',
+  key:'The pigtail tip coils inside the pericardial space as the wire comes out.',
+  apply(){S.wire=0; S.curl=1;}},
+ {id:'stop',ph:4,t:'Attach stopcock and send samples',kind:'click',part:'stopcock',focus:'all',
+  move:'Click the three-way stopcock on the back table.',
+  key:fl?'Stopcock on the catheter hub. Send fluid for studies such as cell count, biochemistry, culture and cytology.':'Stopcock on the catheter hub. Send fluid for studies such as cell count, biochemistry, culture and cytology.',
+  apply(){S.stop=1;}},
+ {id:'drain',ph:4,t:'Drain and reassess',kind:'click',part:'hub',focus:'all',
+  move:'Click the stopcock on the catheter to aspirate with a syringe.',
+  key:fl?'Aspirate with a syringe through the stopcock and watch the effusion shrink on echo and the pericardial pressure fall. The catheter then drains to a bag.':'Aspirate with a syringe through the stopcock and watch the effusion shrink on echo. The catheter then drains to a bag.',
+  apply(){S.eff=0; S.drn=1; busy(3600);}},
+ {id:'secure',ph:4,t:'Connect the drainage bag',kind:'click',part:'bag',focus:'all',
+  move:'Click the drainage bag.',
+  key:'Syringe off; closed drainage bag on the stopcock for continued drainage.',
+  apply(){S.sec=1; S.drn=0;}},
+ {id:'post',ph:4,t:'Check with fluoro',kind:'click',part:'fluoroBtn',focus:'all',
+  move:'Click the fluoro pedal.',
+  key:'Fluoro: pigtail coiled in the pericardial space and no pneumothorax.',
+  apply(){S.post=1; S.fluoro=1;}},
+ {id:'suture',ph:4,t:'Suture the catheter and dress the site',kind:'click',part:'suture',focus:'all',
+  move:'Click the suture on the back table.',
+  key:'Stay suture to the skin around the catheter, then a sterile dressing.',
+  apply(){S.sut=1;}}
+  ];
+}
+let STEPS=buildSteps(), IDX={};
+function reindex(){IDX={}; STEPS.forEach((s,i)=>IDX[s.id]=i);} reindex();
+
+const PART_NAME={suture:'Suture',probe:'Echo probe',leads:'Monitor leads',bed:'Bed',site:'Skin below the xiphoid',chg:'Chlorhexidine',lido:'Lidocaine',scalpel:'Scalpel',needle:'Needle',agit:'Agitated saline',contrast:'Contrast',jwire:'J-wire',wire:'Guidewire',dilator:'Dilator',dil:'Dilator',pigtail:'Pigtail catheter',pig:'Pigtail catheter',stopcock:'Stopcock',hub:'Catheter stopcock',bag:'Drainage bag',fluoroBtn:'Fluoro'};
+const NOW=()=>performance.now();
+
+// ---------- state ----------
+let S,V,HIST=[],TIMERS=[],BUSY=0,MODE='practice',R=null,INSTANT=false;
+function fresh(){return {step:0,errors:0,t0:0,tEnd:0,msg:null,echo:0,mon:0,bed:0,mark:0,prep:0,local:0,nick:0,ndl:0,syr:0,ns:-18,flash:0,drn:0,wireHide:0,ctr:0,ctrT:0,cfm:0,cfmStage:0,wireGlow:0,tube:0,sut:0,bub:0,bubT:0,wire:0,wireArc:0,dil:null,pig:null,curl:0,stop:0,eff:1,sec:0,post:0,fluoro:0,overshoot:0};}
+function snapV(){V={ns:S.ns,flash:S.flash,wireArc:S.wireArc,dil:S.dil==null?-330:S.dil,pig:S.pig==null?-150:S.pig,eff:S.eff,bed:S.bed,local:S.local,curl:S.curl};}
+function reset(){TIMERS.forEach(clearTimeout);TIMERS=[];S=fresh();snapV();HIST=[];BUSY=0;renderPanel();}
+function busy(ms){ if(!INSTANT) BUSY=NOW()+ms; }
+function later(ms,fn){ if(INSTANT) fn(); else TIMERS.push(setTimeout(fn,ms)); }
+function jumpTo(n){
+  TIMERS.forEach(clearTimeout); TIMERS=[];
+  const keepErr=S?S.errors:0, t0=S?S.t0:0;
+  S=fresh(); S.errors=keepErr; S.t0=t0; HIST=[]; snapV(); INSTANT=true;
+  for(let k=0;k<n&&k<STEPS.length;k++){
+    HIST.push(JSON.stringify(S));
+    const st=STEPS[k];
+    if(st.kind==='drag') setVal(st.obj,st.fin());
+    if(st.apply) st.apply(); if(st.done) st.done();
+    S.step=k+1;
+  }
+  INSTANT=false; S.bubT=NOW()-10000; S.msg=null; BUSY=0; snapV(); renderPanel();
+}
+
+// ---------- anatomy (static) ----------
+function buildAnatomy(){
+  let g='';
+  g+=`<rect x="-100" y="250" width="1300" height="560" fill="#f3e2c6"/>`;
+  g+=`<path d="M-100 322 L440 322 L476 352 C 494 412 480 530 500 700 L512 800 L-100 800 Z" fill="#efd6cc"/>`;
+  g+=`<path d="M110 334 L440 330 Q 462 336 470 352 C 486 412 474 530 490 690 C 440 680 380 640 330 580 C 260 500 180 410 110 352 Q 96 340 110 334 Z" fill="url(#liverG)" stroke="#5b2018" stroke-width="1.5"/>`;
+  g+=`<text class="tissuetxt" x="300" y="440" style="fill:#f3d6cf">Liver</text>`;
+  g+=`<path d="M444 324 Q 470 330 478 352 C 494 412 482 530 498 700 L506 800" fill="none" stroke="#b5655a" stroke-width="14" stroke-linecap="round"/>`;
+  g+=`<path d="M444 324 Q 470 330 478 352 C 494 412 482 530 498 700 L506 800" fill="none" stroke="#d68b7d" stroke-width="5" stroke-linecap="round"/>`;
+  g+=`<path d="M-100 298 L436 298 Q 446 304 448 322 L-100 322 Z" fill="url(#muscleG)"/><path d="M-100 298 L436 298 Q 446 304 448 322 L-100 322 Z" fill="url(#fib)"/>`;
+  g+=`<rect x="-100" y="262" width="1300" height="36" fill="url(#fat)"/><rect x="-100" y="262" width="1300" height="36" fill="url(#lob)"/>`;
+  g+=`<path d="M432 278 Q 445 272 470 270 L1200 266 L1200 294 L470 292 Q 446 290 432 278 Z" fill="url(#boneG)" stroke="#cbb88a" stroke-width="1.5"/>`;
+  g+=`<rect x="-100" y="250" width="1300" height="12" fill="url(#dermis)"/><line x1="-100" y1="250" x2="1200" y2="250" stroke="#b9775c" stroke-width="2"/>`;
+  g+=`<text class="tissuetxt" x="1086" y="690" text-anchor="end" style="fill:#8a6a4a;font-size:12px">← Feet · Head → · sagittal · schematic</text>`;
+  document.getElementById('anat').innerHTML=g;
+}
+
+// ---------- helpers ----------
+function label(text,x,y,ax,ay){
+  const w=text.length*10.6+26;
+  return `<line class="lbl-line" x1="${ax}" y1="${ay}" x2="${x}" y2="${y}"/><circle cx="${ax}" cy="${ay}" r="3.5" fill="var(--label-ink)" opacity=".7"/><rect class="lbl-bg" x="${(x-w/2).toFixed(1)}" y="${y-17}" width="${w.toFixed(1)}" height="34" rx="17"/><text class="lbl" x="${x}" y="${y+7}" text-anchor="middle" style="font-size:19px">${text}</text>`;
+}
+function cueRing(a,now,word,hit){
+  const p=(Math.sin(now/260)+1)/2,x=a.x.toFixed(1),y=a.y.toFixed(1);
+  return `<g transform="translate(${x} ${y})"><g pointer-events="none"><circle r="${(38+12*p).toFixed(1)}" class="cue-glow" opacity="${(0.22+0.25*(1-p)).toFixed(2)}"/>`+
+   `<circle r="${(24+8*p).toFixed(1)}" class="cue-ring-under"/><circle r="${(24+8*p).toFixed(1)}" class="cue-ring"/><circle r="6" class="cue-dot"/>`+
+   (word?`<g transform="translate(0 ${(-52-8*p).toFixed(1)})"><rect x="-40" y="-15" width="80" height="28" rx="14" class="cue-tag"/><text y="5" text-anchor="middle" class="cue-tagtxt">${word}</text></g>`:'')+`</g>`+
+   (hit?`<circle r="48" fill="transparent" ${hit}/>`:'')+`</g>`;
+}
+function arrow(a,dx,dy,len){
+  const x2=a.x+dx*len,y2=a.y+dy*len,hx=x2+dx*16,hy=y2+dy*16,nx=-dy,ny=dx;
+  return `<g pointer-events="none"><line class="cue-arrow-under" x1="${a.x}" y1="${a.y}" x2="${x2}" y2="${y2}"/><line class="cue-arrow" x1="${a.x}" y1="${a.y}" x2="${x2}" y2="${y2}"/><polygon class="cue-head" points="${hx},${hy} ${x2+nx*14},${y2+ny*14} ${x2-nx*14},${y2-ny*14}"/></g>`;
+}
+
+// ---------- tray ----------
+function trayItems(){return [
+ ['chg','Chlorhexidine'],['lido','Lidocaine'],['needle','18G needle'],['jwire','J-wire'],
+ ['scalpel','Scalpel'],['dilator','Dilator'],['pigtail','Pigtail'],['stopcock','Stopcock'],['bag','Drain bag'],['fluoroBtn','Fluoro'],['suture','Suture']];}
+const USED={leads:'monitor',chg:'prep',lido:'local',scalpel:'nick',needle:'load',agit:'confirm',contrast:'contrast',jwire:'wire',dilator:'dilLoad',pigtail:'pigLoad',stopcock:'stop',bag:'secure',fluoroBtn:'post',suture:'suture'};
+const COLS=6, CW=1100/COLS, RH=116;
+function trayIcon(id){
+  switch(id){
+   case 'leads':return `<path d="M-26 0 L-12 0 L-8 -12 L-3 12 L2 -4 L6 0 L26 0" stroke="#17845a" stroke-width="2.5" fill="none"/><circle cx="-26" cy="0" r="5" fill="#e7ecf1" stroke="#6d7885"/><circle cx="26" cy="0" r="5" fill="#e7ecf1" stroke="#6d7885"/>`;
+   case 'chg':return `<rect x="-26" y="-6" width="34" height="12" rx="5" fill="#e7ecf1" stroke="#6d7885" stroke-width="1.5"/><rect x="8" y="-9" width="18" height="18" rx="4" fill="#d6893a"/>`;
+   case 'lido':return `<rect x="-30" y="-6" width="40" height="12" rx="2" fill="url(#gBarrel)" stroke="#6d7885"/><rect x="-36" y="-2" width="7" height="4" fill="#6d7885"/><line x1="10" y1="0" x2="32" y2="0" stroke="#6d7885" stroke-width="1.5"/><rect x="-26" y="-3" width="28" height="6" fill="#bcd7f5"/>`;
+   case 'scalpel':return `<rect x="-30" y="-3" width="36" height="6" rx="3" fill="#6d7885"/><path d="M6 -3 L28 -3 Q34 2 22 6 L6 3 Z" fill="url(#gSteel)" stroke="#6d7885"/>`;
+   case 'needle':return `<rect x="-34" y="-6" width="30" height="12" rx="2" fill="url(#gBarrel)" stroke="#6d7885"/><rect x="-4" y="-3" width="8" height="6" fill="#dfe5ec" stroke="#6d7885"/><rect x="4" y="-1.2" width="30" height="2.4" fill="#8d99a6"/>`;
+   case 'agit':return `<rect x="-32" y="-13" width="26" height="9" rx="2" fill="url(#gBarrel)" stroke="#6d7885"/><rect x="-32" y="4" width="26" height="9" rx="2" fill="url(#gBarrel)" stroke="#6d7885"/><path d="M-6 -8 L2 -2 M-6 8 L2 2" stroke="#6d7885" stroke-width="2"/><circle cx="6" cy="0" r="6" fill="#e7ecf1" stroke="#6d7885"/><rect x="12" y="-2" width="16" height="4" fill="#e7ecf1" stroke="#6d7885"/><circle cx="32" cy="-4" r="2" fill="#9cc3ea"/><circle cx="36" cy="3" r="2.6" fill="#9cc3ea"/>`;
+   case 'contrast':return `<rect x="-30" y="-6" width="40" height="12" rx="2" fill="url(#gBarrel)" stroke="#6d7885"/><rect x="-26" y="-3" width="32" height="6" fill="#4b5560"/><rect x="-36" y="-2" width="7" height="4" fill="#6d7885"/><line x1="10" y1="0" x2="30" y2="0" stroke="#6d7885" stroke-width="2"/>`;
+   case 'jwire':return `<circle cx="-8" cy="0" r="16" fill="none" stroke="#2f373f" stroke-width="3"/><path d="M8 0 Q 26 -2 30 -10" stroke="#2f373f" stroke-width="2" fill="none"/>`;
+   case 'dilator':return `<rect x="-34" y="-6" width="12" height="12" rx="2" fill="#dfe5ec" stroke="#6d7885"/><rect x="-22" y="-4" width="44" height="8" fill="#e7ecf1" stroke="#6d7885"/><polygon points="22,-4 36,-1 36,1 22,4" fill="#e7ecf1" stroke="#6d7885"/>`;
+   case 'pigtail':return `<rect x="-34" y="-5" width="10" height="10" rx="2" fill="#dfe5ec" stroke="#6d7885"/><path d="M-24 0 L14 0 C 30 0 32 -16 22 -18 C 14 -19 12 -8 20 -6" stroke="#2c6fb7" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+   case 'stopcock':return `<rect x="-24" y="-5" width="48" height="10" rx="3" fill="#e7ecf1" stroke="#6d7885"/><circle cx="0" cy="0" r="8" fill="#e7ecf1" stroke="#6d7885"/><rect x="-4" y="5" width="8" height="12" rx="2" fill="#e7ecf1" stroke="#6d7885"/>`;
+   case 'bag':return `<rect x="-14" y="-18" width="28" height="36" rx="6" fill="#eef3f7" stroke="#6d7885"/><rect x="-12" y="2" width="24" height="14" rx="4" fill="#e7b84c" opacity=".7"/><path d="M-14 -12 Q -30 -12 -32 4" stroke="#2c6fb7" stroke-width="2" fill="none"/>`;
+   case 'suture':return `<path d="M-10 -14 C 14 -14 20 4 6 10" fill="none" stroke="#8d99a6" stroke-width="3" stroke-linecap="round"/><path d="M6 10 C -4 16 -22 10 -30 16" fill="none" stroke="#2c6fb7" stroke-width="2"/>`;
+   case 'fluoroBtn':return `<path d="M-22 18 L-22 -14 Q -22 -22 -12 -22 L14 -22 Q 22 -22 22 -14 L22 18" fill="none" stroke="#4d5965" stroke-width="6" stroke-linecap="round"/><rect x="-30" y="12" width="16" height="10" rx="2" fill="#4d5965"/><rect x="14" y="12" width="16" height="10" rx="2" fill="#4d5965"/><circle cx="0" cy="0" r="6" fill="#9cc3ea"/>`;
+  }
+  return '';
+}
+function trayPos(i){return {x:CW*(i%COLS)+CW/2, y:RH*Math.floor(i/COLS)};}
+function drawTray(now){
+  const cur=STEPS[S.step], items=trayItems(); let g='';
+  items.forEach(([id,name],i)=>{
+    const {x,y}=trayPos(i), used=S.step>IDX[USED[id]];
+    g+=`<g data-part="${id}" transform="translate(${x.toFixed(1)} ${y})" opacity="${used?0.38:1}"><rect class="slot" x="${(-CW/2+4).toFixed(1)}" y="4" width="${(CW-8).toFixed(1)}" height="${RH-8}" rx="10"/><g transform="translate(0 44) scale(1.55)">${trayIcon(id)}</g><text class="trayname" y="100" text-anchor="middle" style="font-size:19px">${name}</text></g>`;
+  });
+  if(cur&&cur.kind==='click'&&NOW()>=BUSY){const i=items.findIndex(t=>t[0]===cur.part); if(i>=0){const p=trayPos(i); g+=cueRing({x:p.x,y:p.y+44},now,null,`data-part="${cur.part}"`);}}
+  document.getElementById('tray').innerHTML=g;
+}
+
+// ---------- scene ----------
+function drawScene(now){
+  const cur=STEPS[S.step], lbl=document.getElementById('lbls').checked, labels=[];
+  let g='';
+  const eff=V.eff, PR={rx:lerp(PERI_D.rx,PERI.rx,eff),ry:lerp(PERI_D.ry,PERI.ry,eff)};
+  const beat=1+0.02*Math.max(0,Math.sin(now/380*Math.PI));
+  const prevId=S.step>0?STEPS[S.step-1].id:'', curId=cur?cur.id:'';
+  if(S.echo&&(TECH==='echo'?(['echo','confirm','wire','drain'].includes(prevId)||['advance','confirm','wire','drain'].includes(curId)):(curId==='confirm'||prevId==='echo'))) g+=`<path d="M${PROBE.x} ${PROBE.y+2} L640 560 Q 760 640 900 600 Z" fill="#7fb2e8" opacity=".22"/>`;
+  g+=`<ellipse cx="${C.x}" cy="${C.y}" rx="${PR.rx+7}" ry="${PR.ry+7}" fill="#b77446"/>`;
+  g+=`<ellipse cx="${C.x}" cy="${C.y}" rx="${PR.rx}" ry="${PR.ry}" fill="#f0bd3a"/><ellipse cx="${C.x}" cy="${C.y}" rx="${PR.rx}" ry="${PR.ry}" fill="url(#speck)"/>`;
+  if(S.ctrT&&S.step<=IDX.confirm+1){   // diffuse contrast filling the pericardial space (the heart is drawn over it)
+    const age=(now-S.ctrT)/1000, op=0.5*clamp(age*0.6,0,1)*clamp(1-(age-5)/5,0.6,1);
+    g+=`<ellipse cx="${C.x}" cy="${C.y}" rx="${PR.rx}" ry="${PR.ry}" fill="url(#ctrG)" opacity="${op.toFixed(2)}"/>`;
+  }
+  const bo=clamp(V.bed/35,0,1);
+  g+=`<g transform="translate(${(HOFF.x*bo).toFixed(2)} ${(HOFF.y*bo).toFixed(2)})"><g transform="translate(${C.x} ${C.y}) scale(${beat.toFixed(3)}) translate(${-C.x} ${-C.y})">`+
+     `<path d="${HEART_D}" fill="url(#heartG)" stroke="#6e1620" stroke-width="2.5"/>`+
+     `<path d="M640 420 C 680 372 780 352 880 380 C 820 400 760 410 700 440 C 670 452 650 446 640 420 Z" fill="url(#cavG)"/>`+
+     `<path d="M700 478 C 720 430 800 420 860 444 C 900 462 905 520 860 548 C 810 574 730 560 706 520 C 698 506 697 492 700 478 Z" fill="url(#cavG)"/>`+
+     `<path d="M650 470 C 700 444 760 430 870 430" stroke="#c75760" stroke-width="2" fill="none" opacity=".5"/>`+
+     `<text class="lumentxt" x="760" y="404" text-anchor="middle" style="font-size:15px">RV</text><text class="lumentxt" x="790" y="505" text-anchor="middle" style="font-size:15px">LV</text></g></g>`;
+  if(S.prep){
+    g+=`<ellipse cx="${E.x+30}" cy="251" rx="140" ry="5" fill="#c46a1e" opacity=".55"/>`;
+    g+=`<rect x="-100" y="238" width="310" height="12" fill="#3d7fb8"/><rect x="520" y="238" width="420" height="12" fill="#3d7fb8"/>`;
+  }
+  if(S.mark) g+=`<path d="M${E.x-8} ${E.y-17} l16 16 M${E.x+8} ${E.y-17} l-16 16" stroke="#7a3fb8" stroke-width="4" stroke-linecap="round"/>`;
+  if(V.local>0.01){
+    g+=`<path d="M${f(P(0))} L${f(P(170))}" stroke="#7fb2e8" stroke-width="${(16*V.local).toFixed(1)}" stroke-linecap="round" opacity=".35"/>`;
+    g+=`<ellipse cx="${E.x}" cy="${E.y-2}" rx="${(12*V.local).toFixed(1)}" ry="${(4*V.local).toFixed(1)}" fill="#efcda5" stroke="#b9775c"/>`;
+  }
+  if(S.nick) g+=`<line x1="${E.x-6}" y1="${E.y+1}" x2="${E.x+6}" y2="${E.y+4}" stroke="#5a1a1a" stroke-width="3" stroke-linecap="round"/>`;
+  if(cur&&cur.part==='site') g+=`<circle data-part="site" cx="${E.x}" cy="${E.y}" r="30" fill="transparent"/>`;
+
+  if(S.bub){
+    const age=(now-S.bubT)/1000, op=clamp(1-(age-2.2)/2,0.3,1), fl=false;
+    for(let i=0;i<46;i++){
+      const th=(i/46)*2*Math.PI+Math.sin(i*7.3)*0.04, grow=clamp(age*1.6-(i%9)*0.08,0,1);
+      if(grow<=0) continue;
+      const q=0.15+0.7*((i*0.61)%1), x=C.x+(HEART.rx+(PR.rx-6-HEART.rx)*q)*Math.cos(th), y=C.y+(HEART.ry+(PR.ry-6-HEART.ry)*q)*Math.sin(th);
+      if(inPoly({x,y},HP)) continue;
+      g+=fl?`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(6+5*((i*0.53)%1)).toFixed(1)}" fill="#4b5560" opacity="${(0.55*op*grow).toFixed(2)}"/>`
+           :`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(2+2.5*((i*0.53)%1)).toFixed(1)}" fill="#ffffff" stroke="#7fa6c9" stroke-width=".8" opacity="${(op*grow).toFixed(2)}"/>`;
+    }
+  }
+  if(S.wire&&!S.wireHide){
+    const wb=S.pig!=null?Math.min(-330,Math.max(V.pig-CATH,-420)-70):-330, end=S_TIP+ARC_LEN*V.wireArc, d=pathD(wb,end);
+    if(S.wireGlow) g+=`<path d="${pathD(S_TIP-10,end)}" stroke="var(--cue)" stroke-width="12" fill="none" stroke-linecap="round" opacity="${(0.35+0.25*Math.sin(now/200)).toFixed(2)}"/>`;
+    g+=`<path d="${d}" class="wire-o"/><path d="${d}" class="wire-i"/>`;
+    const tip=pathPt(end);
+    if(V.wireArc>0.05){const pr=pathPt(end-6), an=Math.atan2(tip.y-pr.y,tip.x-pr.x)*180/Math.PI;
+      g+=`<path transform="translate(${tip.x.toFixed(1)} ${tip.y.toFixed(1)}) rotate(${an.toFixed(1)})" d="M0 0 C 12 0 16 12 7 16 C 1 18 -3 14 -2 10" class="wire-o"/>`;}
+    g+=`<path d="M${f(P(wb))} L${f(P(wb-50))}" class="wire-o"/>`;
+    if(cur&&cur.part==='wire') g+=`<path data-part="wire" d="M${f(P(-330))} L${f(P(-130))}" stroke="transparent" stroke-width="36"/>`;
+    if(lbl&&V.wireArc>0.9&&S.pig==null){const q=ARC[Math.floor(ARC.length*0.55)].p; labels.push(['J-wire',q.x+150,q.y-30,q.x,q.y]);}
+  }
+  if(S.pig!=null){
+    const u1=V.pig, u0=Math.max(u1-CATH,-420), d=pathD(u0,u1);
+    g+=`<path d="${d}" stroke="#1c4f8a" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" stroke="#4d93dd" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+    for(let k=1;k<=4;k++){ if(u1-k*16>S_PERI){const h=pathPt(u1-k*16); g+=`<circle cx="${h.x.toFixed(1)}" cy="${h.y.toFixed(1)}" r="2.4" fill="#fff"/>`;} }
+    if(V.curl>0.02){
+      const t=pathPt(u1), a=pathPt(u1-4), dl=Math.hypot(t.x-a.x,t.y-a.y)||1, fx=(t.x-a.x)/dl, fy=(t.y-a.y)/dl;
+      let nx=-fy, ny=fx; if((t.x-C.x)*nx+(t.y-C.y)*ny<0){nx=-nx;ny=-ny;}       // curl toward the sac wall, away from the heart
+      const R=11, cx=t.x+nx*R, cy=t.y+ny*R, ph0=Math.atan2(t.y-cy,t.x-cx);
+      const sg=((-Math.sin(ph0))*fx+(Math.cos(ph0))*fy)>0?1:-1, sweep=310*RAD*V.curl;
+      let d=`M${t.x.toFixed(1)} ${t.y.toFixed(1)}`;
+      for(let k=1;k<=24;k++){const q=k/24, ang=ph0+sg*sweep*q, rr=R*(1-0.38*q); d+=` L${(cx+rr*Math.cos(ang)).toFixed(1)} ${(cy+rr*Math.sin(ang)).toFixed(1)}`;}
+      g+=`<path d="${d}" stroke="#1c4f8a" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" stroke="#4d93dd" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;}
+    const hub=P(u0);
+    g+=`<g transform="translate(${hub.x.toFixed(1)} ${hub.y.toFixed(1)}) rotate(${ANG})"><rect x="-26" y="-8" width="26" height="16" rx="3" fill="#dfe5ec" stroke="#6d7885"/></g>`;
+    if(S.stop){
+      g+=`<g data-part="hub" transform="translate(${(hub.x-34).toFixed(1)} ${(hub.y-18).toFixed(1)}) rotate(${ANG})"><rect x="-24" y="-5" width="40" height="10" rx="3" fill="#e7ecf1" stroke="#6d7885"/><circle r="9" fill="#e7ecf1" stroke="#6d7885"/><rect x="-4" y="-19" width="8" height="14" rx="2" fill="#e7ecf1" stroke="#6d7885"/>${S.drn?`<rect x="-11" y="-81" width="22" height="62" rx="3" fill="url(#gBarrel)" stroke="#6d7885"/><rect x="-8" y="${(-22-(10+40*(1-V.eff))).toFixed(1)}" width="16" height="${(10+40*(1-V.eff)).toFixed(1)}" fill="#e9c55a" opacity=".85"/><rect x="-3" y="-107" width="6" height="26" fill="#6d7885"/><rect x="-10" y="-112" width="20" height="7" rx="2" fill="#dfe5ec" stroke="#6d7885"/>`:''}<circle r="32" fill="transparent"/></g>`;
+      if(S.sec){
+        const sp={x:hub.x-34+19*Math.sin(ANG*RAD),y:hub.y-18-19*Math.cos(ANG*RAD)}; g+=`<path d="M${sp.x.toFixed(1)} ${sp.y.toFixed(1)} C ${(sp.x+4).toFixed(1)} ${(sp.y-34).toFixed(1)} ${(sp.x-46).toFixed(1)} ${(sp.y-30).toFixed(1)} ${(sp.x-58).toFixed(1)} ${(sp.y+10).toFixed(1)} S ${(sp.x-86).toFixed(1)} 234 ${(sp.x-120).toFixed(1)} 234 L -10 234" stroke="#4d93dd" stroke-width="4" fill="none"/>`;
+        if(lbl) labels.push(['To drainage bag',110,180,60,234]);
+      }
+    }
+    if(S.sut) g+=`<path d="M${E.x-16} ${E.y-1} q4 -8 8 0 M${E.x+8} ${E.y+1} q4 -8 8 0" stroke="#2c6fb7" stroke-width="2" fill="none"/><rect x="${E.x-26}" y="${E.y-13}" width="52" height="11" rx="3" fill="#ffffff" opacity=".8" stroke="#c9d2db"/>`;
+    if(cur&&cur.obj==='pig') g+=`<path data-drag="pig" d="${pathD(Math.min(u1,0)-200,Math.min(u1,0))}" stroke="transparent" stroke-width="40" fill="none"/>`;
+    if(lbl&&S.step>=IDX.pigAdv){const q=pathPt(Math.min(u1-60,S_TIP+ARC_LEN*0.3)); labels.push(['Pigtail',q.x-30,q.y-80,q.x,q.y]);}
+  }
+  let dv='';
+  if(S.dil!=null){
+    const t=V.dil;
+    dv+=`<rect x="${t-DIL}" y="-6" width="${DIL-24}" height="12" fill="#e7ecf1" stroke="#6d7885" stroke-width="1.2"/><polygon points="${t-24},-6 ${t},-1.6 ${t},1.6 ${t-24},6" fill="#e7ecf1" stroke="#6d7885" stroke-width="1.2"/><rect x="${t-DIL-22}" y="-10" width="22" height="20" rx="3" fill="#dfe5ec" stroke="#6d7885"/>`;
+    if(cur&&cur.obj==='dil') dv+=`<rect data-drag="dil" x="${t-DIL-30}" y="-30" width="150" height="60" fill="transparent"/>`;
+  }
+  if(S.ndl){
+    const t=V.ns, hubX=t-NEEDLE;
+    dv+=`<rect x="${hubX}" y="-2.2" width="${NEEDLE-14}" height="4.4" fill="url(#gSteel)"/><polygon points="${t-14},-2.2 ${t},2.2 ${t-14},2.2" fill="#6d7885"/>`;
+    for(let k=1;k<11;k++) dv+=`<line x1="${t-14-k*26}" y1="-2.2" x2="${t-14-k*26}" y2="2.2" stroke="#3a434d" stroke-width="1"/>`;
+    dv+=`<rect x="${hubX-22}" y="-7" width="22" height="14" rx="2" fill="#dfe5ec" stroke="#6d7885"/>`;
+    const sc=S.cfm?34:0;
+    if(S.syr&&S.cfm){
+      const cx=hubX-22-17;
+      dv+=`<rect x="${cx-17}" y="-5" width="34" height="10" rx="3" fill="#e7ecf1" stroke="#6d7885"/><circle cx="${cx}" r="8" fill="#e7ecf1" stroke="#6d7885"/>`;
+      dv+=`<rect x="${cx-4}" y="6" width="8" height="10" fill="#e7ecf1" stroke="#6d7885"/><rect x="${cx-13}" y="16" width="26" height="78" rx="3" fill="url(#gBarrel)" stroke="#6d7885"/><rect x="${cx-9}" y="20" width="18" height="40" fill="#dbe8f5"/><rect x="${cx-3}" y="94" width="6" height="34" fill="#6d7885"/><rect x="${cx-12}" y="126" width="24" height="8" rx="2" fill="#dfe5ec" stroke="#6d7885"/>`;
+      for(let k=0;k<6;k++) dv+=`<circle cx="${cx-6+(k%3)*6}" cy="${26+Math.floor(k/3)*14+(k%2)*4}" r="2" fill="#ffffff" stroke="#9cc3ea" stroke-width=".8"/>`;
+    }
+    if(S.syr){
+      const bx=hubX-22-sc-BARREL;
+      dv+=`<rect x="${bx}" y="-15" width="${BARREL}" height="30" rx="4" fill="url(#gBarrel)" stroke="#6d7885" stroke-width="1.4"/>`;
+      if(S.ctr&&!S.cfm){ dv+=`<rect x="${bx+20}" y="-11" width="${BARREL-30}" height="22" fill="#4b5560" opacity=".85"/>`; }
+      else if(S.cfm){ dv+=`<rect x="${bx+30}" y="-11" width="${BARREL-40}" height="22" fill="#dbe8f5"/>`; for(let k=0;k<9;k++) dv+=`<circle cx="${bx+38+k*8}" cy="${(k%2?-4:4)}" r="2.2" fill="#ffffff" stroke="#9cc3ea" stroke-width=".8"/>`; }
+      else dv+=`<rect x="${bx+BARREL-(BARREL-10)*V.flash}" y="-11" width="${((BARREL-10)*V.flash).toFixed(1)}" height="22" fill="#e9c55a" opacity=".85"/>`;
+      for(let k=1;k<7;k++) dv+=`<line x1="${bx+k*15}" y1="-15" x2="${bx+k*15}" y2="${k%5?-9:-5}" stroke="#4d5965"/>`;
+      dv+=`<rect x="${bx-50}" y="-3" width="56" height="6" fill="#6d7885"/><rect x="${bx-60}" y="-14" width="10" height="28" rx="2" fill="#dfe5ec" stroke="#6d7885"/><rect x="${bx-6}" y="-12" width="10" height="24" fill="#4d5965"/>`;
+    }
+    if(cur&&cur.obj==='needle') dv+=`<rect data-drag="needle" x="${hubX-200-sc}" y="-36" width="240" height="72" fill="transparent"/>`;
+  }
+  g+=`<g transform="translate(${E.x} ${E.y}) rotate(${ANG})">${dv}</g>`;
+  if(S.overshoot&&S.ndl){const t=P(V.ns); g+=`<circle cx="${t.x.toFixed(1)}" cy="${t.y.toFixed(1)}" r="16" fill="none" stroke="#ff3b3b" stroke-width="4"/>`;}
+
+  const sleeve=S.prep?`<rect x="-22" y="-74" width="44" height="80" rx="12" fill="#cfe3f7" opacity=".45" stroke="#7fb2e8"/>`:'';
+  g+=`<g data-part="probe" transform="translate(${PROBE.x} ${PROBE.y}) rotate(-42)"><path d="M-14 -70 L14 -70 L18 -12 Q 18 0 0 0 Q -18 0 -18 -12 Z" fill="url(#gProbe)"/><rect x="-16" y="-6" width="32" height="7" rx="3" fill="#1d242c"/><path d="M0 -70 Q 0 -110 40 -126" stroke="#2b333d" stroke-width="5" fill="none"/>${sleeve}<circle cy="-34" r="42" fill="transparent"/></g>`;
+
+  g+=drawBed()+drawImaging(now);
+  if(S.tube&&S.step<=IDX.confirm+1){
+    g+=`<g transform="translate(186 20)"><rect class="qc-panel" width="150" height="104" rx="10"/><text class="qc-title" x="10" y="18" style="font-size:12px">ASPIRATE</text><rect x="20" y="28" width="22" height="60" rx="10" fill="#eef3f7" stroke="#6d7885"/><rect x="22" y="48" width="18" height="38" rx="8" fill="#b8404a" opacity=".75"/><text class="qc-lbl" x="54" y="62" style="font-size:14px">No clot</text></g>`;
+  }
+
+  if(lbl){
+    labels.push(['Xiphoid',575,215,452,280]);
+    labels.push(['Diaphragm',330,470,474,470]);
+    if(eff>0.3) labels.push(['Effusion',640,670,C.x-PR.rx*0.55,C.y+PR.ry*0.78]);
+    if(S.ndl&&S.step<=IDX.needleOut){const q=P(V.ns-110); labels.push(['18G needle',q.x+40,q.y+80,q.x,q.y]);}
+    if(S.dil!=null){const q=P(V.dil-100); labels.push(['Dilator',q.x+30,q.y+80,q.x,q.y]);}
+  }
+  labels.forEach(l=>g+=label(...l));
+  document.getElementById('dyn').innerHTML=g;
+
+  let c='';
+  if(cur&&NOW()>=BUSY){
+    const a=cueAnchor(cur);
+    if(a&&a.where==='scene'){ c+=cueRing(a,now,a.word,a.hit); if(a.dir) c+=arrow({x:a.x+a.dir.x*50,y:a.y+a.dir.y*50},a.dir.x,a.dir.y,60); }
+  }
+  document.getElementById('cueTop').innerHTML=c;
+}
+function drawBed(){
+  const a=-V.bed*RAD;
+  return `<g data-part="bed" transform="translate(${BED.x} ${BED.y})"><rect class="qc-panel" width="210" height="${S.sec?160:120}" rx="10"/><text class="qc-title" x="12" y="22" style="font-size:13px">HEAD OF BED ${Math.round(V.bed)}°</text>`+
+   `<line x1="20" y1="96" x2="196" y2="96" stroke="var(--muted)" stroke-width="3"/><line x1="40" y1="96" x2="40" y2="112" stroke="var(--muted)" stroke-width="3"/><line x1="180" y1="96" x2="180" y2="112" stroke="var(--muted)" stroke-width="3"/>`+
+   `<g transform="translate(96 92)"><line x1="0" y1="0" x2="-70" y2="0" stroke="#7d8a9a" stroke-width="12" stroke-linecap="round"/><g transform="rotate(${(-V.bed).toFixed(1)})"><line x1="0" y1="0" x2="80" y2="0" stroke="#4f7fc0" stroke-width="16" stroke-linecap="round"/><circle cx="98" cy="0" r="11" fill="#e2b48f"/></g></g>`+
+   (S.sec?`<path d="M170 96 L170 108" stroke="#6d7885" stroke-width="2"/><rect x="156" y="108" width="28" height="40" rx="6" fill="#eef3f7" stroke="#6d7885" stroke-width="1.5"/><rect x="159" y="128" width="22" height="17" rx="4" fill="#e7b84c" opacity=".85"/><path d="M14 136 Q 60 150 156 128" stroke="#4d93dd" stroke-width="2.5" fill="none"/>`:'')+`<path d="M96 92 L 140 92 A 44 44 0 0 0 ${(96+44*Math.cos(a)).toFixed(1)} ${(92+44*Math.sin(a)).toFixed(1)}" fill="var(--cue)" opacity=".25"/><rect width="210" height="120" fill="transparent"/></g>`;
+}
+function drawImaging(now){
+  if(!S.fluoro) return '';
+  const eff=V.eff, useFl=true;
+  let g=`<g transform="translate(${ECHO.x} ${ECHO.y})"><rect class="qc-panel" width="222" height="204" rx="10"/>`;
+  if(!useFl){
+    const hx=111,hy=110;
+    g+=`<text class="qc-title" x="12" y="17" style="font-size:12px">SUBXIPHOID ECHO</text><g clip-path="url(#fanClip)"><rect x="0" y="16" width="222" height="200" fill="#07090c"/><rect x="0" y="16" width="222" height="200" fill="url(#speck)" opacity=".9"/>`;
+    g+=`<path d="M14 56 Q 94 36 210 66 L210 76 Q 94 50 14 70 Z" fill="#8e979f" opacity=".7"/>`;
+    g+=`<ellipse cx="${hx}" cy="${hy}" rx="${(64+28*eff).toFixed(1)}" ry="${(36+20*eff).toFixed(1)}" fill="#c3c9cf" opacity=".85"/><ellipse cx="${hx}" cy="${hy}" rx="${(61+28*eff).toFixed(1)}" ry="${(33+20*eff).toFixed(1)}" fill="#050608"/>`;
+    g+=`<ellipse cx="${hx}" cy="${hy}" rx="60" ry="32" fill="#9aa3ab"/><ellipse cx="${hx-10}" cy="${hy-10}" rx="34" ry="12" fill="#151a1f"/><ellipse cx="${hx+16}" cy="${hy+10}" rx="30" ry="14" fill="#151a1f"/>`;
+    if(S.ndl&&V.ns>0){const k=clamp(V.ns/S_TIP,0,1.15); g+=`<line x1="14" y1="58" x2="${(14+(hx-82-14)*k).toFixed(1)}" y2="${(58+(hy-26-58)*k).toFixed(1)}" stroke="#f4f7fa" stroke-width="2.5"/>`;}
+    if(S.bub){const age=(now-S.bubT)/1000; for(let i=0;i<28;i++){const th=Math.PI+(i/28)*Math.PI*1.1, gr=clamp(age*1.6-(i%7)*0.1,0,1); if(gr<=0)continue; g+=`<circle cx="${(hx+(62+24*eff)*Math.cos(th)*(0.95+((i*.37)%1)*.08)).toFixed(1)}" cy="${(hy+(34+17*eff)*Math.sin(th)*(0.95+((i*.37)%1)*.08)).toFixed(1)}" r="1.8" fill="#ffffff" opacity="${(gr*clamp(1-(age-2.2)/2,0.3,1)).toFixed(2)}"/>`;}}
+    if(S.wire&&V.wireArc>0.05) g+=`<path d="M${hx-82} ${hy-26} A ${74+14*eff} ${40+10*eff} 0 0 1 ${(hx+40*V.wireArc).toFixed(1)} ${(hy-(42+10*eff)+6).toFixed(1)}" stroke="#f4f7fa" stroke-width="2" fill="none"/>`;
+    if(S.pig!=null&&S.step>IDX.pigAdv) g+=`<circle cx="${hx-30}" cy="${(hy-(36+16*eff)).toFixed(1)}" r="6" fill="none" stroke="#f4f7fa" stroke-width="2"/>`;
+    g+=`</g><text class="qc-lbl" x="12" y="196" style="font-size:12px">Fluid ${(0.5+1.9*eff).toFixed(1)} cm · ${eff>0.6?'RV collapse':'RV filling'}</text>`;
+  } else {
+    const hx=124,hy=104, s=0.9+0.22*eff, rx=64*s, ry=48*s, EP={x:96,y:182};
+    const at=(deg,k=1)=>({x:hx+rx*k*Math.cos(deg*RAD),y:hy+ry*k*Math.sin(deg*RAD)});
+    const arcD=(a0,a1,k)=>{let d='';for(let a=a0;a>=a1;a-=4){const p=at(a,k);d+=(d?' L':'M')+p.x.toFixed(1)+' '+p.y.toFixed(1);}return d;};
+    const TIP=at(112,0.97);
+    g+=`<text class="qc-title" x="12" y="17" style="font-size:12px">FLUORO · LAO</text><g clip-path="url(#xrClip)"><rect x="10" y="22" width="202" height="160" fill="url(#xrayG)"/>`;
+    for(let k=0;k<5;k++) g+=`<path d="M10 ${40+k*30} Q 110 ${20+k*30} 212 ${48+k*30}" stroke="#eef0f2" stroke-width="5" fill="none" opacity=".5"/>`;
+    g+=`<line x1="100" y1="22" x2="100" y2="182" stroke="#f4f5f6" stroke-width="12" opacity=".45"/>`;
+    g+=`<ellipse cx="${hx}" cy="${hy}" rx="${rx.toFixed(1)}" ry="${ry.toFixed(1)}" fill="#7e868e"/>`;
+    if(S.ctrT&&S.step<=IDX.confirm+1){const age=(now-S.ctrT)/1000, gr=clamp(age*0.7,0,1), op=0.55*gr*clamp(1-(age-5)/5,0.6,1); g+=`<ellipse cx="${hx}" cy="${hy}" rx="${(rx*1.07).toFixed(1)}" ry="${(ry*1.09).toFixed(1)}" fill="none" stroke="#1e242a" stroke-width="${(rx*0.13).toFixed(1)}" opacity="${op.toFixed(2)}"/>`;}
+    if(S.ndl){const k=clamp((V.ns+60)/(S_TIP+60),0,1.1); g+=`<line x1="${EP.x}" y1="${EP.y}" x2="${(EP.x+(TIP.x-EP.x)*k).toFixed(1)}" y2="${(EP.y+(TIP.y-EP.y)*k).toFixed(1)}" stroke="#15191d" stroke-width="2.5"/>`;}
+    if(S.wire&&V.wireArc>0.05){const a1=112-170*V.wireArc, e=at(a1,0.97); g+=`<line x1="${EP.x}" y1="${EP.y}" x2="${TIP.x.toFixed(1)}" y2="${TIP.y.toFixed(1)}" stroke="#15191d" stroke-width="2"/><path d="${arcD(112,a1,0.97)}" stroke="#15191d" stroke-width="2" fill="none"/>`;}
+    if(S.pig!=null&&S.step>IDX.pigAdv){const c=at(-50,0.97); g+=`<path d="M${EP.x} ${EP.y} L${TIP.x.toFixed(1)} ${TIP.y.toFixed(1)} ${arcD(112,-44,0.97).replace('M','L')}" stroke="#15191d" stroke-width="3.5" fill="none"/><circle cx="${(c.x-6).toFixed(1)}" cy="${c.y.toFixed(1)}" r="7" fill="none" stroke="#15191d" stroke-width="3.5"/>`;}
+    g+=`</g><text class="qc-lbl" x="12" y="196" style="font-size:12px">${S.post?'Pigtail in sac · no pneumothorax':S.ctrT&&S.step<=IDX.confirm+1?'Contrast puff layers in the sac':'Cardiac silhouette'}</text>`;
+  }
+  return g+`</g>`;
+}
+function cueAnchor(cur){
+  if(cur.kind==='click'){
+    const hit=`data-part="${cur.part}"`;
+    if(cur.part==='probe') return {where:'scene',x:PROBE.x-24,y:PROBE.y-30,word:'Click',hit};
+    if(cur.part==='site') return {where:'scene',x:E.x,y:E.y,word:'Click',hit};
+    if(cur.part==='bed') return {where:'scene',x:BED.x+105,y:BED.y+66,word:'Click',hit};
+    if(cur.part==='wire'){const p=P(-150); return {where:'scene',x:p.x,y:p.y,word:'Click',hit};}
+    if(cur.part==='hub'){const h=P(Math.max(V.pig-CATH,-420)); return {where:'scene',x:h.x-34,y:h.y-18,word:'Click',hit};}
+    return {where:'tray'};
+  }
+  const sgn=cur.dir, hit=`data-drag="${cur.obj}"`;
+  if(cur.obj==='needle'){const p=P(Math.min(V.ns,0)-120); return {where:'scene',x:p.x,y:p.y,word:'Drag',dir:{x:D.x*sgn,y:D.y*sgn},hit};}
+  if(cur.obj==='dil'){const p=P(V.dil-DIL+10); return {where:'scene',x:p.x,y:p.y,word:'Drag',dir:{x:D.x,y:D.y},hit};}
+  if(cur.obj==='pig'){const p=P(Math.min(V.pig,0)-90); return {where:'scene',x:p.x,y:p.y,word:'Drag',dir:{x:D.x,y:D.y},hit};}
+}
+
+// ---------- camera ----------
+let CAM={x:X0,y:0,w:W0,h:H0}, FOLLOW=false, MANZ=1;
+function camTarget(){
+  const cur=STEPS[S.step]; let fx=X0+W0/2,z=1;
+  if(FOLLOW){ if(cur&&cur.focus&&cur.focus!=='all'){fx=cur.focus.x;z=cur.focus.z;} }
+  else { z=MANZ; fx=CAM.x+CAM.w/2; }
+  const w=W0/z,h=H0/z;
+  return {x:clamp(fx-w/2,X0,X0+W0-w),y:0,w,h};
+}
+function syncView(){document.getElementById('zAll').setAttribute('aria-pressed',String(!FOLLOW&&MANZ===1));}
+document.getElementById('zIn').onclick=()=>{MANZ=clamp((W0/CAM.w)*1.25,1,3);FOLLOW=false;syncView();};
+document.getElementById('zOut').onclick=()=>{MANZ=clamp((W0/CAM.w)/1.25,1,3);FOLLOW=false;syncView();};
+document.getElementById('zAll').onclick=()=>{FOLLOW=false;MANZ=1;syncView();};
+
+// ---------- frame ----------
+function frame(now){
+  const k=0.12;
+  for(const key of ['flash','wireArc','eff','bed','local','curl']) V[key]+=((S[key]||0)-V[key])*(key==='eff'?0.035:key==='wireArc'?0.05:k);
+  if(!DRAG){ V.ns+=(S.ns-V.ns)*k; if(S.dil!=null)V.dil+=(S.dil-V.dil)*k; if(S.pig!=null)V.pig+=(S.pig-V.pig)*k; }
+  const t=camTarget(); for(const kk of ['x','y','w','h']) CAM[kk]+=(t[kk]-CAM[kk])*0.08;
+  document.getElementById('scene').setAttribute('viewBox',`${CAM.x.toFixed(1)} ${CAM.y.toFixed(1)} ${CAM.w.toFixed(1)} ${CAM.h.toFixed(1)}`);
+  document.getElementById('zRead').textContent=(W0/CAM.w).toFixed(1)+'×';
+  if(MODE==='practice'){ drawScene(now); drawTray(now); }
+  requestAnimationFrame(frame);
+}
+
+// ---------- input ----------
+let DRAG=null;
+const scene=document.getElementById('scene');
+function svgPt(e){const p=scene.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(document.getElementById('world').getScreenCTM().inverse());}
+function getVal(o){return o==='needle'?S.ns:o==='dil'?S.dil:S.pig;}
+function setVal(o,v){if(o==='needle'){S.ns=V.ns=v;}else if(o==='dil'){S.dil=V.dil=v;}else{S.pig=V.pig=v;}}
+function proj(p){return (p.x-E.x)*D.x+(p.y-E.y)*D.y;}
+scene.addEventListener('pointerdown',e=>{
+  if(MODE!=='practice') return;
+  const tgt=e.target.closest('[data-part],[data-drag]'); if(!tgt) return;
+  if(NOW()<BUSY) return;
+  const cur=STEPS[S.step]; if(!cur) return;
+  if(tgt.dataset.drag){
+    if(cur.kind==='drag'&&cur.obj===tgt.dataset.drag){
+      e.preventDefault(); scene.setPointerCapture(e.pointerId);
+      DRAG={o:cur.obj,off:proj(svgPt(e))-getVal(cur.obj)}; scene.classList.add('dragging'); start();
+    }
+    return;
+  }
+  handlePart(tgt.dataset.part);
+});
+scene.addEventListener('pointermove',e=>{
+  if(!DRAG) return;
+  const cur=STEPS[S.step];
+  let v=clamp(proj(svgPt(e))-DRAG.off,cur.min,cur.max());
+  setVal(DRAG.o,v);
+  if(cur.id==='advance'){
+    if(v>=S_PERI+2) S.flash=1; else S.flash=0;
+    if(v>=S_WALL){ if(!S.overshoot){S.overshoot=1;S.errors++;setMsg('bad','<strong>Needle touching the heart.</strong> Ectopic beats on the monitor and a scratching feel. Pull back into the fluid.');} }
+    else if(S.overshoot&&v<S_WALL-6) S.overshoot=0;
+  }
+});
+function endDrag(){
+  if(!DRAG) return;
+  const cur=STEPS[S.step], v=getVal(DRAG.o); DRAG=null; scene.classList.remove('dragging');
+  if(cur.goal(v)){ setVal(cur.obj,cur.fin()); S.overshoot=0; complete(); }
+  else if(!S.overshoot) setMsg('', cur.nudge||'Keep going.');
+}
+scene.addEventListener('pointerup',endDrag); scene.addEventListener('pointercancel',endDrag);
+document.getElementById('tray').addEventListener('pointerdown',e=>{const t=e.target.closest('[data-part]'); if(!t||NOW()<BUSY) return; handlePart(t.dataset.part);});
+function start(){ if(!S.t0) S.t0=Date.now(); }
+function handlePart(p){
+  const cur=STEPS[S.step]; if(!cur) return; start();
+  if(cur.kind==='click'&&cur.part===p){ complete(); return; }
+  if(cur.kind==='drag'&&(p===cur.obj)){ setMsg('','Press and slide along the orange arrow.'); return; }
+  S.errors++;
+  setMsg('bad',`<strong>Not yet: ${PART_NAME[p]||p}.</strong> ${cur.move}`);
+}
+function complete(){
+  const cur=STEPS[S.step];
+  HIST.push(JSON.stringify(S));
+  if(cur.apply) cur.apply(); if(cur.done) cur.done();
+  if(cur.hold){ S.holding=1; BUSY=NOW()+cur.hold; S.msg=null; renderPanel(); later(cur.hold,()=>{S.holding=0; S.step++; setMsg('ok','');}); return; }
+  S.step++;
+  if(S.step>=STEPS.length){ S.tEnd=Date.now(); saveBest(); setMsg('ok','<strong>Drain in, tamponade relieved.</strong>'); }
+  else setMsg('ok','');
+}
+function back(){ if(!HIST.length) return; TIMERS.forEach(clearTimeout); TIMERS=[]; S=JSON.parse(HIST.pop()); S.msg=null; snapV(); BUSY=0; renderPanel(); }
+function setMsg(type,html){S.msg={type,html}; renderPanel();}
+function saveBest(){try{const b=JSON.parse(localStorage.getItem('peri-best')||'null'); if(!b||S.errors<b.e) localStorage.setItem('peri-best',JSON.stringify({e:S.errors}));}catch(e){}}
+function getBest(){try{return JSON.parse(localStorage.getItem('peri-best')||'null');}catch(e){return null;}}
+
+// ---------- panel ----------
+function stepList(){
+  return `<div class="steplist"><p class="hint">Click any step to jump to it.</p>`+PHASES.map((ph,pi)=>`<div><h4>${ROMAN[pi]} · ${ph.name}</h4><ol>`+STEPS.map((s,i)=>s.ph!==pi?'':`<li data-step="${i}" tabindex="0" class="${i<S.step?'done':i===S.step?'cur':''}"><span class="n">${String(i+1).padStart(2,'0')}</span><span>${s.t}</span></li>`).join('')+`</ol></div>`).join('')+`</div>`;
+}
+function renderPanel(){
+  const el=document.getElementById('panel'); const cur=STEPS[S.step];
+  const pct=Math.round(S.step/STEPS.length*100);
+  const fb=S.msg&&S.msg.type!=='ok'&&S.msg.html?`<div class="feedback ${S.msg.type==='bad'?'bad':''}" role="status">${S.msg.html}</div>`:'';
+  const nav=`<div class="row"><button class="btn" id="backBtn" ${HIST.length?'':'disabled'}>← Step back</button><button class="btn" id="restart2">Restart</button></div>`;
+  let h='';
+  if(!cur){
+    const secs=S.t0?Math.round(((S.tEnd||Date.now())-S.t0)/1000):0, b=getBest();
+    h=`<div class="eyebrow"><span>Procedure complete</span><span>${STEPS.length} / ${STEPS.length}</span></div>
+      <h2 class="step-title">Tamponade relieved</h2>
+      <div class="summary"><div class="stats">
+        <div class="stat"><small>Wrong moves</small><b>${S.errors}</b></div>
+        <div class="stat"><small>Best</small><b>${b?b.e:S.errors}</b></div>
+        <div class="stat"><small>Time</small><b>${Math.floor(secs/60)}:${String(secs%60).padStart(2,'0')}</b></div></div>
+        <div class="row"><button class="btn primary" id="again">Run it again</button><button class="btn" id="toRecall">Test yourself in Recall</button></div>
+      </div>${nav}${stepList()}`;
+  } else {
+    h=`<div class="eyebrow"><span>${ROMAN[cur.ph]} · ${PHASES[cur.ph].name}</span><span>Step ${S.step+1} / ${STEPS.length}</span></div>
+      <div class="prog"><i style="width:${pct}%"></i></div>
+      <h2 class="step-title">${cur.t}</h2>
+      <div class="move">${cur.move}</div>
+      <p class="key">${cur.key}</p>${cur.checks?`<ol class="checks">${cur.checks.map((c,i)=>`<li class="${S.holding&&S.cfmStage>i?'on':''}"><span class="ck">${S.holding&&S.cfmStage>i?'✓':i+1}</span><span>${c}</span></li>`).join('')}</ol>`:''}${cur.note?`<p class="key" style="font-size:14px;color:var(--muted)"><b>Note:</b> ${cur.note}</p>`:''}
+      ${fb}${nav}${stepList()}`;
+  }
+  el.innerHTML=h;
+  const a=document.getElementById('again'); if(a) a.onclick=()=>reset();
+  const r=document.getElementById('toRecall'); if(r) r.onclick=()=>setMode('recall');
+  const b=document.getElementById('backBtn'); if(b) b.onclick=()=>back();
+  const r2=document.getElementById('restart2'); if(r2) r2.onclick=()=>reset();
+  el.querySelectorAll('[data-step]').forEach(li=>{const go=()=>jumpTo(+li.dataset.step); li.onclick=go; li.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go();}};});
+}
+
+// ---------- technique ----------
+function setTech(t){
+  if(t===TECH) return; TECH=t;
+  const at=S.step; STEPS=buildSteps(); reindex(); jumpTo(at); R=null; if(MODE==='recall') renderRecall();
+}
+
+// ---------- modes ----------
+function setMode(m,fromHash){
+  if(m!=='recall') m='practice'; MODE=m;
+  document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.mode===m)));
+  document.getElementById('simView').hidden=m==='recall';
+  document.getElementById('partsView').hidden=m==='recall';
+  document.getElementById('recallView').hidden=m!=='recall';
+  if(m==='recall') renderRecall(); else renderPanel();
+  if(!fromHash&&location.hash!=='#'+m) history.replaceState(null,'','#'+m);
+}
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.mode)));
+document.getElementById('restart').addEventListener('click',()=>{ if(MODE==='recall'){R=null;renderRecall();} else reset(); });
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1); if(h==='practice'||h==='recall') setMode(h,true);});
+
+// ---------- recall ----------
+const CARDS=[
+ ['Patient position?','Semi-recumbent, 30–45° head-up.'],
+ ['Subxiphoid entry point?','About 1 cm below the xiphoid tip, just left of midline.'],
+ ['Subxiphoid needle angle and direction?','About 30° to the skin, aimed at the left shoulder.'],
+ ['Typical entry needle?','18G, about 9 cm (15 cm for a deep window), on a syringe.'],
+ ['When is the skin nick made?','After the wire is in and the needle is out, just before dilating.'],
+ ['Checks before you dilate?','Wire seen inside the sac on fluoro and echo; contrast puff layers around the heart; the aspirate does not clot; agitated saline bubbles in the sac. All but the wire check are done through the needle without the wire.'],
+ ['Contrast puff?','One syringe of contrast through the needle under fluoro. It layers around the heart border; swirling and washout means a chamber.'],
+ ['Clot check: new syringe?','No. Use the fluid already in the aspirating syringe. Two syringes on a stopcock are only for agitated saline.'],
+ ['Does the wire wrap the RV or the LV?','Neither chamber: it runs inside the pericardial sac around the outside of the heart. From below it usually passes over the RV surface toward the apex and LV side.'],
+ ['Uses of the three-way stopcock?','Mixing agitated saline, and sampling and draining fluid.'],
+ ['Needle touches the heart: what do you see?','Ectopic beats on the monitor and a scratching feel. Pull back.'],
+ ['Parasternal approach?','Left 5th (or 6th) intercostal space just lateral to the sternum, over the top of the rib; needle perpendicular to the chest wall.'],
+ ['Apical approach?','About 1 cm lateral to the apex beat within the 5th–7th intercostal space, over the top of the rib; aim toward the right shoulder.'],
+ ['Wire heads toward the pulmonary artery. Meaning?','The needle is in the RV. Do not dilate; withdraw.'],
+ ['Drainage catheter?','Pigtail catheter, commonly 6–8 Fr, with multiple side holes.'],
+ ['Fluid studies?','Cell count, biochemistry, Gram stain and culture, cytology.'],
+ ['Final imaging check?','Fluoro for catheter position and pneumothorax.']
+];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+function newQuiz(){const i=Math.floor(Math.random()*(STEPS.length-1)), correct=i+1; const near=STEPS.map((_,k)=>k).filter(k=>k!==correct&&k!==i&&Math.abs(k-i)<=6); return {i,correct,opts:shuffle([correct,...shuffle(near).slice(0,3)]),picked:null};}
+function newOrder(ph){const ids=STEPS.map((s,i)=>i).filter(i=>ph==='all'||STEPS[i].ph==+ph); return {ph,ids,pool:shuffle(ids),placed:[],wrong:null,errs:0};}
+function renderRecall(){
+  document.getElementById('recallCount').textContent=`5 phases · ${STEPS.length} moves`;
+  document.getElementById('phaseCards').innerHTML=PHASES.map((p,i)=>`<div class="pc"><div class="eyebrow"><span>${ROMAN[i]} · ${p.name}</span></div><p>${p.mn}</p></div>`).join('');
+  if(!R) R={tab:'next',q:newQuiz(),score:0,asked:0,order:newOrder('all'),cards:shuffle(CARDS.map((c,i)=>i)),known:0,flip:false};
+  const el=document.getElementById('drills');
+  let h=`<div class="row" role="tablist"><button class="chipbtn" aria-pressed="${R.tab==='next'}" data-rt="next">What comes next?</button><button class="chipbtn" aria-pressed="${R.tab==='order'}" data-rt="order">Put the steps in order</button><button class="chipbtn" aria-pressed="${R.tab==='cards'}" data-rt="cards">Cue cards</button></div>`;
+  if(R.tab==='next'){
+    const q=R.q, s=STEPS[q.i];
+    h+=`<div class="eyebrow"><span>Choose the next step</span><span>${R.score} / ${R.asked} correct</span></div>
+      <div class="qbox"><small>You have just done step ${q.i+1}</small><div class="q">${s.t}</div><small>${ROMAN[s.ph]} · ${PHASES[s.ph].name}</small></div>
+      <div class="opts">${q.opts.map(k=>`<button class="opt ${q.picked!=null?(k===q.correct?'right':k===q.picked?'wrongpick':''):''}" data-k="${k}" ${q.picked!=null?'disabled':''}>${STEPS[k].t}</button>`).join('')}</div>
+      ${q.picked!=null?`<div class="feedback ${q.picked===q.correct?'ok':'bad'}">${q.picked===q.correct?'<strong>Correct.</strong> ':'<strong>Not quite.</strong> '}Step ${q.correct+1}: ${STEPS[q.correct].key}</div><div class="row"><button class="btn primary" id="nextQ">Next question</button></div>`:''}`;
+  } else if(R.tab==='order'){
+    const o=R.order;
+    h+=`<div class="row"><span class="eyebrow" style="flex:1"><span>Tap the steps in order</span><span>${o.placed.length}/${o.ids.length} · ${o.errs} errors</span></span></div>
+      <div class="seg"><button class="chipbtn" aria-pressed="${o.ph==='all'}" data-ph="all">All</button>${PHASES.map((p,i)=>`<button class="chipbtn" aria-pressed="${o.ph===String(i)}" data-ph="${i}">${ROMAN[i]}</button>`).join('')}</div>
+      <ol class="seq">${o.placed.map(i=>`<li><span class="n">${String(i+1).padStart(2,'0')}</span><span>${STEPS[i].t}</span></li>`).join('')}</ol>
+      ${o.pool.length?`<div class="pool">${o.pool.map(i=>`<button data-i="${i}" class="${o.wrong===i?'wrong':''}">${STEPS[i].t}</button>`).join('')}</div>`:`<div class="feedback ok"><strong>Complete</strong> with ${o.errs} error${o.errs===1?'':'s'}.</div><div class="row"><button class="btn primary" id="reOrder">Shuffle again</button></div>`}`;
+  } else {
+    if(!R.cards.length){ h+=`<div class="feedback ok"><strong>Deck complete.</strong> ${CARDS.length} cards recalled.</div><div class="row"><button class="btn primary" id="reCards">Restart deck</button></div>`; }
+    else{ const c=CARDS[R.cards[0]];
+      h+=`<div class="eyebrow"><span>Tap the card to flip</span><span>${R.known}/${CARDS.length} known · ${R.cards.length} left</span></div>
+      <div class="flash" id="flash" role="button" tabindex="0"><small>${R.flip?'Answer':'Question'}</small><div class="q">${c[0]}</div>${R.flip?`<div class="a">${c[1]}</div>`:''}</div>
+      <div class="row"><button class="btn" id="again2">Missed it</button><button class="btn primary" id="gotIt">Got it</button></div>`; }
+  }
+  el.innerHTML=h;
+  el.querySelectorAll('[data-rt]').forEach(b=>b.onclick=()=>{R.tab=b.dataset.rt;renderRecall();});
+  el.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;R.q.picked=k;R.asked++;if(k===R.q.correct)R.score++;renderRecall();});
+  const nq=document.getElementById('nextQ'); if(nq) nq.onclick=()=>{R.q=newQuiz();renderRecall();};
+  el.querySelectorAll('[data-ph]').forEach(b=>b.onclick=()=>{R.order=newOrder(b.dataset.ph);renderRecall();});
+  el.querySelectorAll('.pool [data-i]').forEach(b=>b.onclick=()=>{const o=R.order,i=+b.dataset.i,need=o.ids[o.placed.length]; if(i===need){o.placed.push(i);o.pool=o.pool.filter(x=>x!==i);o.wrong=null;} else {o.errs++;o.wrong=i;} renderRecall();});
+  const ro=document.getElementById('reOrder'); if(ro) ro.onclick=()=>{R.order=newOrder(R.order.ph);renderRecall();};
+  const fl=document.getElementById('flash'); if(fl){fl.onclick=()=>{R.flip=!R.flip;renderRecall();}; fl.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();R.flip=!R.flip;renderRecall();}};}
+  const gi=document.getElementById('gotIt'); if(gi) gi.onclick=()=>{R.cards.shift();R.known++;R.flip=false;renderRecall();};
+  const a2=document.getElementById('again2'); if(a2) a2.onclick=()=>{const c=R.cards.shift();R.cards.splice(Math.min(3,R.cards.length),0,c);R.flip=false;renderRecall();};
+  const rc=document.getElementById('reCards'); if(rc) rc.onclick=()=>{R.cards=shuffle(CARDS.map((c,i)=>i));R.known=0;renderRecall();};
+}
+
+// ---------- device gallery (devices only) ----------
+const DEV=[
+ ['Pericardiocentesis needle (18G)','0 0 720 190',`<rect x="40" y="80" width="90" height="34" rx="6" class="d-plastic"/><rect x="20" y="86" width="24" height="22" rx="3" class="d-plastic"/><rect x="130" y="92" width="500" height="10" fill="url(#gSteel)"/>${[0,1,2,3,4,5,6,7].map(k=>`<line class="d-tick" x1="${180+k*55}" y1="90" x2="${180+k*55}" y2="104"/>`).join('')}<polygon points="630,92 680,102 630,102" class="d-metal-d"/>`],
+ ['Syringe','0 0 720 190',`<rect x="30" y="72" width="18" height="50" rx="3" class="d-plastic"/><rect x="48" y="92" width="170" height="10" class="d-metal"/><rect x="210" y="78" width="22" height="38" rx="3" class="d-metal-d"/><rect x="200" y="74" width="370" height="46" rx="6" class="d-plastic"/><rect x="232" y="80" width="334" height="34" fill="#e9c55a" opacity=".6"/><rect x="186" y="66" width="14" height="62" rx="3" class="d-plastic"/>${[0,1,2,3,4,5,6,7,8,9,10].map(k=>`<line class="d-tick" x1="${250+k*30}" y1="74" x2="${250+k*30}" y2="${k%5?84:90}"/>`).join('')}<rect x="570" y="88" width="40" height="18" rx="2" class="d-plastic"/><rect x="610" y="91" width="22" height="12" class="d-plastic"/>`],
+ ['J-tip guidewire (0.035″)','0 0 720 200',`<circle cx="140" cy="100" r="66" fill="none" stroke="#9cc3ea" stroke-width="10" opacity=".5"/><path d="M206 100 L560 100" class="d-wire"/><path d="M560 100 L640 100" class="d-wire" style="stroke-width:2.5"/><path d="M640 100 C 690 100 700 145 672 155 C 648 163 636 143 646 131" class="d-wire" style="stroke-width:2.5"/><rect x="440" y="89" width="60" height="22" rx="4" class="d-plastic"/><rect x="500" y="95" width="34" height="10" class="d-plastic"/>`],
+ ['Scalpel','0 0 720 190',`<rect x="80" y="86" width="360" height="22" rx="10" class="d-metal-d"/><path d="M440 86 L600 86 Q 660 100 590 118 L440 108 Z" fill="url(#gSteel)" stroke="#4d5965" stroke-width="1.6"/>`],
+ ['Tissue dilator','0 0 720 190',`<rect x="40" y="80" width="70" height="34" rx="6" class="d-plastic"/><rect x="110" y="86" width="430" height="22" class="d-plastic"/><polygon points="540,86 640,95 640,99 540,108" class="d-plastic"/>`],
+ ['Pigtail drainage catheter','0 0 720 200',`<rect x="30" y="86" width="60" height="30" rx="5" class="d-plastic"/><rect x="90" y="96" width="420" height="10" rx="3" fill="#2c6fb7"/>${[0,1,2,3,4].map(k=>`<rect class="d-tick" x="${200+k*14}" y="95" width="2" height="12"/>`).join('')}<path d="M510 101 L560 101 C 640 101 660 52 620 37 C 585 24 560 62 590 80 C 610 92 630 77 622 62" fill="none" stroke="#2c6fb7" stroke-width="8" stroke-linecap="round"/>${[[575,101],[610,95],[640,74],[640,47],[600,32]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3.2" class="d-hole"/>`).join('')}`],
+ ['Three-way stopcock','0 0 720 210',`<rect x="180" y="96" width="360" height="28" rx="6" class="d-plastic"/><rect x="345" y="124" width="30" height="60" rx="4" class="d-plastic"/><circle cx="360" cy="110" r="26" class="d-plastic"/><rect x="148" y="100" width="34" height="20" rx="3" class="d-plastic"/><rect x="540" y="100" width="34" height="20" rx="3" class="d-plastic"/>`],
+ ['Closed drainage bag','0 0 720 250',`<path d="M40 60 L230 60" stroke="#2c6fb7" stroke-width="6" fill="none"/><rect x="120" y="50" width="30" height="20" rx="4" class="d-metal-d"/><rect x="230" y="30" width="300" height="190" rx="18" class="d-plastic"/><rect x="236" y="130" width="288" height="84" rx="12" fill="#e9c55a" opacity=".55"/>${[0,1,2,3,4,5].map(k=>`<line class="d-tick" x1="500" y1="${70+k*25}" x2="520" y2="${70+k*25}"/>`).join('')}<rect x="370" y="220" width="20" height="26" rx="3" class="d-plastic"/>`]
+];
+function buildParts(){
+  document.getElementById('devGrid').innerHTML=DEV.map(([name,vb,body])=>`<div class="dev"><div class="dev-top"><h3>${name}</h3></div><div class="pfig"><svg viewBox="${vb}" role="img" aria-label="${name}">${body}</svg></div></div>`).join('');
+  document.getElementById('partsCount').textContent=`${DEV.length} devices`;
+}
+
+// ---------- boot ----------
+buildAnatomy(); buildParts(); reset();
+const h0=location.hash.slice(1); setMode(h0==='recall'?'recall':'practice',true);
+requestAnimationFrame(frame);
+window.PeriTrainer={walls:()=>[S_PERI,S_TIP,S_WALL],get S(){return S;},get STEPS(){return STEPS;},handlePart,complete,setVal,jumpTo,setTech};
+})();
+</script>
+
+</body></html>
