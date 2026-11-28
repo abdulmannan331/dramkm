@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Balloon Catheter Prep — Interactive</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#eef3f4; --card:#ffffff; --ink:#15262f; --muted:#5a6b75; --line:#d8e2e6;
+    --accent:#0e7c86; --accent-soft:#e3f3f4; --warn:#b35c00; --warn-soft:#fff3e0; --ok:#1b7f4b; --ok-soft:#e6f5ec;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1600px;margin:0 auto;padding:12px 18px;height:100vh;display:flex;flex-direction:column}
+  header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;flex:none}
+  h1{font-size:20px;margin:0 0 3px;letter-spacing:-.01em}
+  .sub{color:var(--muted);font-size:13px}
+  .beta{display:inline-block;vertical-align:middle;margin-left:6px;font-size:11px;font-weight:700;letter-spacing:.08em;color:#8a5a00;background:#fff1c7;border:1px solid #f0d27a;border-radius:6px;padding:2px 7px}
+  .disclaimer{margin-top:14px;font-size:12px;line-height:1.45;color:#7a4f00;background:#fff8e1;border:1px solid #f3dfa0;border-radius:8px;padding:9px 11px}
+  .pills{display:flex;gap:6px}
+  .pill{width:34px;height:34px;padding:0;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:600;background:#fff;border:1.5px solid var(--line);color:var(--muted);transition:.25s;cursor:pointer}
+  .pill:hover{border-color:var(--accent)}
+  .pill.cur{border-color:var(--accent);color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+  .pill.done{background:var(--accent);border-color:var(--accent);color:#fff}
+  .grid{display:grid;grid-template-columns:1fr 300px;gap:14px;flex:1;min-height:0}
+  
+  .stage{background:#cfe2e6;border:1px solid var(--line);border-radius:14px;overflow:hidden;position:relative;display:flex;flex-direction:column;min-height:0}
+  .legend{background:var(--card)}
+  .scroller{flex:1;min-height:0;display:flex;overflow:hidden}
+  #svgHost{flex:1;min-height:0;display:flex}
+  #sim{display:block;width:100%;height:100%;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+  #sim [data-part]{cursor:pointer}
+  #sim.nolabels .lbl{display:none}
+  .lbl text{font-size:18px;font-weight:600;fill:#1f3340;paint-order:stroke;stroke:#e9f2f3;stroke-width:5px;stroke-linejoin:round}
+  .lbl line{stroke:#6b818d;stroke-width:1.2}
+  #glow{cursor:pointer}
+  #glow .halo{transform-box:fill-box;transform-origin:center;animation:glowpulse 1.2s ease-in-out infinite}
+  #glow .core{transform-box:fill-box;transform-origin:center;animation:corepulse 1.2s ease-in-out infinite}
+  @keyframes glowpulse{0%,100%{transform:scale(.8);opacity:.55}50%{transform:scale(1.15);opacity:1}}
+  @keyframes corepulse{0%,100%{stroke-width:3}50%{stroke-width:5}}
+  .tooltip{position:absolute;pointer-events:none;background:#15262f;color:#fff;font-size:12px;padding:5px 8px;border-radius:6px;white-space:nowrap;opacity:0;transition:opacity .12s;z-index:5}
+  .legend{display:flex;justify-content:space-between;gap:10px;padding:8px 14px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);flex-wrap:wrap}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;overflow:auto;min-height:0}
+  @media (max-width:1000px){
+    .wrap{height:auto;display:block}
+    .grid{grid-template-columns:1fr}
+    .scroller{overflow-x:auto;-webkit-overflow-scrolling:touch;display:block}
+    #svgHost{display:block}
+    #sim{min-width:860px;height:auto}
+  }
+  .kicker{font-size:12px;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:.06em}
+  .panel h2{font-size:20px;margin:4px 0 12px;letter-spacing:-.01em}
+  .prompt{font-size:16px;line-height:1.5;background:var(--accent-soft);border-left:3px solid var(--accent);padding:11px 13px;border-radius:8px}
+  .subcount{font-size:12px;color:var(--muted);margin:8px 2px 0}
+  .fb{min-height:22px;font-size:13.5px;line-height:1.45;margin:12px 2px 0;padding:0}
+  .fb.warn{color:var(--warn)}
+  .fb.ok{color:var(--ok)}
+  .teach{display:none;margin-top:14px;background:#f6f8f9;border:1px solid var(--line);border-radius:10px;padding:12px 13px;font-size:13.5px;line-height:1.5}
+  .teach b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:4px}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+  button{font:inherit;font-size:13.5px;font-weight:600;border-radius:9px;padding:9px 14px;cursor:pointer;border:1.5px solid var(--line);background:#fff;color:var(--ink)}
+  button:hover{border-color:#b9c9cf}
+  button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  button.primary:hover{filter:brightness(1.08)}
+  button[hidden]{display:none}
+  .done-list{margin:6px 0 0;padding-left:20px;font-size:14px;line-height:1.7}
+  .note{font-size:11.5px;color:var(--muted);margin-top:14px;line-height:1.45}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Setting up a balloon catheter <span class="beta">BETA</span></h1>
+      <div class="sub">Rapid-exchange (RX) coronary balloon · 5 steps · you do each step</div>
+    </div>
+    <div class="pills" id="pills"></div>
+  </header>
+
+  <div class="grid">
+    <div class="stage">
+      <div class="scroller" id="scroller">
+        <div id="svgHost">
+<svg id="sim" viewBox="0 66 1000 474" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="drape" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9eaec"/><stop offset="1" stop-color="#c4dade"/></linearGradient>
+    <pattern id="weave" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 6 L6 0" stroke="#b5ccd1" stroke-width=".5" opacity=".55"/></pattern>
+    <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7d868e"/><stop offset=".42" stop-color="#f5f7f9"/><stop offset=".6" stop-color="#b9c1c8"/><stop offset="1" stop-color="#626b73"/></linearGradient>
+    <linearGradient id="poly" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c4b88"/><stop offset=".38" stop-color="#6a9ad8"/><stop offset=".62" stop-color="#2d62aa"/><stop offset="1" stop-color="#143a6c"/></linearGradient>
+    <linearGradient id="orange" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b65d12"/><stop offset=".45" stop-color="#f7a64e"/><stop offset="1" stop-color="#b86214"/></linearGradient>
+    <linearGradient id="hubG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f9fb"/><stop offset=".45" stop-color="#cfdfe8"/><stop offset=".8" stop-color="#a8bfcd"/><stop offset="1" stop-color="#e4edf2"/></linearGradient>
+    <linearGradient id="balG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".95"/><stop offset=".5" stop-color="#dce7ef" stop-opacity=".85"/><stop offset="1" stop-color="#b3c6d4" stop-opacity=".9"/></linearGradient>
+    <linearGradient id="steel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#a7b2bb"/><stop offset=".35" stop-color="#eef2f5"/><stop offset=".7" stop-color="#c3ccd3"/><stop offset="1" stop-color="#8f9ba5"/></linearGradient>
+    <linearGradient id="contrast" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8ecbf"/><stop offset="1" stop-color="#e6cb76"/></linearGradient>
+    <linearGradient id="grip" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2b3945"/><stop offset=".5" stop-color="#5d7182"/><stop offset="1" stop-color="#2b3945"/></linearGradient>
+    <pattern id="thread" width="4" height="8" patternUnits="userSpaceOnUse"><rect width="4" height="8" fill="#d5dce1"/><path d="M0 8 L4 0" stroke="#8b979f" stroke-width="1"/></pattern>
+    <radialGradient id="glowG"><stop offset="0" stop-color="#fff3a0" stop-opacity=".35"/><stop offset=".55" stop-color="#ffd84a" stop-opacity=".55"/><stop offset="1" stop-color="#ffcc00" stop-opacity="0"/></radialGradient>
+    <filter id="sh" x="-10%" y="-30%" width="120%" height="160%"><feDropShadow dx="0" dy="3" stdDeviation="2.5" flood-color="#0b2a33" flood-opacity=".18"/></filter>
+  </defs>
+
+  <!-- sterile drape -->
+  <rect width="1000" height="540" fill="url(#drape)"/>
+  <rect width="1000" height="540" fill="url(#weave)"/>
+  <text x="14" y="532" font-size="12" fill="#6f8890" font-weight="500">Not to scale</text>
+
+  <!-- contrast bowl -->
+  <g data-part="bowl" filter="url(#sh)">
+    <path d="M760 455 Q 765 502 820 504 Q 875 502 880 455 Z" fill="url(#steel)" stroke="#8f9ba5" stroke-width=".8"/>
+    <ellipse cx="820" cy="455" rx="60" ry="10" fill="#dfe5ea" stroke="#9aa6b0"/>
+    <ellipse cx="820" cy="457" rx="52" ry="7" fill="url(#contrast)"/>
+    <ellipse cx="806" cy="455" rx="18" ry="2" fill="#fff" opacity=".5"/>
+    <rect x="752" y="440" width="136" height="70" fill="#000" fill-opacity="0"/>
+  </g>
+
+  <!-- guidewire (under catheter so it disappears into the shaft) -->
+  <g data-part="wire">
+    <path id="wire" d="M 1000 330 C 950 330 930 250 870 250 L 522 250 Q 504 250 490 238 L 432 196" fill="none" stroke="#56636d" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M 1000 330 C 950 330 930 250 885 250" fill="none" stroke="#000" stroke-opacity="0" stroke-width="22"/>
+  </g>
+
+  <!-- balloon catheter -->
+  <g id="catheter" filter="url(#sh)">
+    <g data-part="hub">
+      <rect x="34" y="233" width="9" height="34" rx="2" fill="url(#hubG)" stroke="#8aa0ae" stroke-width=".8"/>
+      <path d="M43 238 L60 239 L112 244 L119 245 L119 255 L112 256 L60 261 L43 262 Z" fill="url(#hubG)" stroke="#8aa0ae" stroke-width=".8"/>
+      <g stroke="#9db2bf" stroke-width="1"><line x1="70" y1="242" x2="70" y2="258"/><line x1="76" y1="242.5" x2="76" y2="257.5"/><line x1="82" y1="243" x2="82" y2="257"/></g>
+      <ellipse cx="36" cy="250" rx="1.6" ry="5" fill="#5e7484"/>
+      <text x="91" y="252.6" font-size="6.6" font-weight="700" fill="#24384a">2.5×15</text>
+      <rect x="28" y="222" width="92" height="56" fill="#000" fill-opacity="0"/>
+    </g>
+    <g data-part="strain">
+      <path d="M119 244 L165 248.2 L165 251.8 L119 256 Z" fill="url(#orange)"/>
+      <rect x="119" y="236" width="46" height="28" fill="#000" fill-opacity="0"/>
+    </g>
+    <g data-part="hypo">
+      <rect x="165" y="248" width="188" height="4" fill="url(#metal)"/>
+      <rect x="292" y="248" width="2" height="4" fill="#2f3b44"/><rect x="298" y="248" width="2" height="4" fill="#2f3b44"/>
+      <rect x="165" y="236" width="188" height="28" fill="#000" fill-opacity="0"/>
+    </g>
+    <g stroke="#53636f" stroke-width="1.4" fill="none"><path d="M352 241 L357 259"/><path d="M364 241 L369 259"/></g>
+    <g data-part="distal">
+      <rect x="366" y="247" width="278" height="6" rx="2" fill="url(#poly)"/>
+      <rect x="366" y="236" width="126" height="28" fill="#000" fill-opacity="0"/>
+      <rect x="520" y="236" width="120" height="28" fill="#000" fill-opacity="0"/>
+    </g>
+    <g data-part="rxport">
+      <ellipse cx="507" cy="247.4" rx="5.5" ry="1.7" fill="#0f1c27"/>
+      <path d="M501 247.2 Q507 245.6 513 247.2" stroke="#9cbbe3" stroke-width=".6" fill="none"/>
+      <rect x="492" y="232" width="28" height="32" fill="#000" fill-opacity="0"/>
+    </g>
+    <g data-part="balloon">
+      <rect x="640" y="248.6" width="132" height="2.8" fill="#4e6f9a" opacity=".55"/>
+      <rect x="656" y="246" width="4" height="8" fill="#6c757e"/>
+      <rect x="750" y="246" width="4" height="8" fill="#6c757e"/>
+      <g id="balBody">
+        <path d="M640 247 L656 243.5 L754 243.5 L770 247 L770 253 L754 256.5 L656 256.5 L640 253 Z" fill="url(#balG)" stroke="#97abba" stroke-width=".8"/>
+        <path d="M656 246.6 L754 247.2 M656 252.6 L754 253.2" stroke="#8ea4b6" stroke-width=".6" opacity=".7"/>
+        <path d="M660 244.8 L750 244.8" stroke="#fff" stroke-width="1" opacity=".8"/>
+      </g>
+      <rect x="640" y="232" width="130" height="36" fill="#000" fill-opacity="0"/>
+    </g>
+    <g data-part="tip">
+      <path d="M770 247.4 L795 249 L795 251 L770 252.6 Z" fill="#7ea6cf" fill-opacity=".75" stroke="#6b8eb2" stroke-width=".5"/>
+      <rect x="770" y="236" width="30" height="28" fill="#000" fill-opacity="0"/>
+    </g>
+  </g>
+
+  <!-- stylet -->
+  <g id="stylet" data-part="stylet">
+    <line x1="700" y1="250" x2="849" y2="250" stroke="#98a2ab" stroke-width="1.2"/>
+    <circle cx="856" cy="250" r="7" fill="none" stroke="#98a2ab" stroke-width="2.2"/>
+    <rect x="812" y="236" width="56" height="28" fill="#000" fill-opacity="0"/>
+  </g>
+  <!-- protective sheath -->
+  <g id="sheath" data-part="sheath">
+    <rect x="632" y="239" width="174" height="22" rx="4" fill="#ffffff" fill-opacity=".3" stroke="#8ea6b6"/>
+    <rect x="636" y="241" width="166" height="3" rx="1.5" fill="#fff" opacity=".7"/>
+    <rect x="804" y="235" width="7" height="30" rx="2" fill="#e3eef5" fill-opacity=".85" stroke="#8ea6b6"/>
+    <rect x="628" y="232" width="186" height="36" fill="#000" fill-opacity="0"/>
+  </g>
+
+  <!-- high-pressure tubing + rotating luer -->
+  <path id="tube" fill="none" stroke="#b6c6d1" stroke-width="7" stroke-linecap="round"/>
+  <path id="tubeIn" fill="none" stroke="#f4f8fa" stroke-width="3" stroke-linecap="round"/>
+  <g id="luer" data-part="luer">
+    <rect x="-36" y="-3.5" width="9" height="7" fill="#b6c6d1"/>
+    <rect x="-28" y="-8" width="16" height="16" rx="2.5" fill="#5f7383"/>
+    <g stroke="#3e4f5c" stroke-width="1"><line x1="-24" y1="-8" x2="-24" y2="8"/><line x1="-20" y1="-8" x2="-20" y2="8"/><line x1="-16" y1="-8" x2="-16" y2="8"/></g>
+    <path d="M-12 -3.2 L0 -2.2 L0 2.2 L-12 3.2 Z" fill="#e9f1f6" stroke="#8ea6b6" stroke-width=".7"/>
+    <circle id="ldrop" cx="4" cy="0" r="3.2" fill="url(#contrast)" stroke="#c9ad57" stroke-width=".5" style="display:none"/>
+    <circle cx="-16" cy="0" r="20" fill="#000" fill-opacity="0"/>
+  </g>
+
+  <!-- inflation device (indeflator) -->
+  <g id="indeflator" filter="url(#sh)">
+    <rect id="indFluid" x="304" y="425" width="2" height="30" fill="url(#contrast)"/>
+    <g id="plunger" data-part="handle">
+      <rect x="314" y="436" width="230" height="8" fill="url(#thread)"/>
+      <rect x="306" y="424" width="8" height="32" rx="2" fill="#22272b"/>
+      <rect x="538" y="431" width="10" height="18" rx="2" fill="#3b4a57"/>
+      <rect x="544" y="402" width="17" height="76" rx="8" fill="url(#grip)"/>
+      <rect x="548" y="410" width="3" height="60" rx="1.5" fill="#fff" opacity=".18"/>
+      <rect x="512" y="398" width="56" height="86" fill="#000" fill-opacity="0"/>
+    </g>
+    <g data-part="barrel">
+      <path d="M300 430 L288 436 L288 444 L300 450 Z" fill="#e3edf3" fill-opacity=".8" stroke="#8ea6b6"/>
+      <rect x="280" y="437" width="9" height="6" fill="#cfdbe3" stroke="#8ea6b6" stroke-width=".6"/>
+      <rect x="300" y="422" width="200" height="36" rx="6" fill="#eaf3f8" fill-opacity=".32" stroke="#8ea6b6" stroke-width="1.2"/>
+      <rect x="305" y="425" width="188" height="3.5" rx="1.7" fill="#fff" opacity=".6"/>
+      <g stroke="#6f8796" stroke-width=".9" id="grads"></g>
+      <rect x="280" y="420" width="214" height="40" fill="#000" fill-opacity="0"/>
+    </g>
+    <rect x="496" y="417" width="16" height="46" rx="3" fill="#3b4a57"/>
+    <g data-part="lock">
+      <rect x="499" y="396" width="9" height="24" rx="3" fill="#d9822b"/>
+      <rect x="494" y="390" width="20" height="30" fill="#000" fill-opacity="0"/>
+    </g>
+    <g data-part="gauge">
+      <rect x="352" y="404" width="16" height="20" fill="#3b4a57"/>
+      <circle cx="360" cy="368" r="40" fill="#3b4a57"/>
+      <circle cx="360" cy="368" r="34.5" fill="#fbfcfd"/>
+      <g id="ticks"></g>
+      <text x="360" y="389" text-anchor="middle" font-size="7.5" font-weight="700" fill="#5a6b75">ATM</text>
+      <g id="needle"><line x1="360" y1="372" x2="360" y2="340" stroke="#c0392b" stroke-width="2" stroke-linecap="round"/><circle cx="360" cy="368" r="3.2" fill="#2b3945"/></g>
+      <circle cx="360" cy="368" r="40" fill="#000" fill-opacity="0"/>
+    </g>
+    <circle id="airB" cx="318" cy="430" r="4.2" fill="#fff" fill-opacity=".9" stroke="#9fb2c0" style="display:none"/>
+  </g>
+
+  <!-- flushing syringe -->
+  <g id="syringe" data-part="syringe" filter="url(#sh)">
+    <rect x="56" y="-2.6" width="7" height="5.2" fill="#e3edf3" stroke="#8ea6b6" stroke-width=".6"/>
+    <rect id="syrFluid" x="63" y="-10" width="80" height="20" fill="#b9dcf3" fill-opacity=".75"/>
+    <g id="syrPl">
+      <rect x="143" y="-10" width="8" height="20" fill="#22272b"/>
+      <rect x="151" y="-3.5" width="42" height="7" fill="#eef3f6" stroke="#9fb2c0" stroke-width=".7"/>
+      <rect x="193" y="-13" width="5" height="26" rx="2" fill="#eef3f6" stroke="#9fb2c0" stroke-width=".7"/>
+    </g>
+    <rect x="62" y="-11" width="92" height="22" rx="2" fill="#eaf3f8" fill-opacity=".35" stroke="#8ea6b6"/>
+    <g stroke="#6f8796" stroke-width=".7"><path d="M72 -11 v5 M80 -11 v3 M88 -11 v5 M96 -11 v3 M104 -11 v5 M112 -11 v3 M120 -11 v5 M128 -11 v3 M136 -11 v5"/></g>
+    <rect x="154" y="-18" width="5" height="36" rx="2" fill="#dfe9ef" stroke="#8ea6b6" stroke-width=".7"/>
+    <rect x="52" y="-22" width="150" height="44" fill="#000" fill-opacity="0"/>
+    <g class="lbl"><text x="128" y="-28" text-anchor="middle">Saline flush</text></g>
+  </g>
+
+  <g id="fx"></g>
+
+  <!-- static labels -->
+  <g id="labels">
+    <g class="lbl"><line x1="78" y1="214" x2="78" y2="237"/><text x="78" y="206" text-anchor="middle">Hub</text></g>
+    <g class="lbl"><line x1="507" y1="214" x2="507" y2="245"/><text x="507" y="206" text-anchor="middle">RX port</text></g>
+    <g class="lbl"><line x1="730" y1="214" x2="726" y2="243"/><text x="742" y="206" text-anchor="middle">Balloon</text></g>
+    <g class="lbl" id="lbl-sheath"><line x1="640" y1="184" x2="646" y2="238"/><text x="606" y="174" text-anchor="middle">Protective sheath</text></g>
+    <g class="lbl" id="lbl-stylet"><line x1="868" y1="276" x2="858" y2="258"/><text x="874" y="296" text-anchor="middle">Stylet</text></g>
+    <g class="lbl" id="lbl-ind"><text x="400" y="486" text-anchor="middle">Inflation device</text></g>
+    <g class="lbl"><text x="820" y="530" text-anchor="middle">Contrast 50:50</text></g>
+    <g class="lbl"><text x="950" y="356" text-anchor="middle">Guidewire</text></g>
+  </g>
+
+  <g id="glow" style="display:none">
+    <circle class="halo" r="30" fill="url(#glowG)"/>
+    <circle class="core" r="17" fill="#ffe14d" fill-opacity=".18" stroke="#ffcc00" stroke-width="3"/>
+  </g>
+</svg>
+        </div>
+      </div>
+      <div class="tooltip" id="tooltip"></div>
+      <div class="legend"><span>Click the <b style="color:#c99a00">glowing yellow circle</b> to do the next action.</span><span>Use the step numbers or Back / Next to jump between steps.</span></div>
+    </div>
+
+    <div class="panel" id="panel">
+      <div class="kicker" id="kicker"></div>
+      <h2 id="title"></h2>
+      <div class="prompt" id="prompt"></div>
+      <div class="subcount" id="subcount"></div>
+      <div class="fb" id="fb"></div>
+      <div class="teach" id="teach"><b>Teaching point</b><span id="teachText"></span></div>
+      <div class="btns">
+        <button id="backBtn">← Back</button>
+        <button id="nextBtn">Next →</button>
+        <button id="lblBtn">Hide labels</button>
+        <button id="resetBtn">Restart</button>
+      </div>
+      <div class="disclaimer"><b>Beta version. Errors are possible.</b> This is an educational simulation of a generic rapid-exchange balloon, not a substitute for training. Always follow the specific device's instructions for use.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const NAMES = {
+    hub:'balloon hub', strain:'strain relief', hypo:'hypotube shaft', distal:'distal shaft',
+    rxport:'RX port', balloon:'balloon', tip:'distal tip',
+    sheath:'protective sheath', stylet:'stylet', syringe:'saline flush syringe', gauge:'pressure gauge',
+    barrel:'inflation device barrel', handle:'plunger handle', lock:'lock lever', luer:'tubing luer',
+    bowl:'contrast bowl', wire:'guidewire'
+  };
+  let FAST = false;
+  const ease = t => t < .5 ? 2*t*t : 1 - Math.pow(-2*t + 2, 2) / 2;
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const sleep = ms => FAST ? Promise.resolve() : new Promise(r => setTimeout(r, ms));
+  const tween = (ms, fn, e = ease) => {
+    if (FAST) { fn(1); return Promise.resolve(); }
+    return new Promise(res => {
+      const s = performance.now();
+      const f = n => { const t = Math.min(1, (n - s) / ms); fn(e(t)); t < 1 ? requestAnimationFrame(f) : res(); };
+      requestAnimationFrame(f);
+    });
+  };
+  const NS = 'http://www.w3.org/2000/svg';
+  const host = document.getElementById('svgHost');
+  const pristine = host.innerHTML;
+  let svg, $, R = {}, S;
+  const PIV = [530, 440];
+  const SYR_REST = [800, 110];
+
+  function mk(tag, attrs, parent) {
+    const el = document.createElementNS(NS, tag);
+    for (const k in attrs) el.setAttribute(k, attrs[k]);
+    (parent || R.fx).appendChild(el);
+    return el;
+  }
+  function setPlunger(dx){ S.dx = dx; R.plunger.setAttribute('transform', `translate(${dx} 0)`); }
+  function setFluid(w){ R.indFluid.setAttribute('width', Math.max(0, w)); }
+  function setGauge(a){ S.gauge = a; R.needle.setAttribute('transform', `rotate(${a} 360 368)`); }
+  function rot(px, py, deg){
+    const P = S.piv || PIV, r = deg * Math.PI / 180, dx = px - P[0], dy = py - P[1];
+    return [P[0] + dx * Math.cos(r) - dy * Math.sin(r), P[1] + dx * Math.sin(r) + dy * Math.cos(r)];
+  }
+  function drawTube(){
+    const [x, y] = S.luer, a = (S.luerA || 0) * Math.PI / 180;
+    const ux = Math.cos(a), uy = Math.sin(a);
+    const bx = x - 34 * ux, by = y - 34 * uy;
+    const [nx, ny] = rot(282, 440, S.tilt || 0), [cx, cy] = rot(236, 440, S.tilt || 0);
+    const d = `M ${nx} ${ny} C ${cx} ${cy} ${bx - 44 * ux} ${by - 44 * uy} ${bx} ${by}`;
+    R.tube.setAttribute('d', d); R.tubeIn.setAttribute('d', d);
+  }
+  function setLuer(x, y, a = 0){
+    S.luer = [x, y]; S.luerA = a;
+    R.luer.setAttribute('transform', `translate(${x} ${y}) rotate(${a})`);
+    drawTube();
+  }
+  function setTilt(deg, piv = PIV){
+    S.tilt = deg; S.piv = piv;
+    const li = document.getElementById('lbl-ind'); if (li) li.style.visibility = Math.abs(deg) > .5 ? 'hidden' : '';
+    R.indeflator.setAttribute('transform', `rotate(${deg} ${piv[0]} ${piv[1]})`);
+    drawTube();
+  }
+  function revealWire(s){ R.wire.setAttribute('stroke-dashoffset', S.wireL - s); }
+
+  function init() {
+    host.innerHTML = pristine;
+    svg = document.getElementById('sim');
+    $ = id => document.getElementById(id);
+    ['fx','indeflator','plunger','indFluid','needle','luer','tube','tubeIn','ldrop','airB','syringe','syrPl','syrFluid','sheath','stylet','wire','balBody','glow','ticks','grads'].forEach(k => R[k] = $(k));
+    S = { step: 0, sub: 0, busy: false, wrong: 0, trapped: [], dx: 0, gauge: -135, luer: [190, 500], luerA: 0, tilt: 0, labels: S ? S.labels : true };
+    svg.classList.toggle('nolabels', !S.labels);
+
+    const pt = (a, r) => [360 + r * Math.sin(a * Math.PI / 180), 368 - r * Math.cos(a * Math.PI / 180)];
+    for (let atm = 0; atm <= 30; atm += 2) {
+      const a = -135 + atm * 9, major = atm % 10 === 0;
+      const [x1, y1] = pt(a, 31.5), [x2, y2] = pt(a, major ? 25.5 : 28);
+      mk('line', { x1, y1, x2, y2, stroke: '#2b3945', 'stroke-width': major ? 1.5 : .8 }, R.ticks);
+      if (major) {
+        const [tx, ty] = pt(a, 19);
+        const t = mk('text', { x: tx, y: ty + 2.6, 'text-anchor': 'middle', 'font-size': 7.5, 'font-weight': 700, fill: '#2b3945' }, R.ticks);
+        t.textContent = atm;
+      }
+    }
+    const [vx1, vy1] = pt(-160, 31), [vx2, vy2] = pt(-139, 31);
+    mk('path', { d: `M ${vx1} ${vy1} A 31 31 0 0 1 ${vx2} ${vy2}`, stroke: '#2f7fd1', 'stroke-width': 3.5, fill: 'none' }, R.ticks);
+    for (let x = 316; x <= 488; x += 12) mk('line', { x1: x, y1: 458, x2: x, y2: (x - 316) % 36 === 0 ? 450 : 453.5 }, R.grads);
+
+    setPlunger(0); setFluid(2); setGauge(-135); setLuer(190, 500);
+    R.syringe.setAttribute('transform', `translate(${SYR_REST[0]} ${SYR_REST[1]})`);
+    S.wireL = R.wire.getTotalLength();
+    let s0 = 0;
+    for (let s = 0; s < S.wireL; s += 1) { const p = R.wire.getPointAtLength(s); if (p.y > 249.5 && p.x <= 885) { s0 = s; break; } }
+    S.wire0 = s0;
+    R.wire.setAttribute('stroke-dasharray', `${S.wireL} ${S.wireL}`);
+    revealWire(s0);
+
+    svg.addEventListener('click', onClick);
+    svg.addEventListener('pointermove', onHover);
+    svg.addEventListener('pointerleave', () => tip.style.opacity = 0);
+  }
+
+  // ---------- effects ----------
+  function drip() {
+    if (FAST) return;
+    const c = mk('circle', { cx: 507, cy: 246, r: 2.6, fill: '#a9d6f5', stroke: '#5aa9d6', 'stroke-width': .5 });
+    const dx = (Math.random() - .5) * 10;
+    tween(1000, t => {
+      const y = t < .25 ? lerp(246, 238, t / .25) : lerp(238, 300, (t - .25) / .75);
+      c.setAttribute('cy', y); c.setAttribute('cx', 507 + dx * t);
+      c.setAttribute('opacity', t > .7 ? 1 - (t - .7) / .3 : 1);
+    }, t => t).then(() => c.remove());
+  }
+  function bubble(x, y, toX, toY, ms, r = 2.4, stay = false, parent) {
+    const c = mk('circle', { cx: x, cy: y, r, fill: '#fff', 'fill-opacity': .9, stroke: '#8fa6b6', 'stroke-width': .6 }, parent);
+    return tween(ms, t => {
+      c.setAttribute('cx', lerp(x, toX, t)); c.setAttribute('cy', lerp(y, toY, t));
+      if (!stay) c.setAttribute('opacity', t > .6 ? 1 - (t - .6) / .4 : 1);
+    }).then(() => { if (!stay) c.remove(); return c; });
+  }
+
+  // Negative-pressure pull: gauge end down, plunger end up, hold, then let go to neutral.
+  async function negPull(withAir) {
+    const fb = ui('fb');
+    const trapped = S.trapped || [];
+    // each trapped bubble follows the plunger loosely, with its own lag and wobble
+    const place = (d, t) => (S.trapped || []).forEach(c => {
+      const k = +c.dataset.k, ph = +c.dataset.ph, w = Math.sin(Math.PI * t);
+      const r = +c.getAttribute('r'), seal = 306 + S.dx;   // never past the plunger seal
+      c.setAttribute('cx', Math.min(seal - r - 1.5, +c.dataset.x0 + d * k + Math.sin(t * 7 + ph) * 3 * w));
+      c.setAttribute('cy', +c.dataset.y0 + Math.cos(t * 5 + ph) * 2.2 * w);
+    });
+    if (!S.tilt) await tween(700, t => setTilt(-14 * t, [300, 440]));
+    await tween(700, t => {
+      setPlunger(138 + 30 * t); setGauge(lerp(-135, -153, t)); place(30, t);
+      if (withAir) R.balBody.setAttribute('transform', `translate(0 250) scale(1 ${lerp(1, .7, t)}) translate(0 -250)`);
+    });
+    if (!FAST) { fb.className = 'fb'; fb.textContent = withAir ? 'Holding negative pressure…' : 'Holding… watching for bubbles…'; }
+    if (withAir) {
+      const b = [];
+      for (let i = 0; i < 5; i++) b.push(sleep(i * 120).then(() => bubble(668 + i * 18, 250, 600 + i * 18, 250, 900, 2)));
+      await Promise.all(b);
+      const r = [];
+      const spots = [[463, 430.5, 2.4], [446, 433, 3.4], [455, 428.5, 1.9]];
+      for (let i = 0; i < 3; i++) {
+        const [tx, ty, rr] = spots[i];
+        r.push(sleep(i * 190 + Math.random() * 120).then(() => bubble(322 + Math.random() * 30, 446 + Math.random() * 8, tx, ty, 950 + Math.random() * 400, rr, true, R.indeflator)));
+      }
+      const bubs = await Promise.all(r);
+      bubs.forEach((c, i) => {
+        c.dataset.x0 = +c.getAttribute('cx') - 30; c.dataset.y0 = c.getAttribute('cy');
+        c.dataset.k = [1, .82, .93][i]; c.dataset.ph = i * 2.1;
+      });
+      S.trapped = trapped.concat(bubs);
+      await sleep(1600);
+    } else {
+      await sleep(2400);
+    }
+    if (!FAST) fb.textContent = 'Released. Plunger back to neutral…';
+    await tween(800, t => { setPlunger(168 - 30 * t); setGauge(lerp(-153, -135, t)); place(30, 1 - t); });
+    // stay tilted (plunger end up) between pulls; level out only after the final check
+    if (!withAir) { await tween(700, t => setTilt(-14 * (1 - t), [300, 440])); setTilt(0); }
+  }
+
+  // ---------- steps ----------
+  const handleSpot = () => rot(552 + S.dx, 440, S.tilt || 0);
+  const STEPS = [
+    { title: 'Unpack the balloon',
+      actions: [
+        { targets: ['sheath'], spot: () => [807, 250], prompt: 'Slide the <b>protective sheath</b> off the balloon. Pull it straight off the tip.', done: 'Sheath off.',
+          run: async () => {
+            await tween(750, t => { R.sheath.setAttribute('transform', `translate(${t * 170} 0)`); R.sheath.style.opacity = t > .6 ? 1 - (t - .6) / .4 : 1; });
+            R.sheath.style.display = 'none'; $('lbl-sheath').style.display = 'none';
+          } },
+        { targets: ['stylet'], spot: () => [856, 250], prompt: 'Now withdraw the <b>stylet</b> from the distal tip.', done: 'Stylet out.',
+          run: async () => {
+            await tween(650, t => { R.stylet.setAttribute('transform', `translate(${t * 140} 0)`); R.stylet.style.opacity = t > .6 ? 1 - (t - .6) / .4 : 1; });
+            R.stylet.style.display = 'none'; $('lbl-stylet').style.display = 'none';
+          } }
+      ],
+      teach: 'Before opening, confirm the size on the hub (here 2.5 × 15 mm) is what you asked for. Hold the catheter by the shaft and don’t squeeze the folded balloon.' },
+
+    { title: 'Flush the wire lumen',
+      actions: [
+        { targets: ['syringe'], spot: () => [SYR_REST[0] + 105, SYR_REST[1]], prompt: 'Attach the <b>saline flush</b> to the distal tip and flush the wire lumen.', done: 'Saline is coming out of the RX port. The lumen is open.',
+          run: async () => {
+            await tween(900, t => R.syringe.setAttribute('transform', `translate(${lerp(SYR_REST[0], 740, t)} ${lerp(SYR_REST[1], 250, t)})`));
+            const push = tween(1500, t => { R.syrPl.setAttribute('transform', `translate(${-26 * t} 0)`); R.syrFluid.setAttribute('width', 80 - 26 * t); });
+            for (let i = 0; i < 5; i++) { if (!FAST) setTimeout(drip, 350 + i * 260); }
+            await push; await sleep(700);
+            await tween(800, t => R.syringe.setAttribute('transform', `translate(${lerp(740, SYR_REST[0], t)} ${lerp(250, SYR_REST[1], t)})`));
+          } }
+      ],
+      teach: 'Saline coming out of the RX port shows the guidewire lumen is open. Flushing also removes air and makes the wire slide more easily.' },
+
+    { title: 'Prepare the inflation device',
+      actions: [
+        { targets: ['bowl'], spot: () => [820, 458], prompt: 'Draw <b>50:50 contrast/saline</b> into the inflation device.', done: 'Barrel filled. There’s still a bubble at the front.',
+          run: async () => {
+            await tween(1400, t => { setPlunger(150 * t); setFluid(2 + 150 * t); });
+            R.airB.style.display = ''; R.airB.style.opacity = 0;
+            await tween(300, t => R.airB.style.opacity = t);
+          } },
+        { targets: ['handle', 'barrel'], spot: handleSpot, prompt: 'Point the tip up and push the <b>plunger</b> forward to purge all air from the barrel and tubing.', done: 'Air purged. Contrast now fills the tubing.',
+          run: async () => {
+            // tilt the device nose-up and point the tubing end up
+            await tween(900, t => { setTilt(22 * t); setLuer(lerp(190, 200, t), lerp(500, 300, t), lerp(0, -90, t)); });
+            await sleep(250);
+            // push forward: air bubble rises to the tip and leaves through the tubing
+            await tween(800, t => {
+              setPlunger(150 - 12 * t); setFluid(152 - 12 * t);
+              R.airB.setAttribute('cx', lerp(318, 288, t)); R.airB.setAttribute('cy', lerp(430, 440, t));
+            });
+            R.airB.style.display = 'none';
+            const L = R.tube.getTotalLength();
+            R.tubeIn.setAttribute('stroke', '#ecd383'); R.tubeIn.setAttribute('stroke-dasharray', `0 ${L}`);
+            const tb = mk('circle', { r: 3, fill: '#fff', 'fill-opacity': .95, stroke: '#8fa6b6', 'stroke-width': .6 });
+            await tween(900, t => {
+              const p = R.tube.getPointAtLength(L * t);
+              tb.setAttribute('cx', p.x); tb.setAttribute('cy', p.y);
+              R.tubeIn.setAttribute('stroke-dasharray', `${L * t} ${L}`);
+            });
+            tb.remove();
+            R.tubeIn.setAttribute('stroke', '#ecd383'); R.tubeIn.removeAttribute('stroke-dasharray');
+            R.ldrop.style.display = '';
+            await sleep(600);
+            // back down to rest
+            await tween(800, t => { setTilt(22 * (1 - t)); setLuer(lerp(200, 190, t), lerp(300, 500, t), lerp(-90, 0, t)); });
+          } }
+      ],
+      teach: 'A 1:1 mix shows up well on fluoroscopy and still inflates and deflates quickly. Full-strength contrast is thick and slows deflation. Air in the system makes the balloon inflate unevenly and harder to see.' },
+
+    { title: 'Connect and apply negative pressure',
+      actions: [
+        { targets: ['luer'], spot: () => [S.luer[0] - 16, S.luer[1]], prompt: 'Connect the <b>tubing luer</b> to the balloon hub.', done: 'Connected.',
+          run: async () => {
+            R.ldrop.style.display = 'none';
+            const [x0, y0] = S.luer;
+            await tween(1000, t => setLuer(lerp(x0, 47, t), lerp(y0, 250, t) - Math.sin(Math.PI * t) * 30));
+          } },
+        { targets: ['handle', 'barrel'], spot: handleSpot, prompt: 'Point the gauge end down (plunger end up), then pull back on the <b>plunger handle</b> and hold for a few seconds to apply negative pressure.', done: 'Air bubbles came back into the barrel. Pull negative again to check.',
+          run: () => negPull(true) },
+        { targets: ['handle', 'barrel'], spot: handleSpot, prompt: 'Pull negative <b>again</b> and watch the barrel for bubbles.', done: 'No bubbles this time. The balloon is fully prepped.',
+          run: () => negPull(false) }
+      ],
+      teach: 'Repeat negative pressure until no more bubbles return to the barrel. Never inflate the balloon outside the body to test it. Use negative pressure to pull the air out, then return to neutral, or keep slight negative pressure as the device instructions allow, so the balloon stays at its lowest profile while you advance it.' },
+
+    { title: 'Load it onto the guidewire',
+      actions: [
+        { targets: ['wire'], spot: () => { const p = R.wire.getPointAtLength(Math.max(0, S.wire0 - 75)); return [p.x, p.y]; },
+          prompt: 'Back-load the <b>guidewire</b> into the balloon tip and advance until it comes out of the RX port.', done: 'Wire is out of the RX port. Ready to go into the guide.',
+          run: async () => { await tween(1900, t => revealWire(lerp(S.wire0, S.wireL, t))); } }
+      ],
+      teach: 'Hold the wire still and push the balloon. Open the Y-connector, advance the balloon into the guide catheter, then tighten the valve.' }
+  ];
+
+  // ---------- UI ----------
+  const tip = document.getElementById('tooltip');
+  const ui = id => document.getElementById(id);
+  const curAction = () => S.step < STEPS.length ? STEPS[S.step].actions[S.sub] : null;
+
+  function placeGlow() {
+    const a = curAction();
+    if (!a || S.busy) { R.glow.style.display = 'none'; return; }
+    const [x, y] = a.spot();
+    R.glow.setAttribute('transform', `translate(${x} ${y})`);
+    R.glow.dataset.part = a.targets[0];
+    R.glow.style.display = '';
+  }
+
+  function render() {
+    const pills = ui('pills'); pills.innerHTML = '';
+    STEPS.forEach((st, i) => {
+      const d = document.createElement('button');
+      d.className = 'pill' + (i < S.step ? ' done' : i === S.step ? ' cur' : '');
+      d.textContent = i < S.step ? '✓' : i + 1; d.title = `Go to step ${i + 1}: ${st.title}`;
+      d.onclick = () => goTo(i);
+      pills.appendChild(d);
+    });
+    ui('lblBtn').textContent = S.labels ? 'Hide labels' : 'Show labels';
+    ui('backBtn').disabled = S.step === 0;
+    ui('backBtn').style.opacity = S.step === 0 ? .45 : 1;
+    placeGlow();
+    if (S.step >= STEPS.length) return renderDone();
+    const st = STEPS[S.step], a = st.actions[S.sub], complete = !a;
+    ui('kicker').textContent = `Step ${S.step + 1} of ${STEPS.length}`;
+    ui('title').textContent = st.title;
+    ui('prompt').innerHTML = a ? a.prompt : '✓ Step complete';
+    ui('subcount').textContent = st.actions.length > 1 ? `Action ${Math.min(S.sub + 1, st.actions.length)} of ${st.actions.length}` : '';
+    ui('teachText').textContent = st.teach;
+    ui('teach').style.display = complete ? 'block' : 'none';
+    ui('nextBtn').hidden = false;
+    ui('nextBtn').textContent = S.step === STEPS.length - 1 ? 'Finish ✓' : 'Next step →';
+    ui('nextBtn').className = complete ? 'primary' : '';
+  }
+
+  function renderDone() {
+    ui('kicker').textContent = 'Complete';
+    ui('title').textContent = 'Balloon ready for delivery';
+    ui('prompt').innerHTML = '<ol class="done-list">' + STEPS.map(s => `<li>${s.title}</li>`).join('') + '</ol>';
+    ui('subcount').textContent = '';
+    ui('fb').className = 'fb ok'; ui('fb').textContent = 'All steps done in the right order.';
+    ui('teach').style.display = 'none';
+    ui('nextBtn').hidden = true;
+  }
+
+  // Jump to any step: reset the scene, then instantly replay every earlier step.
+  async function goTo(k) {
+    if (S.busy) return;
+    k = Math.max(0, Math.min(STEPS.length, k));
+    init();
+    S.busy = true; FAST = true;
+    for (let i = 0; i < k; i++) for (const a of STEPS[i].actions) await a.run();
+    FAST = false; S.busy = false;
+    S.step = k; S.sub = 0; S.wrong = 0;
+    ui('fb').className = 'fb'; ui('fb').textContent = '';
+    render();
+  }
+
+  async function onClick(e) {
+    const g = e.target.closest('[data-part]');
+    const a = curAction();
+    if (!g || S.busy || !a) return;
+    const part = g.dataset.part, st = STEPS[S.step];
+    const fb = ui('fb');
+    if (a.targets.includes(part)) {
+      S.busy = true; S.wrong = 0; placeGlow(); tip.style.opacity = 0;
+      fb.className = 'fb'; fb.textContent = '';
+      await a.run();
+      fb.className = 'fb ok'; fb.textContent = a.done;
+      S.sub++; S.busy = false;
+      render();
+    } else {
+      fb.className = 'fb warn';
+      fb.textContent = `That’s the ${NAMES[part]}. Click the glowing yellow circle.`;
+    }
+  }
+
+  function onHover(e) {
+    if (e.pointerType === 'touch') return;
+    const g = e.target.closest('[data-part]');
+    if (!g || S.busy) { tip.style.opacity = 0; return; }
+    const box = ui('scroller').parentElement.getBoundingClientRect();
+    tip.textContent = NAMES[g.dataset.part].replace(/^./, c => c.toUpperCase());
+    tip.style.left = (e.clientX - box.left + 14) + 'px';
+    tip.style.top = (e.clientY - box.top + 14) + 'px';
+    tip.style.opacity = 1;
+  }
+
+  ui('nextBtn').onclick = () => {
+    if (S.busy) return;
+    if (!curAction()) { S.step++; S.sub = 0; S.wrong = 0; ui('fb').className = 'fb'; ui('fb').textContent = ''; render(); }
+    else goTo(S.step + 1);
+  };
+  ui('backBtn').onclick = () => goTo(S.step - 1);
+  ui('lblBtn').onclick = () => { S.labels = !S.labels; svg.classList.toggle('nolabels', !S.labels); render(); };
+  ui('resetBtn').onclick = () => goTo(0);
+
+  init(); render();
+})();
+</script>
+</body>
+</html>

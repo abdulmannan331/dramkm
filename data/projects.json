@@ -71,6 +71,30 @@
       "title": "Femoral Angiography",
       "button_label": "Try Femoral Angiography",
       "file": "/images/uploads/femoral-angiography-trainer.html"
+    },
+    {
+      "featured": false,
+      "title": "Indeflator",
+      "button_label": "Try Indeflator",
+      "file": "/images/uploads/indeflator-trainer-—-balloon-inflation-device-step-by-step.html"
+    },
+    {
+      "featured": false,
+      "title": "Setting up Balloon Catheter",
+      "button_label": "Try Setting up Balloon Catheter",
+      "file": "/images/uploads/balloon-catheter-prep-—-interactive.html"
+    },
+    {
+      "featured": false,
+      "title": "Setting up and performing IVUS",
+      "button_label": "Try Setting up and performing IVUS",
+      "file": "/images/uploads/ivus-trainer.html"
+    },
+    {
+      "featured": false,
+      "title": "Intra-Aortic Balloon Pump Removal",
+      "button_label": "Try Intra-Aortic Balloon Pump Removal",
+      "file": "/images/uploads/iabp-removal-trainer.html"
     }
   ]
 }

@@ -1,0 +1,1068 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>IABP Removal Trainer</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Saira+Condensed:wght@500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+:root{
+  --bg:#eef1f5; --panel:#ffffff; --ink:#152030; --muted:#566578; --line:#d5dce5; --chip:#eef2f7;
+  --accent:#1f57c3; --accent-soft:#e3ebfa; --accent-ink:#ffffff;
+  --ok:#17845a; --ok-soft:#e1f3ea; --bad:#c2303a; --bad-soft:#fbe6e7; --warn:#a86200;
+  --sky:#dfe7ee; --drape:#cfe0e6; --cue:#ff9d0a; --sky-ink:#5d6b7c; --label-bg:rgba(255,255,255,.93); --label-ink:#152030;
+  --f-display:"Saira Condensed","Arial Narrow",system-ui,sans-serif;
+  --f-body:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+  --surface:#FFFFFF; --surface-2:#F5F8F9; --hi:#F2A900; --ok-bg:#E3F3EA; --bad-bg:#FCEBE2;
+  --stage:#F7F9FA; --stage-grid:#E3E9ED;
+  --p-hi:#FFFFFF; --plastic:#E7ECEF; --plastic-sh:#AEBBC4; --dev-line:#4E5E6A;
+  --metal-hi:#F7F9FA; --metal:#B9C3CA; --metal-sh:#6C7A84;
+  --balloon-hi:#EEF6FA; --balloon:#C7DEE9; --balloon-sh:#88AEC0;
+  --hub-blue:#2F6DB5; --hub-blue-sh:#1C4C85; --art-red:#C23B2E; --art-red-sh:#8A231A;
+  --sheath:#A9BCCB; --sheath-sh:#71889A; --dil:#D9E8F4; --dil-sh:#93AFC6;
+  --dark:#3A4651; --dark-sh:#222B33; --console:#E2E7EB; --console-sh:#B2BCC4; --screen:#0A1318;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0c1117; --panel:#131a23; --ink:#e4ebf3; --muted:#91a0b2; --line:#243040; --chip:#1a2430;
+  --accent:#78a2f2; --accent-soft:#1b2a45; --accent-ink:#0c1117;
+  --ok:#3fc58c; --ok-soft:#12291f; --bad:#ff7079; --bad-soft:#331a1d; --warn:#f0a440;
+  --sky:#18212c; --drape:#1d2c33; --sky-ink:#8c9bad; --label-bg:rgba(16,22,30,.92); --label-ink:#e4ebf3;
+  --surface:#17222A; --surface-2:#1C2932; --hi:#FFC233; --ok-bg:#16352A; --bad-bg:#3A2219; --stage:#1B2730; --stage-grid:#22313B; --dev-line:#3E4E5A;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0c1117; --panel:#131a23; --ink:#e4ebf3; --muted:#91a0b2; --line:#243040; --chip:#1a2430;
+  --accent:#78a2f2; --accent-soft:#1b2a45; --accent-ink:#0c1117;
+  --ok:#3fc58c; --ok-soft:#12291f; --bad:#ff7079; --bad-soft:#331a1d; --warn:#f0a440;
+  --sky:#18212c; --drape:#1d2c33; --sky-ink:#8c9bad; --label-bg:rgba(16,22,30,.92); --label-ink:#e4ebf3;
+  --surface:#17222A; --surface-2:#1C2932; --hi:#FFC233; --ok-bg:#16352A; --bad-bg:#3A2219; --stage:#1B2730; --stage-grid:#22313B; --dev-line:#3E4E5A;
+  color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5;margin:0}
+.app{max-width:1560px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:14px 36px;display:flex;flex-direction:column;gap:14px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;justify-content:space-between}
+.brand{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.brand h1{font-family:var(--f-display);font-weight:700;font-size:30px;letter-spacing:.01em;margin:0;line-height:1}
+.brand span{color:var(--muted);font-size:13px}
+.beta{font:700 11px var(--f-mono);letter-spacing:.08em;border:1.5px solid var(--cue);border-radius:999px;padding:3px 8px;color:var(--ink)}
+.tabs{display:flex;background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:3px}
+.tabs button{font:600 15px var(--f-display);letter-spacing:.06em;text-transform:uppercase;border:0;background:none;color:var(--muted);padding:6px 16px;border-radius:999px;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--ink);color:var(--bg)}
+.tools{display:flex;gap:8px;align-items:center}
+.btn{font:700 13px var(--f-body);border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:7px 12px;border-radius:8px;cursor:pointer}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn:focus-visible,.tabs button:focus-visible,.chipbtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn[disabled]{opacity:.45;cursor:default}
+.toggle{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--muted);cursor:pointer;user-select:none}
+.sim{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px;align-items:start}
+@media (max-width:980px){.sim{grid-template-columns:minmax(0,1fr)}}
+.stage{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;min-width:0}
+.stage svg{display:block;width:100%;height:auto;touch-action:none;user-select:none;-webkit-user-select:none}
+.viewbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line)}
+.viewbar .sp{flex:1}
+.viewbar b{font:500 11px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.vbtn{font:700 13px var(--f-body);min-width:34px;height:32px;padding:0 10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;cursor:pointer}
+.vbtn[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.vbtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tablebar{border-top:1px solid var(--line);padding:6px 10px 2px;display:flex;flex-direction:column;gap:2px}
+.tablebar b{font:500 11px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+#tray{display:block;width:100%;height:auto}
+.monitor{display:flex;flex-wrap:wrap;gap:6px 14px;padding:10px 14px;border-top:1px solid var(--line);font-size:14px}
+.mon{display:flex;gap:6px;align-items:baseline}
+.mon b{font:500 11px var(--f-mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.mon span{font-weight:700}
+.mon span.red{color:var(--bad)} .mon span.green{color:var(--ok)} .mon span.blue{color:var(--accent)} .mon span.amber{color:var(--warn)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.eyebrow{font:500 11.5px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);display:flex;justify-content:space-between;gap:8px}
+.step-title{font-family:var(--f-display);font-weight:700;font-size:30px;line-height:1.05;margin:0;text-wrap:balance}
+.pt{font-size:13px;color:var(--muted);background:var(--chip);border-radius:8px;padding:6px 10px}
+.pt b{color:var(--ink)}
+.kv{display:grid;grid-template-columns:86px minmax(0,1fr);gap:6px 10px;font-size:14px}
+.kv dt{font:500 11px var(--f-mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding-top:3px}
+.kv dd{margin:0}
+.move{background:var(--accent-soft);border-radius:8px;padding:10px 12px;font-weight:700}
+.mnem{font:600 17px var(--f-display);letter-spacing:.02em;color:var(--ink);background:var(--chip);border-radius:8px;padding:8px 12px}
+.mnem small{display:block;font:500 10.5px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.mnem em{font-style:normal;color:var(--accent)}
+.feedback{border-radius:8px;padding:10px 12px;font-size:14px;min-height:44px;background:var(--chip)}
+.feedback.ok{background:var(--ok-soft);color:var(--ok)} .feedback.bad{background:var(--bad-soft);color:var(--bad)}
+.feedback strong{color:inherit}
+.prog{height:6px;background:var(--chip);border-radius:3px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--accent);transition:width .3s}
+.steplist{display:flex;flex-direction:column;gap:10px;font-size:13.5px}
+.steplist h4{margin:0;font:600 14px var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.steplist ol{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:2px}
+.steplist li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:6px;padding:3px 6px;border-radius:6px;color:var(--muted)}
+.steplist li .n{font:500 12px var(--f-mono);font-variant-numeric:tabular-nums;padding-top:1px}
+.steplist li.done{color:var(--ink)} .steplist li.done .n{color:var(--ok)}
+.steplist li.cur{background:var(--accent-soft);color:var(--ink);font-weight:700}
+.steplist li.jump{cursor:pointer}
+.steplist li.jump:hover{background:var(--chip);color:var(--ink)}
+.steplist li.jump:focus-visible{outline:2px solid var(--accent)}
+details summary{cursor:pointer;font-weight:700;font-size:14px}
+.summary{display:flex;flex-direction:column;gap:8px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stat{background:var(--chip);border-radius:8px;padding:8px 10px}
+.stat b{display:block;font:700 26px var(--f-display);font-variant-numeric:tabular-nums}
+.stat small{font:500 10.5px var(--f-mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.intro{font-size:13.5px;color:var(--muted)}
+/* Recall */
+.recall{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px;align-items:start}
+@media (max-width:980px){.recall{grid-template-columns:minmax(0,1fr)}}
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media (max-width:760px){.nums{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.h123{background:var(--chip);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:2px;min-width:0;overflow-wrap:anywhere}
+.h123 b{font:700 30px var(--f-display);line-height:1;color:var(--accent)}
+.h123 span{font-weight:700;font-size:14px}
+.h123 small{color:var(--muted);font-size:12.5px}
+.phasecards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media (max-width:560px){.phasecards,.nums{grid-template-columns:minmax(0,1fr)}}
+.pc{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:4px}
+.pc .eyebrow{justify-content:flex-start}
+.pc p{margin:0;font:600 17px var(--f-display);letter-spacing:.02em;line-height:1.25}
+.pc p em,.mnem em{font-style:normal;color:var(--accent)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.chipbtn{font:700 13px var(--f-body);border:1px solid var(--line);background:var(--chip);color:var(--ink);padding:6px 11px;border-radius:999px;cursor:pointer}
+.chipbtn[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pool{display:flex;flex-wrap:wrap;gap:6px}
+.pool button{font:400 13.5px var(--f-body);text-align:left;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:7px 10px;border-radius:8px;cursor:pointer;max-width:100%}
+.pool button:hover{border-color:var(--accent)}
+.pool button.wrong{animation:shake .35s;border-color:var(--bad);background:var(--bad-soft)}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.seq{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:3px;font-size:13.5px}
+.seq li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:6px;padding:4px 8px;border-radius:6px;background:var(--ok-soft)}
+.seq li .n{font:500 12px var(--f-mono);color:var(--ok)}
+.flash{border:1px solid var(--line);border-radius:12px;min-height:170px;padding:18px;display:flex;flex-direction:column;justify-content:center;gap:10px;cursor:pointer;background:var(--panel)}
+.flash .q{font:600 22px var(--f-display);line-height:1.15;text-wrap:balance}
+.flash .a{font-size:16px;font-weight:700;color:var(--accent)}
+.flash small{color:var(--muted);font:500 11px var(--f-mono);letter-spacing:.06em;text-transform:uppercase}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.qbox{background:var(--chip);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.qbox small{font:500 11px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.qbox .q{font:600 22px var(--f-display);line-height:1.15}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{font:600 15px var(--f-body);text-align:left;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);padding:12px 14px;border-radius:10px;cursor:pointer}
+.opt:hover:not([disabled]){border-color:var(--accent)}
+.opt.right{border-color:var(--ok);background:var(--ok-soft);color:var(--ok)}
+.opt.wrongpick{border-color:var(--bad);background:var(--bad-soft);color:var(--bad)}
+footer{font-size:12.5px;color:var(--muted);max-width:90ch;border-top:1px solid var(--line);padding-top:10px}
+footer p{margin:4px 0}
+/* scene SVG classes */
+.sky{fill:var(--sky)}
+.skytxt{fill:var(--sky-ink);font:600 13px var(--f-display);letter-spacing:.1em;text-transform:uppercase}
+.slot{fill:transparent;stroke:transparent}
+#tray [data-part]{cursor:pointer}
+#tray [data-part]:hover .slot{fill:var(--chip);stroke:var(--line)}
+.trayname{fill:var(--ink);font:700 17px var(--f-body)}
+.used{fill:var(--muted);font:400 15px var(--f-body);font-style:italic}
+.lbl-bg{fill:var(--label-bg);stroke:var(--line);stroke-width:1.2}
+.lbl{fill:var(--label-ink);font:700 19px var(--f-body)}
+.lbl-line{stroke:var(--label-ink);stroke-width:1.5;opacity:.6}
+.lbl,.lbl-bg,.lbl-line,.skytxt{pointer-events:none}
+#dyn > *{pointer-events:none}
+#dyn [data-part],#dyn [data-drag]{pointer-events:visiblePainted}
+.cue-glow{fill:var(--cue)}
+.cue-ring{fill:none;stroke:var(--cue);stroke-width:6}
+.cue-ring-under{fill:none;stroke:#1b1406;stroke-width:10;opacity:.35}
+.cue-dot{fill:var(--cue)}
+.cue-tag{fill:var(--cue);stroke:#1b1406;stroke-opacity:.3}
+.cue-tagtxt{fill:#1b1406;font:800 14px var(--f-body);letter-spacing:.04em}
+.cue-arrow{stroke:var(--cue);stroke-width:9;stroke-linecap:round}
+.cue-arrow-under{stroke:#1b1406;stroke-width:14;stroke-linecap:round;opacity:.3}
+.cue-head{fill:var(--cue);stroke:#1b1406;stroke-opacity:.35;stroke-width:1.5}
+.fx-banner{fill:#17845a}
+.fx-text{fill:#ffffff;font:700 15px var(--f-body)}
+.in-panel{fill:#0d1014;stroke:#2c333c}
+.in-title{fill:#cfd6de;font:700 12px var(--f-mono);letter-spacing:.06em}
+.in-txt{fill:#e4e9ee;font:700 13px var(--f-body)}
+.in-sm{fill:#9aa4ae;font:500 11px var(--f-mono)}
+.in-ok{fill:#7ee08f}
+.anat{fill:#7a4f45;font:700 12px var(--f-body);letter-spacing:.02em;paint-order:stroke;stroke:#fbe9df;stroke-width:3px;pointer-events:none}
+.hit{stroke:transparent;fill:none;stroke-linecap:round;stroke-linejoin:round}
+[data-part],[data-drag]{cursor:pointer}
+[data-drag]{cursor:grab}
+.dragging [data-drag]{cursor:grabbing}
+@media (prefers-reduced-motion: reduce){.pool button.wrong{animation:none}}
+
+@media (max-width:900px){#identify .ident{grid-template-columns:1fr}}
+  background-image:linear-gradient(var(--stage-grid) 1px,transparent 1px),linear-gradient(90deg,var(--stage-grid) 1px,transparent 1px);background-size:24px 24px}
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <defs>
+  <linearGradient id="g-tube" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--p-hi)"/><stop offset=".45" style="stop-color:var(--plastic)"/><stop offset="1" style="stop-color:var(--plastic-sh)"/></linearGradient>
+  <linearGradient id="g-metal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--metal-hi)"/><stop offset=".5" style="stop-color:var(--metal)"/><stop offset="1" style="stop-color:var(--metal-sh)"/></linearGradient>
+  <linearGradient id="g-balloon" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--balloon-hi)"/><stop offset=".55" style="stop-color:var(--balloon)"/><stop offset="1" style="stop-color:var(--balloon-sh)"/></linearGradient>
+  <linearGradient id="g-sheath" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--p-hi)"/><stop offset=".35" style="stop-color:var(--sheath)"/><stop offset="1" style="stop-color:var(--sheath-sh)"/></linearGradient>
+  <linearGradient id="g-dil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--p-hi)"/><stop offset=".45" style="stop-color:var(--dil)"/><stop offset="1" style="stop-color:var(--dil-sh)"/></linearGradient>
+  <linearGradient id="g-dark" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6A7884"/><stop offset=".4" style="stop-color:var(--dark)"/><stop offset="1" style="stop-color:var(--dark-sh)"/></linearGradient>
+  <linearGradient id="g-blue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7FAEE3"/><stop offset=".45" style="stop-color:var(--hub-blue)"/><stop offset="1" style="stop-color:var(--hub-blue-sh)"/></linearGradient>
+  <linearGradient id="g-red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E9877C"/><stop offset=".45" style="stop-color:var(--art-red)"/><stop offset="1" style="stop-color:var(--art-red-sh)"/></linearGradient>
+  <linearGradient id="g-clear" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".95"/><stop offset=".5" stop-color="#E4EEF3" stop-opacity=".75"/><stop offset="1" stop-color="#A9BDC9" stop-opacity=".85"/></linearGradient>
+  <linearGradient id="g-console" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:var(--console-sh)"/><stop offset=".12" style="stop-color:var(--console)"/><stop offset=".88" style="stop-color:var(--console)"/><stop offset="1" style="stop-color:var(--console-sh)"/></linearGradient>
+  <linearGradient id="g-he" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5C6B44"/><stop offset=".35" stop-color="#A7B98A"/><stop offset=".6" stop-color="#8A9D6B"/><stop offset="1" stop-color="#4C5A37"/></linearGradient>
+  <linearGradient id="g-bag" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#DDE9F0" stop-opacity=".9"/><stop offset=".5" stop-color="#FFFFFF" stop-opacity=".9"/><stop offset="1" stop-color="#C7D7E1" stop-opacity=".9"/></linearGradient>
+ </defs>
+</svg>
+<div class="app">
+  <header>
+    <div class="brand"><h1>IABP Removal Trainer</h1><span>Femoral intra-aortic balloon pump removal with manual compression, one move at a time</span><span class="beta">BETA*</span></div>
+    <nav class="tabs" role="tablist" aria-label="Mode">
+      <button role="tab" id="tab-practice" data-mode="practice" aria-selected="true">Practice</button>
+      <button role="tab" id="tab-recall" data-mode="recall" aria-selected="false">Recall</button>
+    </nav>
+    <div class="tools">
+      <label class="toggle" for="lbls"><input type="checkbox" id="lbls" checked> Labels</label>
+      <button class="btn" id="restart">Restart</button>
+    </div>
+  </header>
+
+  <section class="sim" id="simView">
+    <div class="stage">
+      <div class="viewbar"><b>View</b><button class="vbtn" id="zOut" aria-label="Zoom out">−</button><button class="vbtn" id="zIn" aria-label="Zoom in">+</button><button class="vbtn" id="zAuto" aria-pressed="true">Follow the step</button><button class="vbtn" id="zAll" aria-pressed="false">Whole patient</button><span class="sp"></span><b id="zRead">1.0×</b></div>
+      <svg id="scene" viewBox="0 0 1100 700" aria-label="Patient lying supine, anterior view, with a right femoral IAB and sheath in place and the IABP console at the foot of the bed">
+        <rect class="sky" x="0" y="0" width="1100" height="700"/>
+        <g id="world"><g id="anat"></g><g id="dyn"></g></g>
+        <text class="skytxt" x="1082" y="690" text-anchor="end" style="font-size:11px;letter-spacing:.06em">Anterior view · patient supine · head up</text>
+        <g id="fixed"></g>
+      </svg>
+      <div class="tablebar"><b>Back table</b><svg id="tray" viewBox="0 0 1100 150" aria-label="Back table items"></svg></div>
+    </div>
+    <aside class="card" id="panel"></aside>
+  </section>
+
+  <section class="recall" id="recallView" hidden>
+    <div class="card">
+      <div class="eyebrow"><span>Memory scaffold</span><span id="recallCount"></span></div>
+      <h2 class="step-title" style="font-size:26px">Four things carry the whole removal</h2>
+      <div class="nums">
+        <div class="h123"><b>1:3 → 1:1</b><span>Wean, then back to 1:1</span><small>Before anticoagulation is stopped</small></div>
+        <div class="h123"><b>60 mL</b><span>Aspirate the gas lumen</span><small>Fully deflated before anything moves</small></div>
+        <div class="h123"><b>Unit</b><span>IAB + sheath together</span><small>Never pull the balloon through the sheath</small></div>
+        <div class="h123"><b>~30 min</b><span>Pressure at the arteriotomy</span><small>Approximately 30 min or more</small></div>
+      </div>
+      <div class="phasecards" id="phaseCards"></div>
+      <div class="mnem"><small>Pressure rule</small><em>Below</em> while it comes out · free bleed a few seconds · <em>above</em>: back-bleed a few seconds · <em>at</em> the arteriotomy to hold</div>
+    </div>
+    <div class="card" id="drills"></div>
+  </section>
+
+
+  <footer>
+    <p><b>* Beta version: errors are possible.</b> This is an educational aid under development and may contain errors or omissions. Anatomy and devices are schematic, generic and not to scale; they are not any manufacturer's product, and console controls and kit contents vary. Always follow the manufacturer's instructions for use, your institution's protocol and supervised training. Not for clinical decision-making.</p>
+    <p>Shows a sheathed femoral IAB removed with manual compression. Weaning schedules, anticoagulation and coagulation thresholds, compression times and bed-rest duration are protocol-specific; lab values shown are examples. Sheathless catheters and closure-device techniques differ.</p>
+  </footer>
+</div>
+
+<script>
+(function(){
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const lp=(a,b,t)=>({x:lerp(a.x,b.x,t),y:lerp(a.y,b.y,t)});
+const sm=t=>{t=clamp(t,0,1);return t*t*(3-2*t);};
+const f1=n=>n.toFixed(1);
+const ROMAN=['I','II','III','IV','V','VI'];
+
+// ---------- vessel track (s = 0 at the arterial puncture, + inward toward the arch, − outside the body) ----------
+function crPts(P,n){const out=[];for(let i=0;i<P.length-1;i++){const p0=P[Math.max(0,i-1)],p1=P[i],p2=P[i+1],p3=P[Math.min(P.length-1,i+2)];
+  for(let j=0;j<n;j++){const t=j/n,t2=t*t,t3=t2*t;const c=k=>0.5*((2*p1[k])+(-p0[k]+p2[k])*t+(2*p0[k]-5*p1[k]+4*p2[k]-p3[k])*t2+(-p0[k]+3*p1[k]-3*p2[k]+p3[k])*t3);out.push({x:c(0),y:c(1)});}}
+  const l=P[P.length-1];out.push({x:l[0],y:l[1]});return out;}
+function mkTab(pts){const a=[0];for(let i=1;i<pts.length;i++)a.push(a[i-1]+Math.hypot(pts[i].x-pts[i-1].x,pts[i].y-pts[i-1].y));return {pts,a,L:a[a.length-1]};}
+function tabAt(T,s){s=clamp(s,0,T.L);let lo=0,hi=T.a.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(T.a[m]<=s)lo=m;else hi=m;}
+  const p=T.pts[lo],q=T.pts[hi],d=(T.a[hi]-T.a[lo])||1,t=(s-T.a[lo])/d;return {x:p.x+(q.x-p.x)*t,y:p.y+(q.y-p.y)*t,tx:(q.x-p.x)/d,ty:(q.y-p.y)/d};}
+const PUN={x:400,y:1265};
+const INT_PTS=[[400,1265],[410,1210],[425,1150],[450,1095],[500,1030],[575,965],[585,850],[595,700],[603,500],[607,330],[607,240],[603,205],[590,180],[565,166],[540,170],[520,195],[514,240],[514,320]];
+const AO_DRAW=[[516,410],[514,320],[514,240],[520,195],[540,170],[565,166],[590,180],[603,205],[607,240],[607,330],[603,500],[595,700],[585,850],[575,965]];
+const RIL=[[575,965],[500,1030],[450,1095],[425,1150],[410,1210],[400,1265],[392,1340],[386,1500],[380,1760]];
+const LIL=[[575,965],[650,1030],[700,1095],[718,1160],[722,1260],[724,1500],[726,1760]];
+const EXT_PTS=[[400,1265],[393,1296],[385,1330],[378,1362],[370,1398],[363,1428],[355,1462],[347,1495],[338,1530],[315,1575],[270,1610],[200,1630],[110,1640],[10,1640],[-90,1635],[-190,1620],[-280,1600]];
+const INT=mkTab(crPts(INT_PTS,14)), EXT=mkTab(crPts(EXT_PTS,10));
+const C0=-60, KC=0.42;                       // outside the body the long catheter/wire are drawn foreshortened
+const vis=s=>s>=C0?s:C0+(s-C0)*KC;
+function ptV(v,off){let p;if(v>=0)p=tabAt(INT,v);else{const q=tabAt(EXT,-v);p={x:q.x,y:q.y,tx:-q.tx,ty:-q.ty};}
+  off=off||0;return {x:p.x-p.ty*off,y:p.y+p.tx*off,tx:p.tx,ty:p.ty};}
+const track=(s,off)=>ptV(vis(s),off);
+function pathS(s0,s1,off,step){step=step||6;let v0=Math.max(vis(s0),-EXT.L),v1=Math.min(vis(s1),INT.L);if(v1<=v0)return '';let d='';
+  for(let v=v0;;v+=step){const vv=Math.min(v,v1),p=ptV(vv,off);d+=(d?' L':'M')+f1(p.x)+' '+f1(p.y);if(vv>=v1)break;}return d;}
+function sAtY(y){for(let s=400;s<INT.L;s+=1){if(tabAt(INT,s).y<=y)return s;}return INT.L;}
+let S_TOP=0;{let my=1e9;for(let s=600;s<INT.L;s+=1){const y=tabAt(INT,s).y;if(y<my){my=y;S_TOP=s;}}}
+const LSA_S=sAtY(192), TIP_HI=sAtY(210), TIP_LO=sAtY(262), TIP_MID=(TIP_HI+TIP_LO)/2, RENAL_S=sAtY(760);
+const BAL=Math.round(TIP_LO-12-RENAL_S-55);   // balloon length: ends above the renals with the tip at the low edge of the window
+const CATH_L=Math.round(TIP_MID+440);
+const S_HUB=-55, SH_T=200, SH_LEN=SH_T-S_HUB;
+const WIRE_L=2900, WIRE_GOAL=sAtY(200), WIRE_MAX=S_TOP+24;
+const NOTCH=0.45, HR_T=750;
+const CON={x:330,y:1830,w:280,h:440};
+const XD={x:720,y:1980};
+const OUT0=(()=>{const p=track(-1);return {x:-p.tx,y:-p.ty};})();  // outward direction at the puncture
+
+// ---------- removal geometry ----------
+const PULL_GOAL=SH_T+10+BAL;        // cTip when the folded balloon's proximal end meets the sheath tip
+const UNIT_OUT=-80-BAL;             // sheath tip value once the IAB and sheath are completely out
+const SKIN=track(-45);              // skin exit site
+const P_ABOVE={x:413,y:1200}, P_AT={x:400,y:1264}, P_BELOW={x:390,y:1333};
+const hubS=()=>S.shTip-SH_LEN;
+
+// ---------- steps ----------
+const PHASES=[
+ {name:'Wean & plan',mn:'Review <em>readiness</em> · Wean <em>1:2 → 1:3</em> · Back to <em>1:1</em> · Anticoagulation off, <em>check coags</em>'},
+ {name:'Prepare',mn:'<em>Baseline pulses</em> · Dressing off · <em>Cut the sutures</em>'},
+ {name:'Stop & deflate',mn:'<em>STANDBY</em> · Helium extender off · <em>Aspirate</em> the gas lumen (60 mL syringe)'},
+ {name:'Remove',mn:'IAB back to the <em>sheath</em> · Press <em>below</em> · Out <em>as one unit</em> · Free bleed · Press <em>above</em>, back-bleed · Press <em>at</em> the arteriotomy'},
+ {name:'After',mn:'<em>Pulses</em> vs baseline · Dressing · <em>Flat</em> bed rest'}
+];
+const STEPS=[
+ {id:'ready',ph:0,t:'Confirm the patient is ready',kind:'click',part:'screen',fx:'Ready to wean',
+  move:'Click the pump display to review the readiness checklist.',
+  see:'Stable on current support: adequate blood pressure and perfusion on low or no inotropes, with no ongoing ischemia or arrhythmia.',
+  key:'Decide how you will close now: manual compression (shown here) or a closure-device technique.',
+  apply(){S.inset='ready';busy(600);}},
+ {id:'w12',ph:0,t:'Wean the assist ratio to 1:2',kind:'click',part:'k12',fx:'Assist ratio 1:2',
+  move:'Click the 1:2 key on the console.',
+  see:'Every second beat is augmented. Blood pressure, heart rate, perfusion and symptoms stay stable.',
+  key:'Stay at each ratio long enough to judge tolerance; protocols vary.',
+  apply(){S.ratio='1:2';busy(1500);}},
+ {id:'w13',ph:0,t:'Wean further to 1:3',kind:'click',part:'k13',fx:'Assist ratio 1:3',
+  move:'Click the 1:3 key.',
+  see:'Every third beat is augmented and the patient stays stable.',
+  apply(){S.ratio='1:3';busy(1500);}},
+ {id:'w11',ph:0,t:'Return to 1:1',kind:'click',part:'k11',fx:'Assist ratio back to 1:1',
+  move:'Click the 1:1 key.',
+  see:'Every beat is augmented again. The patient has shown they tolerate 1:3.',
+  key:'Go back to 1:1 before stopping anticoagulation.',
+  apply(){S.ratio='1:1';busy(1500);}},
+ {id:'coag',ph:0,t:'Stop anticoagulation and check coagulation',kind:'click',part:'labs',fx:'Anticoagulation off · coags acceptable',
+  move:'Click the coagulation labs on the back table.',
+  see:'Anticoagulation stopped. ACT or aPTT back within your protocol’s range for sheath removal. Platelets and hemoglobin checked.',
+  key:'Keep the balloon pumping at 1:1 while you wait. A balloon left still in the aorta can form clot.',
+  apply(){S.inset='coag';S.hep=false;busy(600);}},
+ {id:'pulse0',ph:1,t:'Record baseline distal pulses',kind:'click',part:'doppler',fx:'Baseline pulses marked',
+  move:'Click the Doppler on the back table.',
+  see:'Dorsalis pedis and posterior tibial pulses checked. You will compare against this after removal.',
+  apply(){S.inset='dop0';busy(600);}},
+ {id:'undress',ph:1,t:'Remove the dressing and prep the site',kind:'click',part:'dress',fx:'Site exposed and cleaned',
+  move:'Click the dressing over the right groin.',
+  see:'Dressing off. Check the site for hematoma, oozing or infection, clean with antiseptic, and put on sterile gloves.',
+  key:'Patient flat, leg straight. Local anesthetic at the site is optional.',
+  apply(){tg.dress=0;busy(1400);}},
+ {id:'sutures',ph:1,t:'Cut and remove the sutures',kind:'click',part:'scissors',fx:'Sutures removed',
+  move:'Click the suture removal kit.',
+  see:'The sutures at the sheath hub and at the catheter’s suture hubs are cut and pulled out. Nothing holds the catheter or sheath to the skin now.',
+  key:'If a StatLock device was used, release it instead.',
+  apply(){tg.sut=0;S.sutured=false;busy(2000);}},
+ {id:'standby',ph:2,t:'Put the pump in STANDBY',kind:'click',part:'standby',fx:'Pumping stopped',
+  move:'Click STANDBY on the console.',
+  see:'Pumping stops. The balloon no longer inflates.',
+  key:'From here, work promptly. A still balloon in the aorta can form clot.',
+  apply(){S.pumping=false;busy(1200);}},
+ {id:'disc',ph:2,t:'Disconnect the helium extender',kind:'click',part:'hetube',fx:'Helium extender off the gas lumen',
+  move:'Click the helium extender where it joins the gas lumen tubing.',
+  see:'The helium extender comes off the gas lumen luer.',
+  apply(){S.heRest=heGeom().F0;S.he=false;tg.he=0;busy(2000);}},
+ {id:'asp',ph:2,t:'Aspirate the gas lumen to deflate fully',kind:'click',part:'syringe',fx:'Balloon fully deflated',
+  move:'Click the 60 mL syringe.',
+  see:'The syringe goes on the gas lumen luer and the plunger is pulled back. Residual helium comes out, the balloon collapses flat, and the syringe comes off.',
+  key:'Never pull back a balloon that is not fully deflated.',
+  apply(){S.valve=true;S.vacT0=performance.now();busy(3300);}},
+ {id:'pull',ph:3,t:'Pull the IAB back to the sheath',kind:'drag',obj:'cath',min:PULL_GOAL,max:TIP_MID,goal:v=>v<=PULL_GOAL+6,snap:PULL_GOAL,dir:'down',fx:'Resistance: balloon at the sheath tip',
+  move:'Drag the catheter gently outward until you feel resistance.',
+  see:'Resistance: the folded balloon has reached the tip of the sheath.',
+  nudge:v=>v>PULL_GOAL+120?'Keep pulling gently. The balloon hasn’t reached the sheath yet.':'Nearly there. A little more, until you feel resistance.'},
+ {id:'below',ph:3,t:'Press below the puncture site',kind:'click',part:'below',fx:'Pressure below the site',
+  move:'Click the artery just below the skin site to place your fingers.',
+  see:'Firm pressure on the femoral artery just below (distal to) the skin site.',
+  key:'With pressure below during withdrawal, any clot stripped off the balloon or sheath flushes out of the site instead of going down the leg. Follow the instructions for use for your device.',
+  apply(){S.press='below';busy(900);}},
+ {id:'unit',ph:3,t:'Withdraw the IAB and sheath together',kind:'drag',obj:'unit',min:UNIT_OUT,max:SH_T,goal:v=>v<=SH_T-140,snap:UNIT_OUT,glide:true,dir:'down',fx:'IAB and sheath out as one unit',
+  move:'Drag the sheath hub to pull the sheath and IAB out together in one smooth motion.',
+  see:'The sheath and the balloon come out together. Keep pressing below the site.',
+  key:'A sheathless IAB comes out on its own, with the same pressure sequence.',
+  nudge:'Keep pulling: draw the sheath and IAB out together.',
+  apply(){S.unitGo=UNIT_OUT;busy(1700);later(1500,()=>{tg.aside=1;});}},
+ {id:'bleed',ph:3,t:'Allow free bleeding for a few seconds',kind:'click',part:'site',fx:'Proximal bleeding · tract flushed',
+  move:'Click the puncture site to let it bleed freely for a few seconds.',
+  see:'With your fingers still below the site, blood flows freely from above for a few seconds and flushes any clot or debris out of the tract.',
+  apply(){S.bleedT0=performance.now();S.bleedKind='prox';busy(2600);}},
+ {id:'above',ph:3,t:'Press above the site and allow back-bleeding',kind:'click',part:'above',fx:'Back-bleeding · distal side flushed',
+  move:'Click the artery just above the puncture to move your fingers there.',
+  see:'With pressure above, blood back-bleeds from below for a few seconds, flushing the distal side.',
+  apply(){S.press='above';S.bleedT0=performance.now();S.bleedKind='back';busy(2800);}},
+ {id:'at',ph:3,t:'Hold occlusive pressure at the arteriotomy',kind:'click',part:'at',fx:'Hemostasis',
+  move:'Click the arteriotomy to move your fingers onto it and start the clock.',
+  see:'Occlusive pressure directly over the arterial puncture, eased gradually toward the end, until hemostasis.',
+  key:'Hold for approximately 30 minutes or more.',
+  apply(){S.press='at';S.inset='hold';S.holdT0=performance.now();busy(7400);}},
+ {id:'pulse1',ph:4,t:'Check distal pulses against baseline',kind:'click',part:'doppler',fx:'Pulses equal to baseline',
+  move:'Click the Doppler.',
+  see:'Dorsalis pedis and posterior tibial pulses equal to baseline. The foot is warm with normal color.',
+  key:'A new loss of pulse suggests thrombus or embolus. Get urgent vascular review.',
+  apply(){S.inset='dop1';S.press=null;busy(600);}},
+ {id:'dressing',ph:4,t:'Dress the site and start bed rest',kind:'click',part:'gauze',fx:'Dressing on · bed rest',
+  move:'Click the gauze and dressing.',
+  see:'Sterile dressing on a dry site. Patient flat with the leg straight; frequent checks of the site, distal pulses and vital signs.',
+  key:'Watch for hematoma, back or flank pain, and falling BP or Hb (retroperitoneal bleed).',
+  apply(){tg.gauze=1;S.inset='post';busy(1600);}}
+];
+const IDX={};STEPS.forEach((s,i)=>IDX[s.id]=i);
+const done_=id=>S.step>IDX[id];
+const at=id=>S.step===IDX[id];
+const val=x=>typeof x==='function'?x():x;
+
+const PARTS={screen:'Pump display.',k11:'1:1 key.',k12:'1:2 key.',k13:'1:3 key.',assist:'ASSIST button.',standby:'STANDBY button.',
+ labs:'Coagulation labs.',doppler:'Doppler.',dress:'Groin dressing.',scissors:'Suture removal kit.',syringe:'60 mL syringe.',
+ gauze:'Gauze and dressing.',hetube:'Helium extender.',cath:'IAB catheter.',unit:'Sheath hub.',below:'Below the skin site.',above:'Above the puncture.',at:'Arteriotomy.',site:'Puncture site.',removed:'Removed balloon catheter.'};
+const WHY={
+ 'pull:unit':'Not yet. First pull the IAB back until the balloon meets the sheath. Then the two come out together.',
+ 'unit:cath':'Take the IAB and sheath out together, by the sheath hub.',
+ 'below:above':'Not yet. While it comes out, press below the site so anything stripped off the balloon flushes out instead of going down the leg.',
+ 'below:at':'Not yet. While it comes out, press below the site so anything stripped off the balloon flushes out instead of going down the leg.',
+ 'bleed:above':'First let it bleed freely for a few seconds, with your fingers still below.',
+ 'bleed:at':'First let it bleed freely for a few seconds, with your fingers still below.',
+ 'above:below':'The proximal side has flushed. Now press above the puncture and let it back-bleed for a few seconds.',
+ 'above:at':'Not yet. Press above the puncture first and let it back-bleed for a few seconds.',
+ 'at:above':'Back-bleeding is done. Now hold occlusive pressure directly on the arteriotomy.',
+ 'at:below':'Back-bleeding is done. Now hold occlusive pressure directly on the arteriotomy.',
+ 'below:site':'Fingers first: press below the site before the sheath comes out.'
+};
+function whyMsg(p){const cur=STEPS[S.step];if(!cur)return '';const k=cur.id+':'+p;if(WHY[k])return WHY[k];
+ if((p==='cath'||p==='unit')&&S.step<IDX.pull)return 'Not yet. The pump must be in standby, disconnected, and the balloon fully deflated before anything moves.';
+ if(p==='standby'&&S.step<IDX.standby)return 'Not yet. Keep pumping until you are ready to pull: a still balloon can form clot.';
+ if(p==='k11')return S.step<IDX.w11?'1:1 is full support. Wean to 1:3 first.':'It is already at 1:1.';
+ if(p==='assist')return S.pumping?'It is already pumping.':'Pumping is over. The balloon is coming out.';
+ return PARTS[p]||'';}
+
+// ---------- state ----------
+let S,an,tg,drops=[],timers=[],HIST=[],MODE='practice',lastAnchors={};
+function reset(){
+ timers.forEach(clearTimeout);timers=[];
+ S={step:0,cTip:TIP_MID,shTip:SH_T,valve:false,vacT0:0,xd:true,he:true,heRest:null,fos:true,ratio:'1:1',pumping:true,infl:NOTCH,
+    sutured:true,hep:true,unitGo:null,press:null,bleedT0:0,bleedKind:'',holdT0:0,inset:null,errors:0,t0:null,tEnd:null,busyUntil:0,msg:null,fx:null,lastId:null};
+ an={aside:0,ecg:1,seal:1,fos:1,xd:1,he:1,sut:1,dress:1,gauze:0,coff:0,z:0.5,cx:470,cy:2050};
+ tg={...an};HIST=[];drops=[];if(typeof drag!=='undefined')drag=null;
+ renderPanel();
+}
+function busy(ms){S.busyUntil=performance.now()+ms;}
+let JUMPING=false,pend=[];
+function later(ms,fn){if(JUMPING){pend.push(fn);return;}timers.push(setTimeout(fn,ms));}
+function jumpTo(i){
+ reset();JUMPING=true;pend=[];
+ for(let k=0;k<i&&k<STEPS.length;k++){const st=STEPS[k];S.busyUntil=0;
+  if(st.kind==='drag')setVal(st.obj,st.snap);
+  complete(st);pend.forEach(f=>f());pend=[];}
+ JUMPING=false;
+ if(S.unitGo!=null){S.shTip=S.unitGo;S.cTip=S.shTip+10+BAL;S.unitGo=null;}
+ const old=performance.now()-20000;['vacT0','bleedT0','holdT0'].forEach(k=>{if(S[k])S[k]=old;});
+ Object.keys(tg).forEach(k=>{if(k!=='z'&&k!=='cx'&&k!=='cy')an[k]=tg[k];});
+ S.busyUntil=0;S.fx=null;S.inset=null;S.errors=0;S.t0=null;drops=[];
+ S.msg={type:'info',html:`<strong>Jumped to step ${S.step+1}.</strong> ${STEPS[S.step]?STEPS[S.step].move:''}`};
+ renderPanel();
+}
+
+// ---------- static anatomy ----------
+function vessel(P,w,n){const pts=crPts(P,n||10);const d='M'+pts.map(p=>f1(p.x)+' '+f1(p.y)).join(' L');
+ return `<path d="${d}" stroke="#a8352f" stroke-width="${w+5}" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" stroke="#d9564d" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" stroke="#ee8f86" stroke-width="${Math.max(1.5,w*0.22)}" fill="none" stroke-linecap="round" opacity=".7" transform="translate(-${(w*0.18).toFixed(1)} 0)"/>`;}
+function buildAnatomy(){
+ let legs='';
+ let a=`<rect x="-900" y="-400" width="2600" height="2600" fill="var(--drape)"/>`;
+ // bed sheet edge + drape window
+ a+=`<rect x="160" y="-400" width="780" height="2600" rx="40" fill="#e9eef1" opacity=".55"/>`;
+ // body
+ const body='M470 -120 L470 18 C380 28 262 40 222 110 L200 300 C210 500 250 700 262 850 C256 950 242 1050 252 1150 C258 1250 272 1330 282 1780 L818 1780 C828 1330 842 1250 848 1150 C858 1050 844 950 838 850 C850 700 890 500 900 300 L878 110 C838 40 720 28 630 18 L630 -120 Z';
+ a+=`<path d="${body}" fill="#f2d7c7" stroke="#c99c86" stroke-width="3"/>`;
+ a+=`<path d="${body}" fill="none" stroke="#fff" stroke-width="1.5" opacity=".4" transform="translate(-3 -2)"/>`;
+ // lungs, heart
+ a+=`<path d="M300 140 C250 260 250 520 300 620 C380 640 470 600 500 520 L500 200 C470 150 380 110 300 140 Z" fill="#f6e3d9" opacity=".8"/><path d="M800 140 C850 260 850 520 800 620 C720 640 640 610 610 540 L610 200 C640 150 720 110 800 140 Z" fill="#f6e3d9" opacity=".8"/>`;
+ a+=`<path d="M470 380 C430 420 430 560 520 610 C600 650 690 600 690 520 C690 440 620 380 560 380 Z" fill="#e6a59b" opacity=".55"/>`;
+ // trachea + carina
+ a+=`<path d="M540 -120 L540 250 L500 320 M560 -120 L560 250 L605 320" stroke="#c8d3dc" stroke-width="4" fill="none" opacity=".9"/><path d="M540 250 L550 262 L560 250" stroke="#c8d3dc" stroke-width="4" fill="none"/>`;
+ // spine
+ for(let y=60;y<1120;y+=46) a+=`<rect x="530" y="${y}" width="40" height="34" rx="7" fill="#efe4d0" opacity=".55" stroke="#dccdb0" stroke-width="1"/>`;
+ // ribs + clavicles + sternum
+ a+=`<path d="M300 92 Q420 60 535 88 M800 92 Q680 60 565 88" stroke="#e8d8bd" stroke-width="9" fill="none" stroke-linecap="round" opacity=".8"/>`;
+ for(let i=0;i<8;i++){const y=150+i*58;a+=`<path d="M530 ${y} C440 ${y-10} 300 ${y+10} ${262+i*2} ${y+70}" stroke="#ead8c4" stroke-width="7" fill="none" opacity=".6"/><path d="M570 ${y} C660 ${y-10} 800 ${y+10} ${838-i*2} ${y+70}" stroke="#ead8c4" stroke-width="7" fill="none" opacity=".6"/>`;}
+ a+=`<rect x="536" y="100" width="28" height="440" rx="10" fill="#efe4d0" opacity=".45"/>`;
+ // kidneys
+ a+=`<ellipse cx="470" cy="790" rx="38" ry="64" fill="#cf8a7f" opacity=".45" transform="rotate(14 470 790)"/><ellipse cx="702" cy="780" rx="38" ry="64" fill="#cf8a7f" opacity=".45" transform="rotate(-14 702 780)"/>`;
+ // pelvis + femoral heads
+ a+=`<path d="M310 1020 C300 1090 330 1150 400 1180 L470 1220 C510 1235 540 1230 550 1225 C560 1230 590 1235 630 1220 L700 1180 C770 1150 800 1090 790 1020 C740 1060 650 1090 600 1100 L550 1110 L500 1100 C450 1090 360 1060 310 1020 Z" fill="#efe4d0" opacity=".6" stroke="#dccdb0"/>`;
+ a+=`<circle cx="372" cy="1265" r="46" fill="#efe4d0" opacity=".75" stroke="#dccdb0" stroke-width="2"/><circle cx="728" cy="1265" r="46" fill="#efe4d0" opacity=".75" stroke="#dccdb0" stroke-width="2"/>`;
+ a+=`<path d="M352 1307 L330 1780 M748 1307 L770 1780" stroke="#efe4d0" stroke-width="40" opacity=".55"/>`;
+ // femoral veins (medial to the arteries)
+ legs+=`<path d="M441 1160 C428 1215 416 1290 409 1400 L398 1780" stroke="#5b86d6" stroke-width="16" fill="none" opacity=".5"/><path d="M700 1160 C703 1220 705 1300 708 1400 L712 1780" stroke="#5b86d6" stroke-width="16" fill="none" opacity=".5"/>`;
+ // arteries
+ a+=vessel([[500,112],[462,98],[400,84],[336,84],[286,98]],11)+vessel([[500,112],[495,80],[492,48]],11)+vessel([[527,184],[514,146],[500,112]],14)+vessel([[553,168],[552,110],[551,48]],11)+vessel([[596,186],[628,128],[690,98],[760,86],[814,98]],12);
+ a+=vessel([[592,762],[640,770],[680,778]],7)+vessel([[588,772],[540,780],[490,790]],7);
+ a+=vessel([[588,650],[600,640]],8);
+ legs+=vessel([[392,1350],[370,1410],[350,1520],[336,1660]],12)+vessel([[722,1350],[742,1410],[760,1520],[772,1660]],12);
+ a+=vessel([[414,1203],[442,1170],[470,1108],[494,1030]],6)+vessel([[720,1203],[694,1170],[666,1108],[644,1030]],6);
+legs+=vessel(RIL,17)+vessel(LIL,17);
+ a+=`<defs><linearGradient id="legFadeG" gradientUnits="userSpaceOnUse" x1="0" y1="1390" x2="0" y2="1470"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient><mask id="legFade" maskUnits="userSpaceOnUse" x="-1000" y="-1000" width="4000" height="4000"><rect x="-1000" y="-1000" width="4000" height="4000" fill="url(#legFadeG)"/></mask></defs><g mask="url(#legFade)">${legs}</g>`;
+ a+=vessel([[600,600],[595,700],[590,790],[585,850],[580,910],[575,965]],24,10)+vessel(AO_DRAW.slice(0,10),32,12)+vessel([[607,330],[603,500],[595,700],[590,790]],32,8).replace(/stroke-linecap="round"/g,'stroke-linecap="butt"');
+ // inguinal ligament
+ a+=`<path d="M282 1150 L 525 1268" stroke="#b9876e" stroke-width="2.5" stroke-dasharray="7 6"/><path d="M818 1150 L 575 1268" stroke="#b9876e" stroke-width="2.5" stroke-dasharray="7 6"/>`;
+ // landmarks
+ a+=`<circle cx="550" cy="212" r="4" fill="#9b6d5a"/><circle cx="550" cy="880" r="7" fill="none" stroke="#b98a73" stroke-width="2.5"/>`;
+ document.getElementById('anat').innerHTML=a;
+}
+
+// ---------- waveform model ----------
+function apVal(ph,a,pa,ip){
+ const start=pa?52:66, sys=pa?104:112; let p;
+ if(ph<0.08)p=start-2*ph/0.08;
+ else if(ph<0.22)p=start-2+(sys-start+2)*sm((ph-0.08)/0.14);
+ else if(ph<0.42)p=sys+(88-sys)*(ph-0.22)/0.2;
+ else if(ph<0.45)p=88-5*(ph-0.42)/0.03;
+ else if(ph<0.48)p=83+4*(ph-0.45)/0.03;
+ else p=64+23*Math.pow(1-(ph-0.48)/0.52,1.6);
+ if(a){
+  const AUG=124-Math.max(0,ip-0.46)*130;
+  if(ph>=ip&&ph<0.95){const q=sm((ph-ip)/0.05),top=AUG-(AUG-84)*Math.pow(clamp((ph-ip-0.05)/Math.max(0.05,0.9-ip),0,1),0.9);p=p+(top-p)*q;}
+  else if(ph>=0.95){const v95=84;p=v95+(50-v95)*sm((ph-0.95)/0.05);}
+ }
+ return p;
+}
+function ecgVal(ph){
+ if(ph<0.06){if(ph<0.015)return -0.12*ph/0.015;if(ph<0.03)return -0.12+1.12*(ph-0.015)/0.015;if(ph<0.045)return 1-1.3*(ph-0.03)/0.015;return -0.3+0.3*(ph-0.045)/0.015;}
+ if(ph>0.24&&ph<0.4)return 0.28*Math.sin((ph-0.24)/0.16*Math.PI);
+ if(ph>0.86&&ph<0.95)return 0.12*Math.sin((ph-0.86)/0.09*Math.PI);
+ return 0;
+}
+function apLive(){return S.step<=IDX.unit&&S.unitGo==null;}
+function ratioN(){return S.ratio==='1:3'?3:S.ratio==='1:2'?2:1;}
+function beatAt(t){const n=Math.floor(t/HR_T),ph=(t-n*HR_T)/HR_T,r=ratioN();const as=k=>S.pumping&&(((k%r)+r)%r===0);return {n,ph,a:as(n),pa:as(n-1)};}
+function inflFrac(t){const b=beatAt(t);if(!b.a)return 0;const ip=S.infl;if(b.ph<ip)return 0;if(b.ph<ip+0.05)return sm((b.ph-ip)/0.05);if(b.ph<0.95)return 1;return 1-sm((b.ph-0.95)/0.04);}
+
+// ---------- drawing helpers ----------
+const SC=p=>({x:(p.x-an.cx)*an.z+550,y:(p.y-an.cy)*an.z+350});
+function label(text,a,dx,dy){
+ const s=SC(a);if(s.x<-10||s.x>1110||s.y<-10||s.y>705)return '';
+ const w=text.length*10.2+28,x=s.x+dx,y=s.y+dy;const lx=clamp(x-w/2,4,1096-w),ly=clamp(y,19,681);
+ return `<line class="lbl-line" x1="${f1(s.x)}" y1="${f1(s.y)}" x2="${f1(x)}" y2="${f1(ly)}"/><rect class="lbl-bg" x="${f1(lx)}" y="${f1(ly-17)}" width="${f1(w)}" height="34" rx="17"/><text class="lbl" x="${f1(lx+w/2)}" y="${f1(ly+7)}" text-anchor="middle">${text}</text>`;
+}
+function cueRing(a,now,word,k){
+ k=k||1;const p=(Math.sin(now/260)+1)/2,x=f1(a.x),y=f1(a.y);
+ return `<g pointer-events="none"><circle cx="${x}" cy="${y}" r="${f1((34+12*p)*k)}" class="cue-glow" opacity="${(0.18+0.22*(1-p)).toFixed(2)}"/>`+
+  `<circle cx="${x}" cy="${y}" r="${f1((22+8*p)*k)}" class="cue-ring-under"/><circle cx="${x}" cy="${y}" r="${f1((22+8*p)*k)}" class="cue-ring"/><circle cx="${x}" cy="${y}" r="5" class="cue-dot"/>`+
+  (word?`<g transform="translate(${x} ${f1(a.y-48-8*p)})"><rect x="-38" y="-14" width="76" height="26" rx="13" class="cue-tag"/><text y="5" text-anchor="middle" class="cue-tagtxt">${word}</text></g>`:'')+`</g>`;
+}
+function arrowSVG(p0,p1){const ang=Math.atan2(p1.y-p0.y,p1.x-p0.x)*180/Math.PI;
+ return `<line x1="${f1(p0.x)}" y1="${f1(p0.y)}" x2="${f1(p1.x)}" y2="${f1(p1.y)}" class="cue-arrow-under"/><line x1="${f1(p0.x)}" y1="${f1(p0.y)}" x2="${f1(p1.x)}" y2="${f1(p1.y)}" class="cue-arrow"/><path class="cue-head" d="M-2 -14 L22 0 L-2 14Z" transform="translate(${f1(p1.x)} ${f1(p1.y)}) rotate(${f1(ang)})"/>`;}
+const hitW=()=>Math.max(14,28/an.z);
+// Y-hub frame: origin on the shaft, +x outward (away from the patient), +y to the side of the gas branch
+function hubFrame(){const sy=S.cTip-CATH_L,p=track(sy,an.coff);const ox=-p.tx,oy=-p.ty;const ang=Math.atan2(oy,ox)*180/Math.PI;
+ const W=(lx,ly)=>({x:p.x+lx*ox-ly*oy,y:p.y+lx*oy+ly*ox});const BR=(bx)=>{const c=Math.cos(40*Math.PI/180),s=Math.sin(40*Math.PI/180);return W(16+bx*c,6+bx*s);};
+ const FB=(bx)=>{const c=Math.cos(16*Math.PI/180),s=Math.sin(16*Math.PI/180);return W(30+bx*c,4+bx*s);};
+ return {p,ang,W,BR,FB,sy};}
+const vacP=()=>S.vacT0?clamp((performance.now()-S.vacT0)/3000,0,1):0;
+const vacAmt=()=>S.vacT0?sm((vacP()-0.25)/0.5):0;
+// helium extender geometry at the gas lumen luer
+function heGeom(){const H=hubFrame(),lu=H.BR(232),b0=H.BR(0),bd={x:(lu.x-b0.x)/232,y:(lu.y-b0.y)/232},nx=-bd.y,ny=bd.x;
+ return {lu,bd,F0:{x:lu.x+bd.x*70+nx*60,y:lu.y+bd.y*70+ny*60}};}
+// gloved fingers pressing at p (operator on the patient's right, the viewer's left)
+function handSVG(p,now,firm){const pul=firm?(Math.sin(now/HR_T*2*Math.PI)+1)/2:0;
+ return `<g pointer-events="none" transform="translate(${f1(p.x)} ${f1(p.y)}) rotate(-24) scale(.6)">`+
+  `<circle r="${f1(30+10*pul)}" fill="#ff9d0a" opacity="${f1(0.12+0.12*(1-pul))}"/>`+
+  `<rect x="-176" y="-38" width="122" height="76" rx="32" fill="#9db0ea" stroke="#4b5fa8" stroke-width="2.5"/>`+
+  
+  `<rect x="-78" y="-27" width="96" height="22" rx="11" fill="#a9bbee" stroke="#4b5fa8" stroke-width="2.2"/>`+
+  `<rect x="-78" y="5" width="96" height="22" rx="11" fill="#a9bbee" stroke="#4b5fa8" stroke-width="2.2"/>`+
+  `<ellipse cx="8" cy="-16" rx="8" ry="7" fill="#c9d4f6"/><ellipse cx="8" cy="16" rx="8" ry="7" fill="#c9d4f6"/></g>`;}
+
+// ---------- console ----------
+function consoleSVG(now){
+ const X=CON.x,Y=CON.y,W=CON.w;let c='';
+ c+=`<rect x="${X+30}" y="${Y+CON.h-6}" width="${W-60}" height="18" rx="6" fill="url(#g-dark)"/><circle cx="${X+60}" cy="${Y+CON.h+22}" r="16" fill="#1F262C"/><circle cx="${X+W-60}" cy="${Y+CON.h+22}" r="16" fill="#1F262C"/>`;
+ c+=`<rect x="${X}" y="${Y}" width="${W}" height="${CON.h}" rx="14" fill="url(#g-console)" stroke="#9aa6b0" stroke-width="2"/>`;
+ // display (click target for the readiness review)
+ c+=`<g data-part="screen"><rect x="${X+8}" y="${Y+8}" width="${W-16}" height="214" rx="10" fill="url(#g-dark)"/><rect x="${X+14}" y="${Y+14}" width="${W-28}" height="202" rx="6" fill="#0A1318"/></g>`;
+ const gx=X+24,gw=168,win=3000,N=120;let de='',da='',dbp='';
+ for(let i=0;i<=N;i++){const t=now-win+i*win/N,b=beatAt(t),xx=f1(gx+i*gw/N);
+  de+=(i?' L':'M')+xx+' '+f1(Y+66-ecgVal(b.ph)*30);
+  da+=(i?' L':'M')+xx+' '+f1(apLive()?Y+204-(apVal(b.ph,b.a,b.pa,S.infl)-40)*0.78:Y+196);
+  if(S.pumping)dbp+=(i?' L':'M')+xx+' '+f1(Y+118-bpwVal(t)*13);}
+ c+=`<g pointer-events="none"><text x="${gx}" y="${Y+32}" style="font:700 11px var(--f-mono);fill:#39D98A">II</text><path d="${de}" stroke="#39D98A" stroke-width="1.8" fill="none"/>`;
+ c+=`<text x="${gx}" y="${Y+100}" style="font:700 10px var(--f-mono);fill:#CFE3EE">BALLOON</text>${S.pumping?`<path d="${dbp}" stroke="#CFE3EE" stroke-width="1.4" fill="none" opacity=".8"/>`:`<path d="M${gx} ${Y+118} L${gx+gw} ${Y+118}" stroke="#CFE3EE" stroke-width="1.2" opacity=".5"/>`}`;
+ c+=`<text x="${gx}" y="${Y+148}" style="font:700 11px var(--f-mono);fill:#FF5D5D">AP</text><path d="${da}" stroke="#FF5D5D" stroke-width="1.8" fill="none"${apLive()?'':' stroke-dasharray="4 5" opacity=".6"'}/>`;
+ const R=X+W-22,tx=(y,s,col,sz,w)=>`<text x="${R}" y="${y}" text-anchor="end" style="font:${w||700} ${sz||13}px var(--f-mono);fill:${col}">${s}</text>`;
+ c+=tx(Y+38,'HR 80','#39D98A',13);
+ if(apLive()){c+=tx(Y+62,S.pumping?'AUG 118':'AUG --','#FF5D5D',12);c+=tx(Y+80,'108/62','#FF5D5D',12);}else c+=tx(Y+70,'AP --','#FF5D5D',12);
+ c+=tx(Y+156,S.ratio,'#FFC233',22);
+ c+=tx(Y+178,S.pumping?'ASSIST':'STANDBY',S.pumping?'#39D98A':'#FFC233',12);
+ c+=`</g>`;
+ // controls
+ c+=`<rect x="${X+10}" y="${Y+232}" width="${W-20}" height="92" rx="10" fill="#B2BCC4" opacity=".6"/>`;
+ const keys={};['1:1','1:2','1:3'].forEach((r,i)=>{const id='k'+r.replace(':',''),kx=X+22+i*46,ky=Y+246,on=S.ratio===r;
+  c+=`<g data-part="${id}"><rect x="${kx}" y="${ky}" width="40" height="32" rx="6" fill="${on?'#FFC233':'#fff'}" stroke="#4E5E6A" stroke-width="1.6"/><text x="${kx+20}" y="${ky+21}" text-anchor="middle" style="font:700 13px var(--f-mono);fill:#1b1f24">${r}</text><rect x="${kx-3}" y="${ky-6}" width="46" height="44" fill="transparent"/></g>`;
+  keys[id]={x:kx+20,y:ky+16};});
+ c+=`<text x="${X+91}" y="${Y+300}" text-anchor="middle" style="font:700 10px var(--f-mono);fill:#3A4651;letter-spacing:.08em">ASSIST RATIO</text>`;
+ const as={x:X+188,y:Y+262},sb={x:X+240,y:Y+262};
+ c+=`<g data-part="assist"><rect x="${as.x-24}" y="${as.y-16}" width="48" height="32" rx="7" fill="${S.pumping?'#2fd18a':'#23845A'}" stroke="#14513A" stroke-width="2"/><rect x="${as.x-28}" y="${as.y-20}" width="56" height="40" fill="transparent"/></g><text x="${as.x}" y="${Y+300}" text-anchor="middle" style="font:700 10px var(--f-mono);fill:#3A4651">ASSIST</text>`;
+ c+=`<g data-part="standby"><rect x="${sb.x-24}" y="${sb.y-16}" width="48" height="32" rx="7" fill="${S.pumping?'#E0A100':'#FFC233'}" stroke="#8A6400" stroke-width="2"/><rect x="${sb.x-28}" y="${sb.y-20}" width="56" height="40" fill="transparent"/></g><text x="${sb.x}" y="${Y+300}" text-anchor="middle" style="font:700 10px var(--f-mono);fill:#3A4651">STANDBY</text>`;
+ // connection panel
+ c+=`<rect x="${X+10}" y="${Y+334}" width="${W-20}" height="98" rx="10" fill="#cfd4d8" stroke="#9aa6b0"/>`;
+ const hp={x:X+54,y:Y+380},sp={x:X+116,y:Y+380};
+ c+=`<circle cx="${hp.x}" cy="${hp.y}" r="20" fill="url(#g-dark)"/><circle cx="${hp.x}" cy="${hp.y}" r="10" fill="url(#g-metal)"/><circle cx="${hp.x}" cy="${hp.y}" r="3.5" fill="#222B33"/><text x="${hp.x}" y="${hp.y+38}" text-anchor="middle" style="font:700 10px var(--f-mono);fill:#3A4651">IAB</text>`;
+ c+=`<rect x="${sp.x-12}" y="${sp.y-10}" width="24" height="20" rx="4" fill="url(#g-dark)"/><rect x="${sp.x-5}" y="${sp.y-4}" width="10" height="8" fill="#e36a00"/><text x="${sp.x}" y="${sp.y+38}" text-anchor="middle" style="font:700 10px var(--f-mono);fill:#3A4651">FOS</text>`;
+ c+=`<rect x="${X+196}" y="${Y+344}" width="64" height="80" rx="8" fill="#3A4651"/><rect x="${X+210}" y="${Y+356}" width="36" height="62" rx="16" fill="url(#g-he)"/><text x="${X+228}" y="${Y+394}" text-anchor="middle" style="font:700 12px var(--f-mono);fill:#fff">He</text>`;
+ return {svg:c,hp,sp,keys,assist:as,standby:sb,screen:{x:X+W/2,y:Y+110}};
+}
+function bpwVal(t){const b=beatAt(t);if(!b.a)return 0;const ip=S.infl,ph=b.ph;
+ if(ph<ip)return 0;if(ph<ip+0.03)return 1.35*sm((ph-ip)/0.03);if(ph<ip+0.07)return 1.35-0.35*sm((ph-ip-0.03)/0.04);if(ph<0.95)return 1-0.08*(ph-ip-0.07)/(0.88-ip);
+ if(ph<0.98)return 0.92-1.25*sm((ph-0.95)/0.03);return -0.33+0.33*sm((ph-0.98)/0.02);}
+function poleSVG(){
+ let c=`<line x1="${XD.x}" y1="${XD.y-150}" x2="${XD.x}" y2="${XD.y+330}" stroke="#9aa6b0" stroke-width="5"/><path d="M${XD.x-40} ${XD.y+330} L${XD.x+40} ${XD.y+330}" stroke="#7d8a98" stroke-width="6"/>`;
+ c+=`<path d="M${XD.x-22} ${XD.y-150} L${XD.x+22} ${XD.y-150} Q${XD.x+26} ${XD.y-150} ${XD.x+26} ${XD.y-146} L${XD.x+26} ${XD.y-90} Q${XD.x+26} ${XD.y-78} ${XD.x+14} ${XD.y-78} L${XD.x-14} ${XD.y-78} Q${XD.x-26} ${XD.y-78} ${XD.x-26} ${XD.y-90} L${XD.x-26} ${XD.y-146} Z" fill="url(#g-bag)" stroke="#7d8a98"/><rect x="${XD.x-28}" y="${XD.y-108}" width="56" height="10" rx="3" fill="#C23B2E" opacity=".55"/>`;
+ c+=`<path d="M${XD.x} ${XD.y-78} L${XD.x} ${XD.y-10}" stroke="#AEBBC4" stroke-width="4"/>`;
+ const s0={x:XD.x-30,y:XD.y+4},e={x:CON.x+CON.w,y:CON.y+170};c+=`<path d="M${s0.x} ${s0.y} Q ${f1((s0.x+e.x)/2)} ${f1(Math.max(s0.y,e.y)+30)} ${e.x} ${e.y}" stroke="#3A4651" stroke-width="3.5" fill="none"/>`;
+ c+=`<rect x="${XD.x-34}" y="${XD.y-14}" width="68" height="30" rx="9" fill="url(#g-tube)" stroke="#4E5E6A" stroke-width="1.5"/><circle cx="${XD.x}" cy="${XD.y+1}" r="9" fill="url(#g-clear)" stroke="#4E5E6A"/><rect x="${XD.x-10}" y="${XD.y-30}" width="20" height="16" rx="5" fill="url(#g-blue)"/>`;
+ c+=`<rect x="${XD.x-16}" y="${XD.y+20}" width="32" height="14" rx="4" fill="url(#g-tube)" stroke="#4E5E6A"/><rect x="${XD.x-6}" y="${XD.y+8}" width="12" height="12" rx="2" fill="#E3C24A"/>`;
+ return c;
+}
+
+// ---------- frame draw ----------
+function draw(now){
+ const labels=[],anchors={};let g='';
+ const L=document.getElementById('lbls').checked;
+ const removed=S.step>IDX.unit;
+ // blood cells in the aorta
+ for(let i=0;i<14;i++){const s=((now*0.06*(0.8+(i%4)*0.1)+i*140)%1100);const p=track(1150-s,((i%3)-1)*7);g+=`<ellipse cx="${f1(p.x)}" cy="${f1(p.y)}" rx="3.2" ry="2" fill="#b3302a" opacity=".5"/>`;}
+ // ECG leads to the console
+ {const els=[[340,170],[760,170],[730,560]],trunk={x:900,y:900},end={x:CON.x+CON.w,y:CON.y+120};
+  els.forEach(([x,y])=>{g+=`<path d="M${x} ${y} Q ${f1((x+trunk.x)/2)} ${f1((y+trunk.y)/2+40)} ${trunk.x} ${trunk.y}" stroke="#4E5E6A" stroke-width="2" fill="none"/><circle cx="${x}" cy="${y}" r="13" fill="#fff" stroke="#9aa6b0" stroke-width="2"/><circle cx="${x}" cy="${y}" r="5" fill="#c0c7ce"/>`;});
+  g+=`<path d="M${trunk.x} ${trunk.y} C ${trunk.x+40} ${trunk.y+400} ${f1(end.x+120)} ${f1(end.y-300)} ${f1(end.x)} ${f1(end.y)}" stroke="#3A4651" stroke-width="4" fill="none"/>`;}
+ // puncture site after removal (blood smear + arteriotomy mark)
+ if(removed){g+=`<ellipse cx="${f1(SKIN.x+3)}" cy="${f1(SKIN.y+8)}" rx="14" ry="9" fill="#9e1c22" opacity=".35"/><circle cx="${f1(SKIN.x)}" cy="${f1(SKIN.y)}" r="4.5" fill="#6d1016"/>`;}
+ // pulsatile back-bleed
+ if(S.bleedKind==='prox'&&S.bleedT0&&now-S.bleedT0<2400){const b=beatAt(now),j=b.ph<0.35?Math.sin(b.ph/0.35*Math.PI):0;if(j>0.02){const e0=SKIN,e1={x:e0.x+OUT0.x*60*j-10*j,y:e0.y+OUT0.y*60*j+6*j};g+=`<path d="M${f1(e0.x)} ${f1(e0.y)} Q ${f1((e0.x+e1.x)/2-6)} ${f1((e0.y+e1.y)/2)} ${f1(e1.x)} ${f1(e1.y)}" stroke="#b3141c" stroke-width="${f1(4+5*j)}" fill="none" stroke-linecap="round" opacity=".9"/>`;}}
+ // sheath (+ side-arm); dragged out with the IAB as one unit
+ const AS={x:-170*an.aside,y:70*an.aside},asT=`translate(${f1(AS.x)} ${f1(AS.y)})`,mv=p=>({x:p.x+AS.x,y:p.y+AS.y,tx:p.tx,ty:p.ty});
+ const hubP=track(hubS());
+ g+=`<g transform="${asT}">`;
+ {const tip=S.shTip,hub=hubS(),d=pathS(hub,tip,0,5),ang=Math.atan2(-hubP.ty,-hubP.tx)*180/Math.PI;
+  g+=`<g data-drag="unit"><path d="${d}" stroke="#71889A" stroke-width="7.5" fill="none" stroke-linecap="round" opacity=".8"/><path d="${d}" stroke="#A9BCCB" stroke-width="5.2" fill="none" stroke-linecap="round" opacity=".75"/><path d="${d}" class="hit" stroke-width="${f1(hitW())}"/>`;
+  g+=`<g transform="translate(${f1(hubP.x)} ${f1(hubP.y)}) rotate(${f1(ang)})"><path d="M10 12 C 14 40 30 62 64 70" stroke="#8fa0ad" stroke-width="5" fill="none"/><path d="M10 12 C 14 40 30 62 64 70" stroke="#eef3f6" stroke-width="2.5" fill="none"/><rect x="62" y="62" width="18" height="14" rx="3" fill="#f4f6f8" stroke="#4E5E6A"/><rect x="67" y="52" width="8" height="10" rx="2" fill="#2F6DB5"/>`+
+   `<rect x="-2" y="-13" width="26" height="26" rx="6" fill="url(#g-dark)"/><rect x="4" y="-21" width="14" height="8" rx="3" fill="#3A4651"/><rect x="4" y="13" width="14" height="8" rx="3" fill="#3A4651"/><rect x="22" y="-11" width="9" height="22" rx="3" fill="#2F6DB5" stroke="#1C4C85"/><rect x="-8" y="-28" width="46" height="56" fill="transparent"/></g></g>`;
+  anchors.unit=mv(hubP);
+  const st=track(SH_T);if(at('pull')&&L)labels.push(['Sheath tip',st,150,10]);
+  if(L&&S.step>=IDX.undress&&S.step<=IDX.sutures)labels.push(['Sheath hub',hubP,-150,40]);}
+ // IAB catheter
+ {const off=an.coff,tip=S.cTip,H=hubFrame(),sy=H.sy;
+  const balTop=tip-10,balBot=tip-10-BAL;
+  let cg=`<g data-drag="cath">`;
+  const ds=pathS(sy,tip,off,6);
+  cg+=`<path d="${ds}" stroke="#5f6f7c" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="${ds}" stroke="#eef3f6" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const f=S.pumping?inflFrac(now):0;
+  const wb=S.pumping?5+21*f:lerp(9,4.2,vacAmt());
+  const db=pathS(balBot,balTop,off,5);
+  cg+=`<path d="${db}" stroke="#7fa3b8" stroke-width="${f1(wb+3)}" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="${S.pumping?0.85:1}"/><path d="${db}" stroke="#cfe3ef" stroke-width="${f1(wb)}" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="${S.pumping?0.9:1}"/>`;
+  if(!S.pumping&&vacAmt()<0.9)cg+=`<path d="${db}" stroke="#7fa3b8" stroke-width="1" fill="none" stroke-dasharray="3 5"/>`;
+  cg+=`<path d="${db}" stroke="#4b5a66" stroke-width="1.6" fill="none"/>`;
+  // sheath seal: nose cone lodged in the sheath valve, with its suture hub and a short sleeve; distal suture hub on the shaft
+  const front=hubS()-84,back=Math.max(sy+60,front-150),sp=track(front,off),ang2=Math.atan2(sp.ty,sp.tx)*180/Math.PI;
+  const sl=pathS(back,front-6,off,4);
+  if(sl)cg+=`<path d="${sl}" stroke="#9cc3dc" stroke-width="15" fill="none" opacity=".7" stroke-linecap="round"/><path d="${sl}" stroke="#8fb0c4" stroke-width="1" fill="none" opacity=".7"/>`;
+  const hubG=(p,a)=>`<g transform="translate(${f1(p.x)} ${f1(p.y)}) rotate(${f1(a)})"><rect x="-5" y="-22" width="10" height="44" rx="5" fill="#eef2f4" stroke="#4E5E6A" stroke-width="1.3"/><circle cx="0" cy="-15" r="3" fill="#9aa6b0"/><circle cx="0" cy="15" r="3" fill="#9aa6b0"/></g>`;
+  const dp=track(sy+30,off);cg+=hubG(dp,Math.atan2(dp.ty,dp.tx)*180/Math.PI);
+  cg+=`<g transform="translate(${f1(sp.x)} ${f1(sp.y)}) rotate(${f1(ang2)})"><rect x="-16" y="-22" width="10" height="44" rx="5" fill="#eef2f4" stroke="#4E5E6A" stroke-width="1.3"/><circle cx="-11" cy="-15" r="3" fill="#9aa6b0"/><circle cx="-11" cy="15" r="3" fill="#9aa6b0"/><path d="M-6 -10 L6 -10 L16 -5 L16 5 L6 10 L-6 10 Z" fill="#eef2f4" stroke="#4E5E6A" stroke-width="1.4"/></g>`;
+  anchors.sealHub={x:sp.x-sp.tx*11,y:sp.y-sp.ty*11};anchors.distHub=dp;
+  // tip + radiopaque marker
+  const tp=track(tip,off),tq=track(tip-6,off);
+  cg+=`<line x1="${f1(tp.x)}" y1="${f1(tp.y)}" x2="${f1(tq.x)}" y2="${f1(tq.y)}" stroke="#141a1f" stroke-width="7" stroke-linecap="round"/>`;
+  cg+=`<path d="${ds}" class="hit" stroke-width="${f1(hitW())}"/>`;
+  // Y-fitting: central lumen straight through, gas lumen tubing branch, fiber-optic branch
+  cg+=`<g transform="translate(${f1(H.p.x)} ${f1(H.p.y)}) rotate(${f1(H.ang)})">`;
+  cg+=`<path d="M-16 -5 L0 -7 L0 7 L-16 5 Z" fill="#cfd6dc" stroke="#7d8a98"/>`;
+  cg+=`<g transform="translate(16 6) rotate(40)"><path d="M0 0 C 70 6 150 -6 216 0" stroke="#9fb2bf" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M0 0 C 70 6 150 -6 216 0" stroke="#eef5f9" stroke-width="5" fill="none" stroke-linecap="round"/><rect x="214" y="-6" width="16" height="12" rx="2" fill="#f4f6f8" stroke="#4E5E6A" stroke-width="1.3"/></g>`;
+  if(!S.fos&&an.fos<0.02)cg+=`<g transform="translate(30 4) rotate(16)"><path d="M0 0 C 80 -10 170 14 258 0" stroke="#c25a00" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M0 0 C 80 -10 170 14 258 0" stroke="#ff9a3c" stroke-width="2.6" fill="none" stroke-linecap="round"/><rect x="256" y="-8" width="24" height="16" rx="4" fill="#e36a00" stroke="#8a3d00"/><rect x="278" y="-4" width="8" height="8" rx="1" fill="#4E5E6A"/></g>`;
+  cg+=`<path d="M0 -10 L34 -10 Q40 -10 40 -4 L40 4 Q40 10 34 10 L0 10 Z" fill="#f7f8f9" stroke="#7d8a98" stroke-width="1.5"/><rect x="40" y="-5" width="16" height="10" fill="#f7f8f9" stroke="#7d8a98" stroke-width="1.2"/>`;
+  cg+=`<rect x="81" y="-5" width="16" height="10" rx="2" fill="#f4f6f8" stroke="#4E5E6A" stroke-width="1"/><rect x="85" y="-13" width="8" height="8" rx="2" fill="#f4f6f8" stroke="#4E5E6A" stroke-width="1"/>`;
+  cg+=`<rect x="56" y="-9" width="20" height="18" rx="3" fill="#ffffff" stroke="#4E5E6A" stroke-width="1.4"/><rect x="74" y="-11" width="7" height="22" rx="2" fill="#e9eef1" stroke="#4E5E6A"/>`;
+  // one-way valve + 60 mL syringe on the gas lumen luer: attach, pull back, syringe off (valve stays)
+  if(S.valve){
+   const vp=vacP(),slide=vp<0.2?(1-sm(vp/0.2))*70:0,away=vp>0.8?sm((vp-0.8)/0.2):0,pull=86*Math.pow(clamp((vp-0.25)/0.75,0,1),0.7);
+   cg+=`<g transform="translate(16 6) rotate(40) translate(88 0)">`;
+   if(vp>0&&vp<1){const sx=142+slide+away*40,op=vp<0.2?sm(vp/0.2):1-sm(clamp((vp-0.8)/0.2,0,1));
+    cg+=`<g opacity="${f1(op)}" transform="translate(${f1(sx-142)} 0)"><rect x="142" y="-4" width="12" height="8" fill="url(#g-clear)" stroke="#4E5E6A"/><rect x="154" y="-20" width="140" height="40" rx="5" fill="url(#g-clear)" stroke="#4E5E6A" stroke-width="1.5"/>`+
+     [0,1,2,3,4,5].map(i=>`<line x1="${170+i*22}" y1="-20" x2="${170+i*22}" y2="-12" stroke="#4E5E6A"/>`).join('')+
+     `<rect x="${f1(158+pull)}" y="-18" width="9" height="36" rx="2" fill="#2A3136"/><rect x="${f1(167+pull)}" y="-5" width="130" height="10" fill="url(#g-tube)" stroke="#4E5E6A"/><rect x="${f1(297+pull)}" y="-18" width="8" height="36" rx="2" fill="url(#g-tube)" stroke="#4E5E6A"/></g>`;}
+   cg+=`</g>`;
+  }
+  cg+=`</g></g>`;
+  g+=cg;
+  if(removed)g+=`<path d="${db}" class="hit" stroke-width="44" data-part="removed"/>`;
+  g+=`</g>`;
+  anchors.removed=mv(track((balTop+balBot)/2,off));
+  anchors.cath=mv(track(Math.max(sy+70,hubS()-210),off));
+  {const vp=vacP();if(vp>0.2&&vp<0.85&&L)labels.push(['Pull the plunger back',H.BR(350),40,-80]);}
+  if(L){
+   if(S.pumping&&S.step<=IDX.w13)labels.push([f>0.5?'Balloon inflated (diastole)':'Balloon deflated',track((balTop+balBot)/2),150,0]);
+   if(at('asp')||at('disc'))labels.push(['Gas lumen luer',H.BR(226),-40,-80]);
+   if(at('pull'))labels.push([vacAmt()>0.5?'Balloon (fully deflated)':'Balloon',track((balTop+balBot)/2,off),150,0]);
+   if(at('sutures'))labels.push(['Suture hubs',dp,-150,20]);
+  }
+  // pressure tubing: stopcock → transducer; when disconnected it drops back toward the pole
+  {const a=mv(H.W(97,0)),b={x:XD.x+16,y:XD.y+34},rest={x:XD.x-90,y:XD.y-60},e=lp(rest,a,an.xd);const m={x:lerp(e.x,b.x,0.5)+40,y:Math.max(e.y,b.y)+40};
+   g+=`<path d="M${f1(b.x)} ${f1(b.y)} Q ${f1(m.x)} ${f1(m.y)} ${f1(e.x)} ${f1(e.y)}" stroke="#AEBBC4" stroke-width="6" fill="none"/><path d="M${f1(b.x)} ${f1(b.y)} Q ${f1(m.x)} ${f1(m.y)} ${f1(e.x)} ${f1(e.y)}" stroke="#fff" stroke-width="2.4" fill="none" opacity=".8"/>`;}
+ }
+ // console + pole
+ const C=consoleSVG(now);
+ Object.assign(anchors,C.keys);anchors.assist=C.assist;anchors.standby=C.standby;anchors.screen=C.screen;
+ // fiber-optic cable plugged into the pump
+ if(S.fos||an.fos>0.02){const H=hubFrame(),a=mv(H.FB(0)),b=lp(mv(H.FB(268)),C.sp,an.fos),m={x:lerp(a.x,b.x,0.5),y:Math.max(a.y,b.y)+140};
+  g+=`<path d="M${f1(a.x)} ${f1(a.y)} Q ${f1(m.x)} ${f1(m.y)} ${f1(b.x)} ${f1(b.y)}" stroke="#c25a00" stroke-width="5" fill="none"/><path d="M${f1(a.x)} ${f1(a.y)} Q ${f1(m.x)} ${f1(m.y)} ${f1(b.x)} ${f1(b.y)}" stroke="#ff9a3c" stroke-width="2.6" fill="none"/><rect x="${f1(b.x-12)}" y="${f1(b.y-8)}" width="24" height="16" rx="4" fill="#e36a00" stroke="#8a3d00"/>`;}
+ // helium extender: pump end stays in the console; the catheter end comes off the gas lumen luer
+ {const G=heGeom(),q=sm(an.he),F0=S.heRest||G.F0,F=lp(F0,{x:G.lu.x-G.bd.x*3,y:G.lu.y-G.bd.y*3},q);
+  const F2={x:F.x+G.bd.x*46,y:F.y+G.bd.y*46},e=C.hp,m={x:lerp(F2.x,e.x,0.45),y:Math.max(F2.y,e.y)+90};
+  const ang=Math.atan2(G.bd.y,G.bd.x)*180/Math.PI;
+  const d=`M${f1(F.x)} ${f1(F.y)} L${f1(F2.x)} ${f1(F2.y)} Q ${f1(m.x)} ${f1(m.y)} ${f1(e.x)} ${f1(e.y)}`;
+  g+=`<g data-part="hetube"><path d="${d}" stroke="#5f6a74" stroke-width="10" fill="none" stroke-linejoin="round"/><path d="${d}" stroke="#a9b2ba" stroke-width="6" fill="none" stroke-linejoin="round"/>`+
+   `<g transform="translate(${f1(F.x)} ${f1(F.y)}) rotate(${f1(ang)})"><rect x="0" y="-9" width="24" height="18" rx="3" fill="#e9eef1" stroke="#4E5E6A" stroke-width="1.4"/><ellipse cx="0" cy="0" rx="3" ry="9" fill="#eef2f4" stroke="#4E5E6A"/></g>`+
+   `<rect x="${f1(e.x-11)}" y="${f1(e.y-7)}" width="22" height="14" rx="3" fill="url(#g-tube)" stroke="#4E5E6A"/><rect x="${f1(F.x-34)}" y="${f1(F.y-34)}" width="68" height="68" fill="transparent"/></g>`;
+  anchors.hetube=F;
+  if(L&&(at('disc')||(S.step===IDX.disc+1&&performance.now()<S.busyUntil)))labels.push(['Helium extender',F,-150,40]);}
+ g+=poleSVG()+C.svg;
+ // film dressing over the site (removed at prep)
+ if(an.dress>0.02){const q=track(-90),ang=Math.atan2(q.ty,q.tx)*180/Math.PI;
+  g+=`<g opacity="${f1(an.dress)}"${an.dress>0.5?' data-part="dress"':''} transform="translate(${f1(q.x)} ${f1(q.y)}) rotate(${f1(ang)})"><rect x="-78" y="-52" width="156" height="104" rx="12" fill="#eaf4fb" fill-opacity=".5" stroke="#9db8c9" stroke-width="2"/><rect x="-66" y="-40" width="132" height="80" rx="8" fill="none" stroke="#c5d8e4" stroke-width="1.5" stroke-dasharray="6 5"/><rect x="-78" y="-52" width="156" height="104" fill="transparent"/></g>`;
+  anchors.dress=q;if(L&&at('undress'))labels.push(['Dressing',q,-150,-50]);}
+ // sutures (cut at prep)
+ if(an.sut>0.01){const pts=[track(hubS()-8),lastAnchors.sealHub||track(hubS()-90),lastAnchors.distHub||hubFrame().p];
+  pts.forEach(p=>{g+=`<g opacity="${f1(an.sut)}"><path d="M${f1(p.x-8)} ${f1(p.y-8)} l16 16 M${f1(p.x+8)} ${f1(p.y-8)} l-16 16" stroke="#1b1f24" stroke-width="2.6"/></g>`;
+   if(an.sut<0.97)g+=`<path d="M${f1(p.x+10)} ${f1(p.y+4)} q 10 10 22 6" stroke="#2a63cf" stroke-width="1.8" fill="none" opacity="${f1(1-an.sut)}"/>`;});
+  if(L&&at('sutures'))labels.push(['Sutures',track(hubS()-8),-150,-40]);}
+ // gauze dressing at the end
+ if(an.gauze>0.02){const q=SKIN;g+=`<g opacity="${f1(an.gauze)}" transform="translate(${f1(q.x)} ${f1(q.y)}) rotate(-12)"><rect x="-44" y="-36" width="88" height="72" rx="6" fill="#ffffff" stroke="#c9d1d8" stroke-width="2"/><path d="M-36 -24 H36 M-36 -8 H36 M-36 8 H36 M-36 24 H36" stroke="#e6ebef" stroke-width="2"/><rect x="-70" y="-50" width="20" height="100" rx="3" fill="#f3e6c8" opacity=".9"/><rect x="50" y="-50" width="20" height="100" rx="3" fill="#f3e6c8" opacity=".9"/></g>`;}
+ // pressure targets
+ if(at('below')||at('above')||at('at')){[['below',P_BELOW,'Below the site',-170,40],['above',P_ABOVE,'Above the site',-170,-40],['at',P_AT,'Arteriotomy',170,-20]].forEach(([id,p,t,dx,dy])=>{
+   g+=`<g data-part="${id}"><circle cx="${p.x}" cy="${p.y}" r="20" fill="#ffffff" fill-opacity=".35" stroke="#152030" stroke-width="2" stroke-dasharray="5 5"/><circle cx="${p.x}" cy="${p.y}" r="34" fill="transparent"/></g>`;anchors[id]=p;if(L)labels.push([t,p,dx,dy]);});}
+ if(at('bleed')){g+=`<circle cx="${f1(SKIN.x)}" cy="${f1(SKIN.y)}" r="30" fill="transparent" data-part="site"/>`;anchors.site=SKIN;if(L)labels.push(['Puncture site',SKIN,170,20]);}
+ // fingers
+ if(S.press){const p=S.press==='above'?P_ABOVE:S.press==='at'?P_AT:P_BELOW;g+=handSVG(p,now,true);if(L&&S.step<=IDX.at+1)labels.push([S.press==='above'?'Pressure above the puncture':S.press==='at'?'Pressure at the arteriotomy':'Pressure below the site',p,170,S.press==='below'?40:-40]);}
+ drops.forEach(d=>{g+=`<circle cx="${f1(d.x)}" cy="${f1(d.y)}" r="${d.r}" fill="${d.c}" opacity="${Math.max(0,d.life).toFixed(2)}"/>`;});
+ document.getElementById('dyn').innerHTML=g;
+ document.getElementById('world').setAttribute('transform',`translate(550 350) scale(${an.z.toFixed(4)}) translate(${(-an.cx).toFixed(1)} ${(-an.cy).toFixed(1)})`);
+
+ const tr=drawTray(anchors);
+
+ // ---- fixed overlay ----
+ let t='';
+ if(L){
+  const lm=[['Left subclavian origin',track(LSA_S),130,-50,0],['Renal arteries',{x:640,y:770},120,10,0],['Aortic bifurcation',{x:575,y:965},140,0,0.6],
+   ['Common femoral artery',{x:396,y:1236},-170,-20,0.9],['Femoral vein',{x:412,y:1340},130,10,1.1],['Inguinal ligament',{x:300,y:1159},-140,-40,1.1],['Femoral head',{x:352,y:1277},-120,40,1.1]];
+  const box=(text,a,dx,dy)=>{const s=SC(a),w=text.length*10.2+28,x=s.x+dx,y=s.y+dy,lx=clamp(x-w/2,4,1096-w),ly=clamp(y,19,681);return [lx-6,ly-23,lx+w+6,ly+23];};
+  const hit=(p,q)=>p[0]<q[2]&&p[2]>q[0]&&p[1]<q[3]&&p[3]>q[1];
+  const taken=labels.map(l=>box(l[0],l[1],l[2],l[3]));
+  if(!S.inset)lm.forEach(m=>{if(an.z<m[4])return;const b=box(m[0],m[1],m[2],m[3]);if(taken.some(q=>hit(b,q)))return;taken.push(b);t+=label(m[0],m[1],m[2],m[3]);});
+  labels.forEach(l=>{t+=label(l[0],l[1],l[2],l[3]);});
+ }
+ if(S.inset)t+=insetSVG(S.inset,now);
+ const cur=STEPS[S.step];
+ if(S.fx&&now<S.fx.until)t+=fxLayer(now);
+ if(MODE==='practice'&&cur&&performance.now()>S.busyUntil){
+  if(cur.kind==='click'){const a0=anchors[cur.part];if(a0&&!a0.tray)t+=cueRing(SC(a0),now,'Click');}
+  else{const a0=anchors[cur.obj];
+   if(a0){const s0=SC(a0);const p=(Math.sin(now/260)+1)/2;
+    t+=cueRing(s0,now,'');
+    const v=cur.dir==='up'?{x:0,y:-1}:{x:0,y:1};const sh=p*14;
+    const p0={x:s0.x+64,y:s0.y+v.y*(30+sh)},p1={x:p0.x,y:p0.y+v.y*100};
+    t+=`<g pointer-events="none">${arrowSVG(p0,p1)}<g transform="translate(${f1(p0.x+46)} ${f1((p0.y+p1.y)/2)})"><rect x="-36" y="-14" width="72" height="26" rx="13" class="cue-tag"/><text y="5" text-anchor="middle" class="cue-tagtxt">Drag</text></g></g>`;}}
+ }
+ document.getElementById('fixed').innerHTML=t;
+ document.getElementById('tray').innerHTML=tr;
+ lastAnchors=anchors;
+}
+
+// ---------- back table ----------
+const TRAY_ITEMS=[['labs','Coag labs'],['doppler','Doppler'],['scissors','Suture removal kit'],['syringe','60 mL syringe'],['gauze','Gauze + dressing']];
+function trayUsed(id){
+ switch(id){case 'labs':return done_('coag')?'Anticoag off · checked':'';case 'doppler':return done_('pulse1')?'Pulses = baseline':(done_('pulse0')?'Baseline marked':'');
+  case 'scissors':return done_('sutures')?'Sutures out':'';case 'syringe':return done_('asp')?'Used':'';case 'gauze':return done_('dressing')?'Applied':'';}
+ return '';
+}
+function trayIcon(id){
+ switch(id){
+  case 'labs':return `<rect x="46" y="6" width="44" height="52" rx="3" fill="#fff" stroke="#7d8a98" stroke-width="1.5"/><path d="M52 18 H84 M52 26 H80 M52 34 H84 M52 42 H74" stroke="#AEBBC4" stroke-width="2"/><text x="68" y="14" text-anchor="middle" style="font:700 7px var(--f-mono);fill:#4E5E6A">COAG</text><rect x="100" y="14" width="12" height="40" rx="5" fill="url(#g-clear)" stroke="#4E5E6A" stroke-width="1.3"/><rect x="99" y="8" width="14" height="10" rx="2" fill="#5aa0e6" stroke="#2F6DB5"/><rect x="101" y="34" width="10" height="18" rx="4" fill="#c0262c" opacity=".7"/>`;
+  case 'doppler':return `<rect x="30" y="28" width="80" height="12" rx="6" fill="#3A4651"/><path d="M110 34 L132 34" stroke="#AEBBC4" stroke-width="5" stroke-linecap="round"/><path d="M20 22 Q 26 34 20 46 M12 18 Q 20 34 12 50" stroke="#2F6DB5" stroke-width="2" fill="none"/>`;
+  case 'scissors':return `<path d="M30 42 L84 18 M30 22 L84 46" stroke="url(#g-metal)" stroke-width="5" stroke-linecap="round"/><path d="M30 42 L84 18 M30 22 L84 46" stroke="#6C7A84" stroke-width="1" fill="none"/><circle cx="22" cy="44" r="7" fill="none" stroke="#6C7A84" stroke-width="3"/><circle cx="22" cy="20" r="7" fill="none" stroke="#6C7A84" stroke-width="3"/><path d="M96 24 L138 30 M96 40 L138 32" stroke="#6C7A84" stroke-width="3.5" stroke-linecap="round"/>`;
+  case 'syringe':return `<rect x="30" y="30" width="14" height="8" fill="url(#g-clear)" stroke="#4E5E6A"/><rect x="44" y="20" width="76" height="28" rx="4" fill="url(#g-clear)" stroke="#4E5E6A" stroke-width="1.3"/><rect x="120" y="30" width="22" height="8" fill="url(#g-tube)" stroke="#4E5E6A"/><text x="82" y="38" text-anchor="middle" style="font:700 9px var(--f-mono);fill:#4E5E6A">60 mL</text>`;
+  case 'gauze':return `<rect x="34" y="18" width="46" height="38" rx="3" fill="#fff" stroke="#c0c8cf" stroke-width="1.5"/><rect x="42" y="10" width="46" height="38" rx="3" fill="#fff" stroke="#c0c8cf" stroke-width="1.5"/><path d="M48 20 H82 M48 28 H82 M48 36 H82" stroke="#e3e8ec" stroke-width="2"/><circle cx="118" cy="32" r="16" fill="#f3e6c8" stroke="#b9a678" stroke-width="2"/><circle cx="118" cy="32" r="6" fill="#fff" stroke="#b9a678"/>`;
+ }
+ return '';
+}
+function drawTray(anchors){
+ let tr='';const te=document.getElementById('tray');const cols=(te.clientWidth||800)<640?3:5,K=cols===3?1.3:1.0,Wc=1100/cols,W=Wc/K,Hh=78,Hc=Hh*K;
+ {const vb=`0 0 1100 ${Math.ceil(TRAY_ITEMS.length/cols)*Hc+4}`;if(te.getAttribute('viewBox')!==vb)te.setAttribute('viewBox',vb);}
+ TRAY_ITEMS.forEach(([id,name],i)=>{
+  const c=i%cols,r=Math.floor(i/cols),x=c*Wc,y=r*Hc;const used=trayUsed(id);
+  tr+=`<g transform="translate(${f1(x)} ${f1(y)}) scale(${K})"><g data-part="${id}"><rect x="4" y="2" width="${f1(W-8)}" height="${Hh-4}" rx="10" class="slot"/><g transform="translate(${f1((W-150)/2)} 0)" opacity="${used?0.35:1}">${trayIcon(id)}</g>`+
+   (used?`<text class="used" x="${f1(W/2)}" y="70" text-anchor="middle">${used}</text>`:`<text class="trayname" x="${f1(W/2)}" y="70" text-anchor="middle">${name}</text>`)+`</g></g>`;
+  anchors[id]={x:x+W/2*K,y:y+30*K,tray:true};
+ });
+ const cur=STEPS[S.step];
+ if(MODE==='practice'&&cur&&cur.kind==='click'&&performance.now()>S.busyUntil){const a=anchors[cur.part];if(a&&a.tray)tr+=cueRing({x:a.x,y:a.y},performance.now(),'',0.8*K);}
+ return tr;
+}
+
+// ---------- insets ----------
+function insetBox(title,w,h){const x=1100-w-14,y=14;return {x,y,open:`<g transform="translate(${x} ${y})" pointer-events="none"><rect width="${w}" height="${h}" rx="10" class="in-panel"/><text x="12" y="22" class="in-title">${title}</text>`};}
+function rowsInset(title,rows,banner,bcol){const h=54+rows.length*28+(banner?34:0);const B=insetBox(title,340,h);let s=B.open;
+ rows.forEach((r,i)=>{s+=`<text x="16" y="${54+i*28}" class="in-txt"><tspan class="in-ok">✓</tspan> ${r[0]}</text><text x="324" y="${54+i*28}" text-anchor="end" class="in-sm">${r[1]}</text>`;});
+ if(banner)s+=`<rect x="14" y="${h-40}" width="312" height="28" rx="14" fill="${bcol||'#17845a'}"/><text x="170" y="${h-21}" text-anchor="middle" style="font:700 13px var(--f-body);fill:#fff">${banner}</text>`;
+ return s+`</g>`;}
+function insetSVG(id,now){
+ if(id==='ready')return rowsInset('READINESS FOR REMOVAL',[['Blood pressure, perfusion','stable'],['Inotropes','low / none'],['Urine output, lactate','adequate'],['Ischemia, arrhythmia','none'],['Closure plan','manual pressure']],'Ready to wean');
+ if(id==='coag')return rowsInset('COAGULATION · BEFORE SHEATH PULL',[['Anticoagulation','stopped'],['ACT','129 s'],['aPTT','33 s'],['Platelets','168 ×10⁹/L'],['Hemoglobin','11.4 g/dL']],'Within protocol range (example values)');
+ if(id==='dop0')return rowsInset('DISTAL PULSES · BASELINE',[['Right dorsalis pedis','Doppler +'],['Right posterior tibial','Doppler +'],['Left dorsalis pedis','palpable'],['Left posterior tibial','palpable'],['Right foot','warm']],'Baseline recorded');
+ if(id==='dop1')return rowsInset('DISTAL PULSES · AFTER REMOVAL',[['Right dorsalis pedis','= baseline'],['Right posterior tibial','= baseline'],['Left DP / PT','= baseline'],['Right foot','warm'],['Groin','no hematoma']],'No change from baseline');
+ if(id==='post')return rowsInset('AFTER REMOVAL',[['Position','flat, leg straight'],['Bed rest','per protocol (often ~6 h)'],['Frequent checks','site · pulses · vitals'],['Watch for','hematoma, back pain'],['Anticoagulation','restart per team']],'');
+ if(id==='inspect'){const B=insetBox('INSPECT THE REMOVED IAB',340,262);let s=B.open;
+  s+=`<rect x="14" y="32" width="312" height="70" rx="8" fill="#1a2026"/><path d="M40 67 C 60 58 80 76 100 64 C 120 56 140 76 160 64 C 180 56 200 76 220 64 C 240 56 260 76 280 66" stroke="#9ec3d6" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M24 67 L40 67 M280 66 L316 66" stroke="#dfe7ec" stroke-width="4"/><rect x="20" y="62" width="9" height="10" rx="2" fill="#fff"/><text x="170" y="96" text-anchor="middle" class="in-sm">deflated membrane</text>`;
+  [['Membrane','intact, no tears'],['Clot on membrane','none'],['Gas lumen','no blood'],['Tip, catheter','intact']].forEach((r,i)=>{s+=`<text x="16" y="${130+i*28}" class="in-txt"><tspan class="in-ok">✓</tspan> ${r[0]}</text><text x="324" y="${130+i*28}" text-anchor="end" class="in-sm">${r[1]}</text>`;});
+  s+=`<rect x="14" y="222" width="312" height="28" rx="14" fill="#17845a"/><text x="170" y="241" text-anchor="middle" style="font:700 13px var(--f-body);fill:#fff">Intact · documented</text></g>`;return s;}
+ if(id==='hold'){const B=insetBox('MANUAL COMPRESSION',340,236);let s=B.open;
+  const el=S.holdT0?clamp((now-S.holdT0)/7000,0,1):0,mins=el*30,mm=Math.floor(mins),ss=Math.floor((mins-mm)*60);
+  s+=`<text x="170" y="92" text-anchor="middle" style="font:700 52px var(--f-mono);fill:${el>=1?'#7ee08f':'#e4e9ee'}">${String(mm).padStart(2,'0')}:${String(ss).padStart(2,'0')}</text>`;
+  s+=`<rect x="16" y="108" width="308" height="10" rx="5" fill="#2c333c"/><rect x="16" y="108" width="${f1(308*el)}" height="10" rx="5" fill="${el>=1?'#7ee08f':'#FFC233'}"/>`;
+  s+=`<text x="16" y="146" class="in-txt">Occlusive pressure on the arteriotomy</text><text x="16" y="170" class="in-sm">Hold approximately 30 min or more</text><text x="16" y="190" class="in-sm">Ease off gradually at the end</text>`;
+  s+=`<rect x="14" y="200" width="312" height="26" rx="13" fill="${el>=1?'#17845a':'#1c232a'}"/><text x="170" y="218" text-anchor="middle" style="font:700 13px var(--f-body);fill:${el>=1?'#fff':'#FFC233'}">${el>=1?'Hemostasis · no hematoma':'Holding… (clock sped up)'}</text></g>`;return s;}
+ return '';
+}
+function fxLayer(now){const f=S.fx,a=clamp((f.until-now)/400,0,1),w=f.text.length*8.6+44;
+ return `<g pointer-events="none" opacity="${a.toFixed(2)}"><g transform="translate(550 34)"><rect x="${-w/2}" y="-17" width="${w}" height="34" rx="17" class="fx-banner"/><text y="6" text-anchor="middle" class="fx-text">✓ ${f.text}</text></g></g>`;}
+
+// ---------- camera ----------
+let VIEW={auto:true,all:false,user:1};
+function focusPts(){
+ const busyNow=performance.now()<S.busyUntil;
+ const id=(busyNow&&S.lastId)?S.lastId:(STEPS[S.step]||{}).id;
+ const conB=[{x:CON.x-20,y:CON.y-20},{x:CON.x+CON.w+20,y:CON.y+CON.h+50}];
+ const H=hubFrame();
+ const G=[{x:300,y:1170},{x:520,y:1470}];
+ switch(id){
+  case 'ready':case 'w12':case 'w13':case 'w11':case 'coag':case 'standby':return conB;
+  case 'pulse0':return [{x:240,y:1000},{x:760,y:1600}];
+  case 'pulse1':return [{x:110,y:1000},{x:760,y:1640}];
+  case 'undress':case 'sutures':return [track(-20),track(hubS()-60),H.p,{x:470,y:1190}];
+  case 'disc':return busyNow?[H.p,H.BR(300),{x:CON.x+40,y:CON.y+400},{x:XD.x+40,y:XD.y}]:[H.p,H.BR(300),H.FB(260),track(H.sy+60)];
+  case 'asp':return [H.p,H.BR(120),H.BR(460),H.BR(240)];
+  case 'pull':return [{x:640,y:140},{x:300,y:1560}];
+  case 'unit':return [{x:300,y:1150},{x:520,y:1450},track(hubS()),track(SH_T+20)];
+  case 'below':case 'bleed':case 'above':case 'at':return G;
+  case 'inspect':{const r=lastAnchors.removed||SKIN;return [{x:r.x-160,y:r.y-120},{x:r.x+160,y:r.y+120},SKIN];}
+  case 'dressing':return [{x:110,y:1100},{x:560,y:1640}];
+  default:return [{x:CON.x-20,y:-60},{x:920,y:1760}];
+ }
+}
+function camera(){
+ if(drag&&drag.obj)return;
+ let pts;
+ if(VIEW.all)pts=[{x:CON.x-20,y:-60},{x:920,y:CON.y+CON.h+40}];else pts=focusPts();
+ let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;pts.forEach(p=>{x0=Math.min(x0,p.x);y0=Math.min(y0,p.y);x1=Math.max(x1,p.x);y1=Math.max(y1,p.y);});
+ const pad=70;let z=Math.min((1100-2*pad)/Math.max(60,x1-x0),(700-2*pad)/Math.max(60,y1-y0));
+ z=clamp(z*(VIEW.all?1:VIEW.user),0.22,3);
+ tg.z=z;tg.cx=(x0+x1)/2;tg.cy=(y0+y1)/2;
+ const r=document.getElementById('zRead');const txt=an.z.toFixed(1)+'×';if(r&&r.textContent!==txt)r.textContent=txt;
+}
+function syncView(){document.getElementById('zAuto').setAttribute('aria-pressed',String(!VIEW.all));document.getElementById('zAll').setAttribute('aria-pressed',String(VIEW.all));}
+document.getElementById('zIn').onclick=()=>{VIEW.user=clamp(VIEW.user*1.25,0.5,2.5);VIEW.all=false;syncView();};
+document.getElementById('zOut').onclick=()=>{VIEW.user=clamp(VIEW.user/1.25,0.5,2.5);syncView();};
+document.getElementById('zAuto').onclick=()=>{VIEW.all=false;VIEW.user=1;syncView();};
+document.getElementById('zAll').onclick=()=>{VIEW.all=!VIEW.all;syncView();};
+
+// ---------- loop ----------
+let lastT=performance.now();
+function frame(now){
+ const dt=Math.min(50,now-lastT);lastT=now;
+ camera();
+ if(S.unitGo!=null){S.shTip+=(S.unitGo-S.shTip)*Math.min(1,dt*0.005);if(Math.abs(S.unitGo-S.shTip)<1){S.shTip=S.unitGo;S.unitGo=null;}S.cTip=S.shTip+10+BAL;}
+ for(const key in tg){const r=(key==='z'||key==='cx'||key==='cy')?0.006:(key==='sut')?0.0012:(key==='he'||key==='fos'||key==='xd')?0.0018:(key==='dress'||key==='gauze')?0.003:0.007;an[key]+=(tg[key]-an[key])*Math.min(1,dt*r);}
+ if(S.bleedKind==='back'&&S.bleedT0&&now-S.bleedT0<2600&&Math.random()<dt/45)drops.push({x:SKIN.x+(Math.random()-0.5)*4,y:SKIN.y,vx:-0.3+(Math.random()-0.5)*0.4,vy:0.25+Math.random()*0.3,r:2.5+Math.random()*1.8,c:'#7d0f15',life:1});
+ if(S.bleedKind==='prox'&&S.bleedT0&&now-S.bleedT0<2400){const b=beatAt(now);if(b.ph>0.05&&b.ph<0.3&&Math.random()<dt/10)drops.push({x:SKIN.x,y:SKIN.y,vx:OUT0.x*(1.2+Math.random())-0.4+(Math.random()-0.5)*0.6,vy:OUT0.y*(1.2+Math.random()*0.6),r:3+Math.random()*2.5,c:'#b3141c',life:1});}
+ drops.forEach(d=>{d.vy+=0.012*dt;d.y+=d.vy*dt*0.06;d.x+=(d.vx||0)*dt*0.06;d.life-=dt/900;});drops=drops.filter(d=>d.life>0);
+ draw(now);
+ requestAnimationFrame(frame);
+}
+
+// ---------- interaction ----------
+const svg=document.getElementById('scene');
+function svgPt(e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse());}
+var drag=null;
+document.getElementById('tray').addEventListener('pointerdown',e=>{const te=document.getElementById('tray');const pt=te.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(te.getScreenCTM().inverse());const cur=STEPS[S.step];
+ if(cur&&cur.kind==='click'&&MODE==='practice'){const a=lastAnchors[cur.part];if(a&&a.tray&&Math.hypot(q.x-a.x,q.y-a.y)<75){e.preventDefault();handlePart(cur.part);return;}}
+ const el=e.target.closest('[data-part]');if(el){e.preventDefault();handlePart(el.dataset.part);}});
+function nearTarget(p){const cur=STEPS[S.step];if(!cur||MODE!=='practice')return null;const id=cur.kind==='click'?cur.part:cur.obj;const a=lastAnchors[id];if(!a||a.tray)return null;const s=SC(a);return Math.hypot(p.x-s.x,p.y-s.y)<60?cur:null;}
+svg.addEventListener('pointerdown',e=>{
+ const p=svgPt(e);const el=e.target.closest('[data-part],[data-drag]');
+ const nt=nearTarget(p);
+ // a deliberate press on a different named target (e.g. above vs below) counts as that target
+ if(nt&&!(el&&el.dataset.part&&nt.kind==='click'&&el.dataset.part!==nt.part&&['above','below','at'].includes(el.dataset.part))){e.preventDefault();if(nt.kind==='click')drag={part:nt.part,x0:p.x,y0:p.y};else{drag={obj:nt.obj,x0:p.x,y0:p.y,v0:getVal(nt.obj),moved:false,flagged:false};document.body.classList.add('dragging');}return;}
+ if(!el)return;e.preventDefault();
+ if(el.dataset.drag)drag={obj:el.dataset.drag,x0:p.x,y0:p.y,v0:getVal(el.dataset.drag),moved:false,flagged:false};
+ else drag={part:el.dataset.part,x0:p.x,y0:p.y};
+ if(drag.obj)document.body.classList.add('dragging');
+});
+window.addEventListener('pointermove',e=>{
+ if(!drag||!drag.obj)return;
+ const p=svgPt(e),cur=STEPS[S.step];
+ const dx=p.x-drag.x0,dy=p.y-drag.y0;
+ if(Math.hypot(dx,dy)>5)drag.moved=true;if(!drag.moved)return;
+ if(!cur||performance.now()<S.busyUntil)return;
+ if(cur.kind==='drag'&&cur.obj===drag.obj){
+  const mn=val(cur.min),mx=val(cur.max);
+  const dv=-dy*Math.max(1/an.z,(mx-mn)/(cur.glide?220:320));
+  setVal(drag.obj,clamp(drag.v0+dv,mn,Math.max(mx,drag.v0)));startClock();
+ } else if(!drag.flagged){drag.flagged=true;wrong(drag.obj);}
+});
+function endDrag(){
+ if(!drag)return;const d=drag;drag=null;document.body.classList.remove('dragging');
+ if(d.part){handlePart(d.part);return;}
+ if(!d.moved){handlePart(d.obj);return;}
+ const cur=STEPS[S.step];
+ if(cur&&cur.kind==='drag'&&cur.obj===d.obj){const v=getVal(d.obj);
+  if(cur.goal(v)){if(cur.snap!==undefined&&!cur.glide)setVal(d.obj,cur.snap);complete(cur);}
+  else setMsg('info',typeof cur.nudge==='function'?cur.nudge(v):cur.nudge);}
+}
+window.addEventListener('pointerup',endDrag);window.addEventListener('pointercancel',endDrag);
+function setVal(o,v){if(o==='cath')S.cTip=v;else if(o==='unit'){S.shTip=v;S.cTip=v+10+BAL;}}
+function getVal(o){return o==='cath'?S.cTip:S.shTip;}
+function startClock(){if(S.t0===null)S.t0=Date.now();}
+function handlePart(p){
+ const cur=STEPS[S.step];if(!cur)return;
+ if(performance.now()<S.busyUntil){setMsg('info','Let the movement finish, then continue.');return;}
+ startClock();
+ if(cur.kind==='click'&&cur.part===p){complete(cur);return;}
+ if(cur.kind==='drag'&&cur.obj===p){setMsg('info','Press and drag it: '+cur.move.charAt(0).toLowerCase()+cur.move.slice(1));return;}
+ wrong(p);
+}
+function wrong(p){const cur=STEPS[S.step];S.errors++;setMsg('bad',`<strong>Not that one.</strong> ${whyMsg(p)}<br>Now: ${cur.move}`);}
+function complete(cur){
+ HIST.push({S:JSON.parse(JSON.stringify(S)),tg:{...tg}});
+ S.lastId=cur.id;S.inset=null;
+ S.fx={id:cur.id,text:cur.fx||cur.t,until:performance.now()+2400};
+ if(cur.apply)cur.apply();
+ const n=S.step+1;S.step++;
+ setMsg('ok',`<strong>Step ${n} done.</strong> ${cur.see}`,true);
+ if(S.step>=STEPS.length){S.tEnd=Date.now();saveBest();}
+ renderPanel();
+}
+function back(){
+ if(!HIST.length)return;const h=HIST.pop();timers.forEach(clearTimeout);timers=[];
+ S=h.S;S.busyUntil=0;S.fx=null;drag=null;
+ tg={...h.tg};Object.keys(tg).forEach(k=>{if(k!=='z'&&k!=='cx'&&k!=='cy')an[k]=tg[k];});
+ drops=[];
+ S.msg={type:'info',html:`<strong>Back to step ${S.step+1}.</strong> ${STEPS[S.step].move}`};renderPanel();
+}
+function setMsg(type,html){S.msg={type,html};renderPanel();}
+
+// ---------- best score ----------
+const BEST_KEY='iabp-removal-best';
+function saveBest(){if(MODE!=='practice'||!S.t0)return;try{const secs=Math.round((S.tEnd-S.t0)/1000);const prev=JSON.parse(localStorage.getItem(BEST_KEY)||'null');const cur={errors:S.errors,secs};
+ if(!prev||cur.errors<prev.errors||(cur.errors===prev.errors&&cur.secs<prev.secs))localStorage.setItem(BEST_KEY,JSON.stringify(cur));}catch(e){}}
+function getBest(){try{return JSON.parse(localStorage.getItem(BEST_KEY)||'null');}catch(e){return null;}}
+
+// ---------- panel ----------
+function stepList(){
+ return `<div class="steplist">`+PHASES.map((ph,pi)=>{const items=STEPS.map((s,i)=>({s,i})).filter(o=>o.s.ph===pi).map(({s,i})=>{const cls=i<S.step?'done':i===S.step?'cur':'';
+  return `<li class="${cls} jump" data-jump="${i}" tabindex="0" title="Go to this step"><span class="n">${i<S.step?'✓':String(i+1).padStart(2,'0')}</span><span>${s.t}</span></li>`;}).join('');
+  return `<div><h4>${ROMAN[pi]} · ${ph.name}</h4><ol>${items}</ol></div>`;}).join('')+`</div>`;
+}
+function renderPanel(){
+ const el=document.getElementById('panel');const cur=STEPS[S.step];const pct=Math.round(S.step/STEPS.length*100);
+ const fb=S.msg?`<div class="feedback ${S.msg.type==='ok'?'ok':S.msg.type==='bad'?'bad':''}" role="status">${S.msg.html}</div>`:`<div class="feedback" role="status">The IAB is running 1:1 in AUTO. Follow the glowing orange circle in the scene or on the back table.</div>`;
+ const nav=`<div class="row"><button class="btn" id="backBtn" ${HIST.length?'':'disabled'}>← Step back</button><button class="btn" id="restart2">Restart</button></div>`;
+ let h='';
+ if(!cur){const secs=S.t0?Math.round(((S.tEnd||Date.now())-S.t0)/1000):0;const best=getBest();
+  h=`<div class="eyebrow"><span>Complete</span><span>${STEPS.length} / ${STEPS.length}</span></div><h2 class="step-title">IAB out · hemostasis · bed rest</h2>
+   <div class="summary"><div class="stats"><div class="stat"><small>Wrong moves</small><b>${S.errors}</b></div><div class="stat"><small>Steps</small><b>${STEPS.length}</b></div><div class="stat"><small>Time</small><b>${Math.floor(secs/60)}:${String(secs%60).padStart(2,'0')}</b></div></div>
+   ${best?`<div class="intro">Best run on this device: <b>${best.errors}</b> wrong moves in <b>${Math.floor(best.secs/60)}:${String(best.secs%60).padStart(2,'0')}</b>.</div>`:''}
+   <div class="row"><button class="btn primary" id="again">Run it again</button><button class="btn" id="toRecall">Test yourself in Recall</button></div></div>${nav}${fb}${stepList()}`;
+ } else {
+  h=`<div class="eyebrow"><span>${ROMAN[cur.ph]} · ${PHASES[cur.ph].name}</span><span>Step ${S.step+1} / ${STEPS.length}</span></div>
+   <div class="prog"><i style="width:${pct}%"></i></div>
+   <h2 class="step-title">${cur.t}</h2>
+   <div class="move">${cur.move}</div>
+   <dl class="kv"><dt>You’ll see</dt><dd>${cur.see}</dd>${cur.key?`<dt>Key</dt><dd><b>${cur.key}</b></dd>`:''}</dl>
+   <div class="mnem"><small>Phase ${ROMAN[cur.ph]} memory line</small>${PHASES[cur.ph].mn}</div>
+   ${fb}${nav}<details><summary>All ${STEPS.length} steps · tap one to jump to it</summary>${stepList()}</details>`;
+ }
+ el.innerHTML=h;
+ const a=document.getElementById('again');if(a)a.onclick=()=>reset();
+ const r=document.getElementById('toRecall');if(r)r.onclick=()=>setMode('recall');
+ const b=document.getElementById('backBtn');if(b)b.onclick=()=>back();
+ const r2=document.getElementById('restart2');if(r2)r2.onclick=()=>reset();
+ el.querySelectorAll('[data-jump]').forEach(li=>{const go=()=>jumpTo(+li.dataset.jump);li.onclick=go;li.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go();}};});
+}
+
+// ---------- modes ----------
+function setMode(m){
+ if(m!=='recall')m='practice';MODE=m;
+ document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.mode===m)));
+ document.getElementById('simView').hidden=m==='recall';document.getElementById('recallView').hidden=m!=='recall';
+ if(m==='recall')renderRecall();else renderPanel();
+}
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.mode)));
+document.getElementById('restart').addEventListener('click',()=>{if(MODE==='recall'){R=null;renderRecall();}else reset();});
+
+// ---------- recall ----------
+const CARDS=[
+ ['How far do you wean before removal?','To 1:3, to show the patient tolerates it.'],
+ ['Ratio before stopping anticoagulation?','Back to 1:1.'],
+ ['Why keep pumping while you wait for coags?','A balloon left still in the aorta can form clot.'],
+ ['Anticoagulation step before removal?','Stop anticoagulation; check ACT or aPTT against your protocol, plus platelets and Hb.'],
+ ['First two moves at the pump?','STANDBY, then disconnect the helium extender.'],
+ ['How do you make sure the balloon is fully deflated?','Aspirate the gas lumen with a 60 mL syringe.'],
+ ['Where are your fingers while it comes out?','Below (distal to) the skin site.'],
+ ['Right after the sheath is out?','Let it bleed freely for a few seconds, fingers still below.'],
+ ['Then?','Press above the puncture and allow a few seconds of back-bleeding.'],
+ ['Where do you hold pressure for hemostasis?','Occlusive pressure directly on the arteriotomy.'],
+ ['How long do you hold pressure?','Approximately 30 minutes or more, until hemostasis.'],
+ ['New loss of distal pulse after removal. Think…','Thrombus or embolus. Get urgent vascular review.'],
+ ['Back or flank pain with falling BP or Hb. Think…','Retroperitoneal bleed.'],
+ ['Position after removal?','Flat, leg straight, bed rest per protocol (often about 6 h).']
+];
+let R=null;
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function newOrder(ph){const idx=STEPS.map((s,i)=>i).filter(i=>ph==='all'||STEPS[i].ph===ph);return {want:idx,pool:shuffle(idx),got:[],miss:0,ph};}
+function newQuiz(){const i=Math.floor(Math.random()*(STEPS.length-1)),correct=i+1;const near=STEPS.map((s,j)=>j).filter(j=>j!==i&&j!==correct&&Math.abs(j-correct)<=6);return {i,correct,opts:shuffle([correct,...shuffle(near).slice(0,3)]),picked:null};}
+function renderRecall(){
+ document.getElementById('recallCount').textContent=`${PHASES.length} phases · ${STEPS.length} moves`;
+ document.getElementById('phaseCards').innerHTML=PHASES.map((p,i)=>`<div class="pc"><div class="eyebrow"><span>${ROMAN[i]} · ${p.name}</span></div><p>${p.mn}</p></div>`).join('');
+ if(!R)R={tab:'next',q:newQuiz(),score:0,asked:0,order:newOrder('all'),cards:shuffle(CARDS.map((c,i)=>i)),known:0,flip:false};
+ const el=document.getElementById('drills');
+ let h=`<div class="row" role="tablist"><button class="chipbtn" aria-pressed="${R.tab==='next'}" data-rt="next">What comes next?</button><button class="chipbtn" aria-pressed="${R.tab==='order'}" data-rt="order">Put the steps in order</button><button class="chipbtn" aria-pressed="${R.tab==='cards'}" data-rt="cards">Cue cards</button></div>`;
+ if(R.tab==='next'){const q=R.q,prev=STEPS[q.i];
+  h+=`<div class="eyebrow"><span>Choose the next step</span><span>${R.score} / ${R.asked} correct</span></div><div class="qbox"><small>You have just done step ${q.i+1}</small><div class="q">${prev.t}</div><small>${ROMAN[prev.ph]} · ${PHASES[prev.ph].name}</small></div>
+   <div class="opts">${q.opts.map(j=>{let cls='';if(q.picked!==null){if(j===q.correct)cls='right';else if(j===q.picked)cls='wrongpick';}return `<button class="opt ${cls}" data-opt="${j}" ${q.picked!==null?'disabled':''}>${STEPS[j].t}</button>`;}).join('')}</div>`;
+  if(q.picked!==null){const c=STEPS[q.correct];h+=`<div class="feedback ${q.picked===q.correct?'ok':'bad'}"><strong>${q.picked===q.correct?'Correct.':'Not quite.'}</strong> Next is step ${q.correct+1}: <b>${c.t}</b>. ${c.move}</div><div class="row"><button class="btn primary" id="nextQ">Next question</button></div>`;}
+ } else if(R.tab==='order'){const O=R.order,dn=O.got.length===O.want.length;
+  h+=`<div class="seg"><span class="intro" style="align-self:center">Scope:</span>`+['all',0,1,2,3,4,5].map(p=>`<button class="chipbtn" data-ph="${p}" aria-pressed="${O.ph===p}">${p==='all'?'All '+STEPS.length:ROMAN[p]}</button>`).join('')+`</div>`;
+  h+=`<div class="eyebrow"><span>${dn?'Sequence complete':'Tap the next step'}</span><span>${O.got.length}/${O.want.length} · ${O.miss} miss${O.miss===1?'':'es'}</span></div>`;
+  if(O.got.length)h+=`<ol class="seq">${O.got.map(i=>`<li><span class="n">${String(i+1).padStart(2,'0')}</span><span>${STEPS[i].t}</span></li>`).join('')}</ol>`;
+  if(!dn)h+=`<div class="pool">${O.pool.filter(i=>!O.got.includes(i)).map(i=>`<button data-pick="${i}">${STEPS[i].t}</button>`).join('')}</div>`;
+  else h+=`<div class="feedback ${O.miss===0?'ok':''}">${O.miss===0?'<strong>Perfect order.</strong>':`<strong>Done with ${O.miss} miss${O.miss===1?'':'es'}.</strong> Run it again until it’s clean.`}</div><div class="row"><button class="btn primary" id="reOrder">Shuffle again</button></div>`;
+ } else {const left=R.cards.length;
+  if(left){const c=CARDS[R.cards[0]];h+=`<div class="eyebrow"><span>Tap the card to reveal</span><span>${left} left · ${R.known} known</span></div><div class="flash" id="flash" tabindex="0" role="button"><small>Question</small><div class="q">${c[0]}</div>${R.flip?`<small>Answer</small><div class="a">${c[1]}</div>`:''}</div><div class="row"><button class="btn" id="again2" ${R.flip?'':'disabled'}>Again</button><button class="btn primary" id="got" ${R.flip?'':'disabled'}>Got it</button></div>`;}
+  else h+=`<div class="feedback ok"><strong>All ${CARDS.length} cards cleared.</strong></div><div class="row"><button class="btn primary" id="reCards">Restart the deck</button></div>`;
+ }
+ el.innerHTML=h;
+ el.querySelectorAll('[data-rt]').forEach(b=>b.onclick=()=>{R.tab=b.dataset.rt;renderRecall();});
+ el.querySelectorAll('[data-opt]').forEach(b=>b.onclick=()=>{const q=R.q;if(q.picked!==null)return;q.picked=+b.dataset.opt;R.asked++;if(q.picked===q.correct)R.score++;renderRecall();});
+ const nq=document.getElementById('nextQ');if(nq)nq.onclick=()=>{R.q=newQuiz();renderRecall();};
+ el.querySelectorAll('[data-ph]').forEach(b=>b.onclick=()=>{const p=b.dataset.ph==='all'?'all':+b.dataset.ph;R.order=newOrder(p);renderRecall();});
+ el.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{const O=R.order,i=+b.dataset.pick,next=O.want[O.got.length];
+  if(i===next){O.got.push(i);renderRecall();}else{O.miss++;b.classList.remove('wrong');void b.offsetWidth;b.classList.add('wrong');const ey=el.querySelector('.eyebrow span:last-child');if(ey)ey.textContent=`${O.got.length}/${O.want.length} · ${O.miss} miss${O.miss===1?'':'es'}`;}});
+ const ro=document.getElementById('reOrder');if(ro)ro.onclick=()=>{R.order=newOrder(R.order.ph);renderRecall();};
+ const fl=document.getElementById('flash');if(fl){const f=()=>{R.flip=true;renderRecall();};fl.onclick=f;fl.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f();}};}
+ const ag=document.getElementById('again2');if(ag)ag.onclick=()=>{const c=R.cards.shift();R.cards.splice(Math.min(3,R.cards.length),0,c);R.flip=false;renderRecall();};
+ const go=document.getElementById('got');if(go)go.onclick=()=>{R.cards.shift();R.known++;R.flip=false;renderRecall();};
+ const rc=document.getElementById('reCards');if(rc)rc.onclick=()=>{R.cards=shuffle(CARDS.map((c,i)=>i));R.known=0;R.flip=false;renderRecall();};
+}
+
+// ---------- boot ----------
+buildAnatomy();reset();setMode('practice');requestAnimationFrame(frame);
+window.__iabp={jumpTo:i=>jumpTo(i),S:()=>S,STEPS,IDX,complete,setVal,handlePart,consts:{PULL_GOAL,UNIT_OUT,BAL,TIP_MID,SH_T}};
+})();
+
+</script>
+
+</body></html>

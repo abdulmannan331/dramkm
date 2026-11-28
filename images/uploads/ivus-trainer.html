@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>IVUS Trainer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Saira+Condensed:wght@500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: cath-lab work surface. IVUS console + fluoro on top, sterile table + back table below, procedure card on the right. Recall swaps the scene for drills. */
+:root{
+  --bg:#eef1f5; --panel:#ffffff; --ink:#152030; --muted:#566578; --line:#d5dce5; --chip:#eef2f7;
+  --accent:#1f57c3; --accent-soft:#e3ebfa; --accent-ink:#ffffff;
+  --ok:#17845a; --ok-soft:#e1f3ea; --bad:#c2303a; --bad-soft:#fbe6e7;
+  --sky:#e4e9ee; --drape:#d3e3e8; --tray:#eef3f6; --cue:#ff9d0a; --label-bg:rgba(255,255,255,.95); --label-ink:#152030;
+  --f-display:"Saira Condensed","Arial Narrow",system-ui,sans-serif;
+  --f-body:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0c1117; --panel:#131a23; --ink:#e4ebf3; --muted:#91a0b2; --line:#243040; --chip:#1a2430;
+  --accent:#78a2f2; --accent-soft:#1b2a45; --accent-ink:#0c1117;
+  --ok:#3fc58c; --ok-soft:#12291f; --bad:#ff7079; --bad-soft:#331a1d;
+  --sky:#18212c; --drape:#1d2f36; --tray:#16212a; --label-bg:rgba(16,22,30,.94); --label-ink:#e4ebf3; color-scheme:dark}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:18px;line-height:1.5}
+.app{max-width:2200px;margin:0 auto;padding-left:max(10px,env(safe-area-inset-left,0px));padding-right:max(10px,env(safe-area-inset-right,0px));padding-top:max(14px,env(safe-area-inset-top,0px));padding-bottom:max(36px,env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:14px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;justify-content:space-between}
+.brand{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.brand h1{font-family:var(--f-display);font-weight:700;font-size:34px;margin:0;line-height:1}
+.brand span{color:var(--muted);font-size:15px}
+.beta{font:700 12px var(--f-mono);letter-spacing:.08em;border:1.5px solid var(--cue);border-radius:999px;padding:3px 8px;color:var(--ink);align-self:center}
+.tabs{display:flex;background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:3px}
+.tabs button{font:600 17px var(--f-display);letter-spacing:.06em;text-transform:uppercase;border:0;background:none;color:var(--muted);padding:7px 18px;border-radius:999px;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--ink);color:var(--bg)}
+.tools{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.btn{font:700 15px var(--f-body);border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:9px 14px;border-radius:8px;cursor:pointer}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn[disabled]{opacity:.45;cursor:default}
+.btn:focus-visible,.tabs button:focus-visible,.chipbtn:focus-visible,.steplist li:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.toggle{display:flex;gap:6px;align-items:center;font-size:15px;color:var(--muted);cursor:pointer;user-select:none}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sim{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:8px;align-items:start}
+@media (max-width:760px){.sim{grid-template-columns:minmax(0,1fr)}}
+@media (min-width:761px){#panel{position:sticky;top:10px;max-height:calc(100vh - 20px);overflow:auto}}
+.stage{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;min-width:0}
+.stage-scroll{overflow-x:auto}
+.stage svg{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none;touch-action:none}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px;display:flex;flex-direction:column;gap:9px;min-width:0}
+.eyebrow{font:500 12.5px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);display:flex;justify-content:space-between;gap:8px}
+.step-title{font-family:var(--f-display);font-weight:700;font-size:27px;line-height:1.08;margin:0;text-wrap:balance}
+.move{background:var(--accent-soft);border-radius:8px;padding:9px 11px;font-weight:700;font-size:16px}
+.kv{display:grid;grid-template-columns:62px minmax(0,1fr);gap:6px 8px;font-size:15px;margin:0}
+.kv dt{font:500 10.5px var(--f-mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding-top:4px}
+.kv dd{margin:0}
+.mnem{font:600 16px var(--f-display);letter-spacing:.02em;background:var(--chip);border-radius:8px;padding:7px 10px;line-height:1.3}
+.mnem small{display:block;font:500 11px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.mnem em,.pc p em{font-style:normal;color:var(--accent)}
+.feedback{border-radius:8px;padding:8px 10px;font-size:14.5px;min-height:38px;background:var(--chip)}
+.feedback.ok{background:var(--ok-soft);color:var(--ok)} .feedback.bad{background:var(--bad-soft);color:var(--bad)}
+.prog{height:7px;background:var(--chip);border-radius:4px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--accent);transition:width .3s}
+.jumpl{display:flex;flex-direction:column;gap:4px;font:500 12px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.jumpl select{font:700 14px var(--f-body);color:var(--ink);background:var(--panel);border:1.5px solid var(--line);border-radius:8px;padding:9px 10px;max-width:100%;text-transform:none;letter-spacing:0}
+.steplist{display:flex;flex-direction:column;gap:8px;font-size:13.5px}
+.steplist h4{margin:0;font:600 13px var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.steplist ol{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:2px}
+.steplist li{cursor:pointer;display:grid;grid-template-columns:24px minmax(0,1fr);gap:4px;padding:2px 6px;border-radius:6px;color:var(--muted)}
+.steplist li .n{font:500 12.5px var(--f-mono);font-variant-numeric:tabular-nums;padding-top:2px}
+.steplist li:hover{background:var(--chip);color:var(--ink)}
+.steplist li.done{color:var(--ink)} .steplist li.done .n{color:var(--ok)}
+.steplist li.cur{background:var(--accent-soft);color:var(--ink);font-weight:700}
+details summary{cursor:pointer;font-weight:700;font-size:15px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stat{background:var(--chip);border-radius:8px;padding:8px 10px}
+.stat b{display:block;font:700 27px var(--f-display);font-variant-numeric:tabular-nums}
+.stat small{font:500 11px var(--f-mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.res{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:16px;background:var(--chip);border-radius:8px;padding:10px 12px}
+.res dt{color:var(--muted)} .res dd{margin:0;font-weight:700}
+/* recall */
+.recall{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px;align-items:start}
+@media (max-width:980px){.recall{grid-template-columns:minmax(0,1fr)}}
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media (max-width:760px){.nums{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.h123{background:var(--chip);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.h123 b{font:700 30px var(--f-display);line-height:1;color:var(--accent)}
+.h123 span{font-weight:700;font-size:15px}
+.h123 small{color:var(--muted);font-size:13px}
+.phasecards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media (max-width:560px){.phasecards{grid-template-columns:minmax(0,1fr)}}
+.pc{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:4px}
+.pc p{margin:0;font:600 18px var(--f-display);letter-spacing:.02em;line-height:1.25}
+.chipbtn{font:700 14px var(--f-body);border:1px solid var(--line);background:var(--chip);color:var(--ink);padding:7px 12px;border-radius:999px;cursor:pointer}
+.chipbtn[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.qbox{background:var(--chip);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.qbox small{font:500 11.5px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.qbox .q{font:600 24px var(--f-display);line-height:1.15}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{font:600 16px var(--f-body);text-align:left;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);padding:12px 14px;border-radius:10px;cursor:pointer}
+.opt:hover:not([disabled]){border-color:var(--accent)}
+.opt.right{border-color:var(--ok);background:var(--ok-soft);color:var(--ok)}
+.opt.wrongpick{border-color:var(--bad);background:var(--bad-soft);color:var(--bad)}
+.pool{display:flex;flex-wrap:wrap;gap:6px}
+.pool button{font:400 15px var(--f-body);text-align:left;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:8px 11px;border-radius:8px;cursor:pointer;max-width:100%}
+.pool button:hover{border-color:var(--accent)}
+.pool button.wrong{animation:shk .35s;border-color:var(--bad);background:var(--bad-soft)}
+@keyframes shk{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.seq{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:3px;font-size:15px}
+.seq li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:6px;padding:4px 8px;border-radius:6px;background:var(--ok-soft)}
+.seq li .n{font:500 12.5px var(--f-mono);color:var(--ok)}
+.flash{border:1px solid var(--line);border-radius:12px;min-height:170px;padding:18px;display:flex;flex-direction:column;justify-content:center;gap:10px;cursor:pointer;background:var(--panel)}
+.flash .q{font:600 24px var(--f-display);line-height:1.15;text-wrap:balance}
+.flash .a{font-size:17px;font-weight:700;color:var(--accent)}
+.flash small{color:var(--muted);font:500 11.5px var(--f-mono);letter-spacing:.06em;text-transform:uppercase}
+footer{font-size:13.5px;color:var(--muted);max-width:110ch;border-top:1px solid var(--line);padding-top:10px}
+footer p{margin:4px 0} footer b{color:var(--ink)}
+/* scene */
+.lbl-bg{fill:var(--label-bg);stroke:var(--line);stroke-width:1.4}
+.lbl{fill:var(--label-ink);font:700 35px var(--f-body)}
+.lbl-line{stroke:var(--label-ink);stroke-width:2.5;opacity:.55}
+.lbl,.lbl-bg,.lbl-line{pointer-events:none}
+.nolabels .lbls{display:none}
+.scrT{fill:#8d99a5;font:700 14px var(--f-mono);letter-spacing:.08em}
+.scrCap{fill:#8e9aa6;font:600 15px var(--f-mono);letter-spacing:.06em}
+.scrVal{fill:#e8edf2;font:700 24px var(--f-mono)}
+.cbtxt{font:800 16px var(--f-body);letter-spacing:.04em}
+.trayname{fill:var(--ink);font:700 28px var(--f-body)}
+.used{fill:var(--muted);font:700 21px var(--f-body)}
+.slot{fill:transparent;stroke:transparent}
+[data-part]{cursor:pointer}
+[data-part]:hover > .slot{fill:var(--chip);stroke:var(--line)}
+.cue-glow{fill:var(--cue)}
+.cue-ring{fill:none;stroke:var(--cue);stroke-width:7}
+.cue-ring-under{fill:none;stroke:#1b1406;stroke-width:12;opacity:.3}
+.cue-dot{fill:var(--cue)}
+.cue-tag{fill:var(--cue);stroke:#1b1406;stroke-opacity:.3}
+.cue-tagtxt{fill:#1b1406;font:800 22px var(--f-body);letter-spacing:.05em}
+.fx-banner{fill:#17845a}
+.fx-text{fill:#fff;font:700 19px var(--f-body)}
+@media (prefers-reduced-motion: reduce){.pool button.wrong{animation:none}}
+</style></head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand"><h1>IVUS Trainer</h1><span class="beta">BETA*</span><span>Setting up and performing IVUS</span></div>
+    <nav class="tabs" role="tablist" aria-label="Mode">
+      <button role="tab" data-mode="practice" aria-selected="true">Practice</button>
+      <button role="tab" data-mode="recall" aria-selected="false">Recall</button>
+    </nav>
+    <div class="tools">
+      <label class="toggle" for="lbls"><input type="checkbox" id="lbls" checked> Labels</label>
+      <button class="btn" id="restart">Restart</button>
+    </div>
+  </header>
+
+  <section class="sim" id="simView">
+    <div class="stage"><div class="stage-scroll">
+      <svg id="scene" viewBox="0 0 1400 900" aria-label="IVUS console, fluoroscopy of the left coronary artery, and the sterile table with the IVUS catheter, PIM and back table">
+        <defs>
+          <clipPath id="ivClip"><circle cx="190" cy="210" r="150"/></clipPath>
+          <clipPath id="fluClip"><rect x="720" y="20" width="660" height="462" rx="14"/></clipPath>
+          <linearGradient id="gTube" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#e3e9ed"/><stop offset="1" stop-color="#aebbc4"/></linearGradient>
+          <linearGradient id="gClear" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".95"/><stop offset=".5" stop-color="#e4eef3" stop-opacity=".8"/><stop offset="1" stop-color="#a9bdc9" stop-opacity=".9"/></linearGradient>
+          <linearGradient id="gDark" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6a7884"/><stop offset=".4" stop-color="#3a4651"/><stop offset="1" stop-color="#222b33"/></linearGradient>
+          <radialGradient id="gVig" cx=".5" cy=".5" r=".7"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></radialGradient>
+        </defs>
+        <rect x="0" y="0" width="1400" height="900" fill="var(--sky)"/>
+        <g id="static"></g>
+        <image id="ivImg" x="40" y="60" width="300" height="300" clip-path="url(#ivClip)" preserveAspectRatio="none"/>
+        <image id="lmImg" x="40" y="388" width="640" height="80" preserveAspectRatio="none"/>
+        <g id="contrast" opacity="0" clip-path="url(#fluClip)"></g>
+        <g id="dyn"></g>
+        <g id="ovl"></g>
+      </svg>
+    </div></div>
+    <aside class="card" id="panel"></aside>
+  </section>
+
+  <section class="recall" id="recallView" hidden>
+    <div class="card">
+      <div class="eyebrow"><span>Memory scaffold</span><span id="recallCount"></span></div>
+      <h2 class="step-title" style="font-size:28px">Bag it, wet it, flush it, lock it</h2>
+      <div class="nums">
+        <div class="h123"><b>Insert Here</b><span>Open this end</span><small>Faceplate at the other end · This Side Up on top</small></div>
+        <div class="h123"><b>3 + 10 cc</b><span>Flush set</span><small>3 cc inline, 10 cc side port as reservoir</small></div>
+        <div class="h123"><b>2 × 3 cc</b><span>Telescope open</span><small>Slowly · first 1 cc slowest</small></div>
+        <div class="h123"><b>“2”</b><span>Red anchor</span><small>U-shaped connector · then a final 3 cc</small></div>
+      </div>
+      <div class="phasecards" id="phaseCards"></div>
+      <div class="mnem"><small>Never</small>Retract the core before the catheter is placed · Advance with imaging on · Attach or detach while the motor runs · Overtighten the Y-connector</div>
+    </div>
+    <div class="card" id="drills"></div>
+  </section>
+
+  <footer>
+    <p><b>* Beta version: errors are possible.</b> Educational aid only, not for clinical decision-making. The set-up follows a manufacturer’s preparation guide and instructions for use (IFU) for a rotational catheter, with the MDU on a permanent sled and a sterile sled bag. Hardware is drawn schematically, not to scale, and console controls are generic. Kits and motor drives (MDU5 PLUS, MDU Fast Pullback) differ: always follow the current IFU, your lab’s protocol and your supervising operator.</p>
+    <p>Images, anatomy and measurements are simulated. The pullback runs time-compressed.</p>
+  </footer>
+</div>
+
+<script>
+(function(){
+const $=s=>document.querySelector(s);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), lerp=(a,b,t)=>a+(b-a)*t;
+const sm=t=>{t=clamp(t,0,1);return t*t*(3-2*t);};
+const f1=n=>(+n).toFixed(1);
+const ROMAN=['I','II','III','IV','V','VI'];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+
+// ---------- fluoro path (s in mm along the vessel; s = 0 at the left main ostium) ----------
+function crPts(P,n){const out=[];for(let i=0;i<P.length-1;i++){const p0=P[Math.max(0,i-1)],p1=P[i],p2=P[i+1],p3=P[Math.min(P.length-1,i+2)];
+  for(let j=0;j<n;j++){const t=j/n,t2=t*t,t3=t2*t;const c=k=>0.5*((2*p1[k])+(-p0[k]+p2[k])*t+(2*p0[k]-5*p1[k]+4*p2[k]-p3[k])*t2+(-p0[k]+3*p1[k]-3*p2[k]+p3[k])*t3);out.push({x:c(0),y:c(1)});}}
+  const l=P[P.length-1];out.push({x:l[0],y:l[1]});return out;}
+function mkTab(pts){const a=[0];for(let i=1;i<pts.length;i++)a.push(a[i-1]+Math.hypot(pts[i].x-pts[i-1].x,pts[i].y-pts[i-1].y));return {pts,a,L:a[a.length-1]};}
+function tabAt(T,s){s=clamp(s,0,T.L);let lo=0,hi=T.a.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(T.a[m]<=s)lo=m;else hi=m;}
+  const p=T.pts[lo],q=T.pts[hi],d=(T.a[hi]-T.a[lo])||1,t=(s-T.a[lo])/d;return {x:p.x+(q.x-p.x)*t,y:p.y+(q.y-p.y)*t,tx:(q.x-p.x)/d,ty:(q.y-p.y)/d};}
+const PXMM=5.6;
+const GUIDE_PTS=[[742,22],[756,52],[776,78],[800,95]];
+const LAD_PTS=[[850,125],[905,170],[960,215],[1010,265],[1060,315],[1110,358],[1170,398],[1240,432],[1320,458]];
+const MAIN=mkTab(crPts(GUIDE_PTS.concat(LAD_PTS),12));
+function nearestA(x,y){let bi=0,bd=1e9;MAIN.pts.forEach((p,i)=>{const d=(p.x-x)**2+(p.y-y)**2;if(d<bd){bd=d;bi=i;}});return MAIN.a[bi];}
+const OST=nearestA(800,95);
+const S_BIF=(nearestA(850,125)-OST)/PXMM;
+const P=s=>tabAt(MAIN,OST+s*PXMM);
+const S_MIN=-OST/PXMM, S_END=(MAIN.L-OST)/PXMM;
+const WIRE_TIP=Math.min(108,S_END-2);
+const XO=12;                 // offset so the vessel model keeps its shape
+const TS0=76;                // transducer start (s) after the advance step
+const TIP_OFF=16;            // transducer sits behind the tip segment
+const PB_LEN=80, PB_MS=10000;
+const X_MLA=28+XO, LES_D=20+XO, X_PREF=41+XO;
+const X_LCX=TS0-S_BIF, X_DIAG=TS0-20;
+const LES_DIST_S=TS0-LES_D;  // distal end of the lesion, in s
+function pathS(s0,s1,step){step=step||1;let d='';for(let s=s0;;s+=step){const ss=Math.min(s,s1),p=P(ss);d+=(d?' L':'M')+f1(p.x)+' '+f1(p.y);if(ss>=s1)break;}return d;}
+
+// ---------- vessel model for the IVUS image ----------
+function geom(x){
+  const x0=x-XO;
+  const G=Math.exp(-(((x-X_MLA)/5.5)**2));
+  const lm=sm((x-(X_LCX-2))/5);
+  const rE=1.55+0.012*x0+0.08*G+0.45*lm;
+  const pt=0.22+0.872*G+0.06*sm((x0-36)/8);
+  const rL=rE-pt;
+  const off=(pt-0.2)*0.55, la=-0.5;
+  const co=Math.max(0,rL-0.55)*0.55, ca=2.2;
+  const Lc={x:-co*Math.cos(ca),y:-co*Math.sin(ca)};
+  const Ec={x:Lc.x-off*Math.cos(la),y:Lc.y-off*Math.sin(la)};
+  const calc=sm((x0-22.5)/1.5)*(1-sm((x0-30.5)/1.5))*0.95;
+  const bump=(c,h)=>{const d=Math.abs(x-c);return d<h?Math.cos(d/h*Math.PI/2):0;};
+  const br=[];const bd=bump(X_DIAG,1.6);if(bd>0)br.push({a:-1.0,w:0.6*bd});const bc=bump(X_LCX,2);if(bc>0)br.push({a:2.6,w:0.8*bc});
+  return {x,rE,rL,Lc,Ec,calc,br,guide:x>=TS0,LA:Math.PI*rL*rL,EA:Math.PI*rE*rE};
+}
+const angd=(a,b)=>{let d=Math.abs(a-b)%(2*Math.PI);return d>Math.PI?2*Math.PI-d:d;};
+function inten(g,mode,px,py,n){
+  const r=Math.hypot(px,py);
+  if(r>5||r<0.45)return 0;
+  if(mode==='rings'){const th=Math.atan2(py,px);if(r<0.64)return 0.55+0.2*n;
+    const k=r/0.8,fr=Math.abs(k-Math.round(k));const vis=Math.sin(th*2+Math.round(k)*1.7)>-0.1;
+    return fr<0.07&&vis?0.75+0.2*n:0.02+0.03*n;}
+  if(r<0.64)return 0.95-3.6*(r-0.45)+0.1*n;
+  const att=Math.exp(-r*0.09);
+  if(mode==='saline')return 0.015+0.04*n;
+  if(g.guide){if(r<0.9)return 0.05+0.16*n*n;if(r<1.05)return 0.92;return (0.06+0.3*n*n)*att;}
+  const vx=px-g.Lc.x,vy=py-g.Lc.y,dl=Math.hypot(vx,vy),th=Math.atan2(vy,vx);
+  let open=false;for(const b of g.br)if(angd(th,b.a)<b.w)open=true;
+  const rl=open?g.rE+1.8:g.rL*(1+0.035*Math.sin(5*th+g.x*0.4));
+  if(dl<rl)return (0.04+0.2*n*n)*att;
+  const db=dl-rl;
+  if(g.calc>0&&!open&&angd(th,3.67)<g.calc){if(db<0.17)return 0.97+0.03*n;return 0.015;}
+  const e=Math.hypot(px-g.Ec.x,py-g.Ec.y),re=open?g.rE+1.8:g.rE;
+  if(e<re){if(db<0.07)return 0.75*att+0.1*n;return (0.32+0.36*n)*att;}
+  if(e<re+0.11)return 0.08+0.05*n;
+  return ((0.2+0.6*n)*Math.exp(-(e-re-0.11)/1.5)+0.03)*att;
+}
+const IV=260,ivc=document.createElement('canvas');ivc.width=ivc.height=IV;const ivx=ivc.getContext('2d');const ivData=ivx.createImageData(IV,IV);
+const NZ=new Float32Array(IV*IV*2);for(let i=0;i<NZ.length;i++)NZ[i]=Math.pow(Math.random(),1.6);
+function renderIVUS(mode,x){
+  const g=mode==='vessel'?geom(x):null;const seed=(Math.floor((x+100)*13)*977)%(IV*IV);
+  const d=ivData.data,k=10/IV;
+  for(let j=0;j<IV;j++)for(let i=0;i<IV;i++){const px=(i+0.5)*k-5,py=(j+0.5)*k-5;const n=NZ[j*IV+i+seed];
+    const v=Math.pow(clamp(inten(g,mode,px,py,n),0,1),0.85)*255,o=(j*IV+i)*4;d[o]=v;d[o+1]=v*0.97;d[o+2]=v*0.92;d[o+3]=255;}
+  ivx.putImageData(ivData,0,0);return ivc.toDataURL();
+}
+const LW=640,LH=80,lmc=document.createElement('canvas');lmc.width=LW;lmc.height=LH;const lmx=lmc.getContext('2d');const lmData=lmx.createImageData(LW,LH);
+let lmCols=0;
+function lmReset(){lmCols=0;const d=lmData.data;for(let i=0;i<d.length;i+=4){d[i]=d[i+1]=d[i+2]=0;d[i+3]=255;}lmx.putImageData(lmData,0,0);$('#lmImg').setAttribute('href',lmc.toDataURL());}
+function lmUpTo(xmm){const target=Math.round(clamp(xmm/PB_LEN,0,1)*LW);if(target<lmCols+3&&!(target===LW&&lmCols<LW))return;
+  const d=lmData.data;for(let c=lmCols;c<target;c++){const g=geom((c+0.5)/LW*PB_LEN);
+    for(let r=0;r<LH;r++){const py=((r+0.5)/LH-0.5)*8,n=NZ[(c*131+r*7)%NZ.length];const v=Math.pow(clamp(inten(g,'vessel',0,py,n),0,1),0.85)*255,o=(r*LW+c)*4;d[o]=v;d[o+1]=v*0.97;d[o+2]=v*0.92;d[o+3]=255;}}
+  lmCols=target;lmx.putImageData(lmData,0,0);$('#lmImg').setAttribute('href',lmc.toDataURL());}
+function sizing(xd){const g=geom(xd),eem=2*g.rE;const st=Math.floor(eem/0.25+1e-6)*0.25;return {LA:g.LA,EA:g.EA,eem,stent:st,len:Math.round(X_PREF-xd)};}
+
+// ---------- phases + steps ----------
+const PHASES=[
+ {name:'Console + sterile bag',mn:'MDU at the <em>back</em> of the sled · Bag: <em>Insert Here</em> end open, <em>This Side Up</em> on top · Helper pulls the <em>tabs</em> · <em>Faceplate</em> on the nose'},
+ {name:'Wet-assemble the flush set',mn:'Kit out · <em>Open the telescope</em> · Fill <em>3 cc + 10 cc</em> · 3 cc <em>inline</em>, 10 cc <em>side</em> · Prime the <em>extension tube</em> · Onto the <em>one-way valve</em>'},
+ {name:'Flush twice, telescope open',mn:'<em>3 cc slowly</em> (first 1 cc slowest) · Turn to the <em>10 cc</em> · Refill · Turn back · <em>3 cc again</em> · No air'},
+ {name:'Connect + lock on the sled',mn:'Peel the <em>sticker</em> · Hub <em>clicks</em> in · Out of the <em>hoop</em> · <em>Imaging on</em> · Check for <em>air</em> · <em>Close the telescope</em> · <em>Imaging off</em> · Brake, MDU <em>forward</em> · Red anchor at <em>“2”</em> · <em>Final 3 cc</em>'},
+ {name:'Into the artery',mn:'ACT ± IC nitro · Wet the catheter · Backload the wire · Imaging <em>off</em> while advancing · Marker <em>≥3 cm past</em>'},
+ {name:'Pullback + review',mn:'<em>Imaging on</em>, check position · <em>Record</em> · <em>Pullback</em> · Stop in the <em>guide</em> · MLA · Core forward · <em>Imaging off</em> · Out'}
+];
+const STEPS=[
+ // I · console + sterile bag
+ {id:'patient',ph:0,t:'Start the console and enter the patient',kind:'click',part:'cPatient',fx:'Patient entered',
+  move:'Click “New patient” at the top of the IVUS console.',see:'Patient ID and vessel (LAD) are entered. You do not pick the catheter here: the system reads it when the hub is connected.',apply(){S.patient=1;S.speed=1;}},
+ {id:'mduBack',ph:0,t:'Seat the MDU at the back of the sled',kind:'click',part:'mdu',fx:'MDU at the back of the sled',
+  move:'Click the MDU (motor drive) on the sled.',see:'The non-sterile helper connects the MDU to the permanent sled and slides it to the back end.',
+  key:'It moves forward later, once the catheter is connected.',apply(){tg.nose=NOSE_BACK;busy(900);}},
+ {id:'pouch',ph:0,t:'Open the pouch, lift out the bag',kind:'click',part:'pouch',fx:'Bag on the sterile field',
+  move:'Click the sterile bag on the back table.',see:'The helper peels the pouch open. You lift the sterile bag out without touching the pouch.',
+  key:'Bagging the MDU takes two people: one sterile, one non-sterile.',apply(){S.bag=1;busy(600);}},
+ {id:'unfold',ph:0,t:'Unfold the bag and find the markings',kind:'click',part:'bagF',fx:'Markings found',
+  move:'Click the folded bag in the close-up.',see:'“Insert Here” sticker at one end, the faceplate at the other end, “This Side Up” on the top surface.',apply(){S.bag=2;busy(700);}},
+ {id:'openEnd',ph:0,t:'Open the bag at the “Insert Here” end',kind:'click',part:'insertHere',fx:'Bag held open',
+  move:'Click the “Insert Here” end of the bag.',see:'Your gloved hands go into the innermost folds and hold the opening wide for the helper.',
+  key:'The faceplate end attaches to the MDU nose. It is never the opening.',apply(){S.bag=3;busy(600);}},
+ {id:'insert',ph:0,t:'Helper slides the MDU and sled in',kind:'drag',obj:'mduIn',fx:'MDU in the bag',
+  move:'Drag the MDU and sled into the bag. Top of the MDU to the “This Side Up” sticker.',
+  see:'Stop as soon as the fit is snug. Some space between the MDU nose and the faceplate is normal.',
+  jumpVal:1,goal:v=>v>=0.9,snap:1,nudge:v=>v<0.9?'Keep sliding it in until the fit is snug.':'',apply(){S.bag=4;}},
+ {id:'tabs',ph:0,t:'Helper pulls the tabs',kind:'click',part:'tabs',fx:'Bag full length',
+  move:'Click the pull tabs on the bag.',see:'You hold the covered MDU still while the helper pulls the tabs. The bag unrolls over the sled and the cable.',
+  apply(){S.bag=5;tg.tabs=1;busy(1100);}},
+ {id:'faceplate',ph:0,t:'Attach the faceplate to the MDU nose',kind:'click',part:'faceplate',fx:'Faceplate seated',
+  move:'Click the faceplate.',see:'Line the faceplate up with the MDU nose and press gently until it seats.',
+  key:'Do not trap bag material between the faceplate and the nose. Leave the sticker on for now.',apply(){S.bag=6;busy(700);}},
+ // II · wet-assemble
+ {id:'kit',ph:1,t:'Take out the catheter and accessories',kind:'click',part:'kit',fx:'Kit on the table',
+  move:'Click the IVUS catheter kit on the back table.',see:'Catheter in its hoop, 3 cc and 10 cc syringes, stopcock and 7-inch extension tube.',
+  key:'Do not coil the catheter tightly or kink it.',apply(){S.kit=1;busy(700);}},
+ {id:'teleOpen',ph:1,t:'Fully open the telescope',kind:'drag',obj:'hubPre',fx:'Telescope fully open',
+  move:'Drag the catheter hub away from the red anchor to retract the imaging core all the way.',
+  see:'The imaging core is now fully proximal, so the flush reaches the whole lumen.',key:'Pull gently. Do not force it.',
+  jumpVal:1,goal:v=>v>=0.93,snap:1,nudge:()=>'Keep going: open the telescope all the way.',apply(){tg.tele=1;an.tele=1;}},
+ {id:'fill',ph:1,t:'Fill the 3 cc and 10 cc syringes',kind:'click',part:'saline',fx:'Both syringes filled',
+  move:'Click the saline on the back table.',see:'Both syringes fill with saline. Tip up, tap, and push out every bubble.',
+  apply(){S.filled=1;S.s3=3;S.s10=10;busy(1100);}},
+ {id:'port3',ph:1,t:'3 cc onto the inline port',kind:'click',part:'pInline',fx:'3 cc on the inline port',
+  move:'Click the stopcock’s inline port, opposite the outlet.',see:'The 3 cc is your flush syringe. It pushes straight through to the catheter.',apply(){S.p3=1;}},
+ {id:'port10',ph:1,t:'10 cc onto the side port',kind:'click',part:'pSide',fx:'10 cc on the side port',
+  move:'Click the stopcock’s side port.',see:'The 10 cc is the reservoir you refill the 3 cc from.',apply(){S.p10=1;}},
+ {id:'ext',ph:1,t:'Add the extension tube and purge it',kind:'click',part:'ext',fx:'Flush set air-free',
+  move:'Click the extension tube.',see:'It goes on the stopcock outlet. Expel all air from the whole assembly: both syringes, the stopcock and the extension tubing, until saline drips from the free end of the tube.',
+  key:'This is the “wet assembly”: no air anywhere before it touches the catheter.',apply(){S.ext=1;S.sc='inline';S.s10=8;S.extT0=now();busy(1500);}},
+ {id:'valve',ph:1,t:'Connect to the one-way valve on the hub',kind:'click',part:'valve',fx:'Flush set on the catheter',
+  move:'Click the one-way valve on the catheter hub.',see:'Bring the flush set up to the hub and make a wet-to-wet luer connection. The one-way valve keeps saline in the catheter.',apply(){S.valve=1;tg.fs=1;busy(900);}},
+ {id:'turn3',ph:2,t:'Turn the handle to the 10 cc',kind:'click',part:'handle',fx:'3 cc open to the catheter',
+  move:'Click the stopcock handle.',see:'The handle now points at the 10 cc: reservoir OFF, 3 cc straight through to the catheter.',
+  key:'On a standard stopcock the handle points to the port that is OFF.',apply(){S.sc='side';}},
+ // III · flush x2
+ {id:'flush1',ph:2,t:'Flush 1: 3 cc, slowly',kind:'hold',part:'syr3',fx:'Flush 1 done',
+  move:'Press and hold the 3 cc plunger until it is empty.',see:'Saline pushes the air out of the catheter and drips from the distal end.',
+  key:'The first 1 cc matters most: go slowest at the start. Do not use excessive pressure.',apply(){S.s3=0;S.cathVol+=3;}},
+ {id:'turn10',ph:2,t:'Turn the stopcock to the 10 cc',kind:'click',part:'handle',fx:'Catheter OFF',
+  move:'Click the stopcock handle.',see:'The handle now points at the catheter: catheter OFF, 10 cc open to the 3 cc.',
+  apply(){S.sc='cath';}},
+ {id:'refill',ph:2,t:'Refill the 3 cc from the 10 cc',kind:'click',part:'syr3',fx:'3 cc refilled',
+  move:'Click the 3 cc plunger to draw back.',see:'3 cc moves from the 10 cc reservoir into the 3 cc, with no air.',apply(){S.s3=3;S.s10=5;busy(900);}},
+ {id:'turnBack',ph:2,t:'Turn the stopcock back to the catheter',kind:'click',part:'handle',fx:'10 cc OFF',
+  move:'Click the stopcock handle.',see:'The handle points at the 10 cc: reservoir OFF, 3 cc open to the catheter.',apply(){S.sc='side';}},
+ {id:'flush2',ph:2,t:'Flush 2: 3 cc, telescope still open',kind:'hold',part:'syr3',fx:'Flush 2 done',
+  move:'Press and hold the 3 cc plunger again.',see:'Saline drips steadily from the distal end with no bubbles.',apply(){S.s3=0;S.cathVol+=3;}},
+ // IV · connect + lock
+ {id:'sticker',ph:3,t:'Peel the faceplate sticker',kind:'click',part:'fsticker',fx:'Socket uncovered',
+  move:'Click the sticker on the faceplate.',see:'It comes off just before the catheter goes in, so the socket stays clean.',apply(){S.sticker=1;}},
+ {id:'dock',ph:3,t:'Connect the hub, take the catheter out of its hoop',kind:'click',part:'hub',fx:'Hub in · out of hoop',
+  move:'Click the catheter hub.',see:'Align the hub with the faceplate socket and push until it clicks. A gentle tug confirms it is seated. The system recognizes the catheter; if it does not, do not use it. Then take the catheter carefully out of its hoop.',
+  key:'Never attach or detach the catheter while the motor is running.',apply(){S.docked=1;tg.dock=1;S.dockT0=now();busy(2600);}},
+ {id:'imgOn',ph:3,t:'Turn imaging on',kind:'click',part:'mduImg',fx:'Imaging on',
+  move:'Click IMAGING on the MDU.',see:'The core spins. With the telescope still open, the console shows partial bright concentric rings.',apply(){S.img=1;}},
+ {id:'check',ph:3,t:'Check the image for air',kind:'click',part:'window',fx:'No air',
+  move:'Click the imaging window in the close-up.',see:'The live image shows partial bright rings with no dark gaps or dropout from air. If you see air, flush again before going on.',apply(){S.checked=1;}},
+ {id:'teleClose',ph:3,t:'Close the telescope while imaging',kind:'drag',obj:'anchor',fx:'Telescope closed',
+  move:'Drag the red anchor toward the MDU to close the telescope.',
+  see:'The spinning core advances to the distal window and its rotation purges bubbles. The image becomes a single bright ring.',
+  key:'Always have imaging on when you move the core with the telescope.',jumpVal:0,goal:v=>v<=0.06,snap:0,
+  nudge:()=>'Keep going: close the telescope all the way.',apply(){tg.tele=0;an.tele=0;S.microBub=1;}},
+ {id:'imgOff',ph:3,t:'Turn imaging off',kind:'click',part:'mduImg',fx:'Imaging off',
+  move:'Click IMAGING on the MDU again.',see:'The core stops spinning.',key:'Never advance the catheter while imaging is on.',apply(){S.img=0;}},
+ {id:'brake',ph:3,t:'Release the brake, push the MDU forward',kind:'click',part:'brake',fx:'MDU at the front of the sled',
+  move:'Click the brake release trigger.',see:'Holding the trigger, you slide the MDU to the front of the sled.',apply(){tg.nose=NOSE_FRONT;S.front=1;busy(1100);}},
+ {id:'anchor',ph:3,t:'Lock the red anchor at position “2”',kind:'click',part:'mark2',fx:'Anchor locked at 2',
+  move:'Click the “2” mark (or the U-shaped connector) on the sled bag.',see:'The red anchor locks into the U-shaped metal connector at the bag’s “2” position. The catheter body is now fixed to the sled.',apply(){S.anchor=1;S.anchorT0=now();busy(900);}},
+ {id:'refill2',ph:3,t:'Refill the 3 cc',kind:'click',part:'handle',fx:'3 cc refilled',
+  move:'Click the stopcock handle.',see:'Turn to the 10 cc, draw 3 cc, turn back to the catheter: the same three moves as before.',apply(){S.s3=3;S.s10=2;busy(900);}},
+ {id:'final',ph:3,t:'Final 3 cc flush',kind:'hold',part:'syr3',fx:'Ready to insert',
+  move:'Press and hold the 3 cc plunger.',see:'Clears any air that came in while the telescope moved. The catheter is ready.',
+  key:'Do not retract the imaging core again before the catheter is in place. Refill the 10 cc as needed without introducing air.',apply(){S.s3=0;S.cathVol+=3;S.microBub=0;}},
+ // V · into the artery
+ {id:'prep',ph:4,t:'Confirm ACT, consider IC nitroglycerin',kind:'click',part:'ntg',fx:'ACT ✓ · nitro considered',
+  move:'Click IC nitroglycerin on the back table.',see:'ACT is therapeutic per lab protocol. Consider 100–200 µg IC nitroglycerin down the guide to limit spasm. Hold it if the patient is hypotensive.',apply(){S.ntgT0=now();busy(1300);}},
+ {id:'load',ph:4,t:'Wet, load on the wire, pass the Y-connector',kind:'click',part:'ctip',fx:'Catheter in the guide',
+  move:'Click the catheter tip.',
+  see:'Wet the distal catheter with saline. Backload the wire into the tip until it comes out the wire exit port, then pass the opened Y-connector.',
+  key:'Tighten the Y-connector only enough to stop leaking. Overtightened, it binds the drive cable and distorts the image.',apply(){S.loaded=1;S.inserted=1;S.cs=-2;busy(700);}},
+ {id:'adv',ph:4,t:'Advance with imaging off',kind:'drag',obj:'cath',fx:'Marker beyond the lesion',
+  move:'Drag the distal marker down the LAD under fluoroscopy until it is at least 3 cm past the lesion.',
+  see:'The transducer sits beyond the lesion. Never advance onto the floppy end of the wire.',key:'Never push against resistance.',jumpVal:TS0+TIP_OFF,
+  goal:v=>v-LES_DIST_S>=30&&v<=WIRE_TIP-6,snap:TS0+TIP_OFF,
+  nudge:v=>{const d=Math.round(v-LES_DIST_S);if(d<0)return 'Not past the lesion yet. Keep going.';if(d<30)return `Marker ${d} mm past the lesion. Go to at least 30 mm.`;return 'Too close to the floppy end of the wire. Pull back a little.';}},
+ // VI · pullback + review
+ {id:'imgOn2',ph:5,t:'Turn imaging on, check position',kind:'click',part:'mduImg',fx:'Live image ✓',
+  move:'Click IMAGING on the MDU.',see:'Transducer past the lesion on fluoro; live IVUS image clear with no air artifact.',
+  key:'If the position or the image is not right, fix it before recording.',apply(){S.img=1;}},
+ {id:'rec',ph:5,t:'Start recording',kind:'click',part:'cRec',fx:'Recording',
+  move:'Click ● REC on the console.',see:'REC saves the run so you can replay, bookmark and measure it later. It moves nothing: only PULLBACK moves the core.',
+  key:'The pullback method is auto-selected; slide it to MANUAL only for a manual pullback.',apply(){S.rec=1;}},
+ {id:'pb',ph:5,t:'Start the pullback',kind:'click',part:'pbBtn',fx:'Pullback running',
+  move:'Click PULLBACK on the MDU.',see:'Imaging is already on. The MDU rides back along the sled. The core pulls back inside the still sheath. (Shown sped up.)',
+  key:'Hold the guide and wire still.',apply(){S.pbT0=now();S.img=1;busy(PB_MS+250);}},
+ {id:'stop',ph:5,t:'Stop once the guide is seen',kind:'click',part:'cStop',fx:'Run saved',
+  move:'Click the stop button (■) on the console.',see:'The guide catheter is the bright ring around the IVUS catheter. The run is saved.',apply(){S.rec=0;S.stopped=1;S.frame=PB_LEN;}},
+ {id:'mla',ph:5,t:'Find the minimal lumen area',kind:'drag',obj:'lmode',fx:'MLA found',
+  move:'Drag the yellow frame marker along the longitudinal view until the lumen is smallest.',
+  see:()=>{const g=geom(X_MLA);return `MLA ${g.LA.toFixed(1)} mm², plaque burden ${Math.round((1-g.LA/g.EA)*100)}%, superficial calcium with an acoustic shadow.`;},
+  jumpVal:X_MLA,goal:v=>Math.abs(v-X_MLA)<=1.3,snap:X_MLA,nudge:v=>`Lumen here: ${geom(v).LA.toFixed(1)} mm². Keep looking for the smallest.`,apply(){S.mla=X_MLA;}},
+ {id:'coreFwd',ph:5,t:'Advance the core fully forward',kind:'click',part:'brake',fx:'Core fully forward',
+  move:'Click the brake release on the MDU.',see:'Imaging is still on. Hold the brake release and slide the MDU to the front of the sled. The telescope closes and the imaging core returns fully forward.',
+  key:'Always have imaging on before advancing or retracting the imaging core.',apply(){S.img=1;S.coreT0=now();busy(1600);}},
+ {id:'imgOff2',ph:5,t:'Turn imaging off',kind:'click',part:'mduImg',fx:'Imaging off',
+  move:'Click IMAGING on the MDU again.',see:'The core stops spinning. Imaging must be off before the catheter is withdrawn.',apply(){S.img=0;}},
+ {id:'out',ph:5,t:'Withdraw the catheter',kind:'click',part:'yconn',fx:'Catheter out · wire stays',
+  move:'Click the Y-connector.',see:'Hold the wire in position and withdraw the catheter. The wire stays across the lesion.',
+  key:'Before re-inserting, flush once with the 3 cc and once more right before it goes back in.',apply(){S.removeT0=now();busy(2500);}}
+];
+const IDX={};STEPS.forEach((s,i)=>IDX[s.id]=i);
+const val=x=>typeof x==='function'?x():x;
+const PARTS={cPatient:'patient field',cLive:'IMAGING button',cMark:'BOOKMARK button',cPbMode:'pullback method switch',cRec:'REC button',cStop:'stop button',mdu:'MDU',
+ pouch:'Sterile bag pouch',bagF:'Sterile bag',insertHere:'“Insert Here” end',faceEnd:'faceplate end (it attaches to the MDU nose, it is not the opening)',tabs:'Pull tabs',faceplate:'Faceplate',
+ kit:'IVUS catheter kit',saline:'Saline',ntg:'IC nitroglycerin',pInline:'Inline port',pSide:'Side port',ext:'Extension tube',valve:'One-way valve',
+ syr3:'3 cc syringe',syr10:'10 cc syringe',handle:'Stopcock handle',window:'Imaging window',fsticker:'Faceplate sticker',hub:'Catheter hub',hubPre:'Catheter hub',
+ mduImg:'IMAGING button on the MDU',pbBtn:'PULLBACK button on the MDU',brake:'Brake release trigger',mark1:'position 1 (the anchor goes at 2)',mark2:'position 2',mark3:'position 3 (the anchor goes at 2)',
+ anchor:'Red anchor',ctip:'Catheter tip',yconn:'Y-connector',cath:'IVUS catheter',lmode:'Longitudinal view',mduIn:'MDU',tele:'Telescope'};
+const ALIAS={cLive:'mduImg',bagC:'bagF',faceplateW:'faceplate'};
+
+// ---------- state ----------
+const now=()=>performance.now();
+const NOSE_MID=1064,NOSE_BACK=1120,NOSE_FRONT=934,PB_TRAVEL=190,U_X=810;
+let S,tg,an,HIST=[],MODE='practice',lastA={},drops=[],imgKey='',hold=null;
+const T_KEYS=['dockT0','extT0','ntgT0','pbT0','coreT0','removeT0','anchorT0'];
+function fresh(){return {step:0,patient:0,bag:0,mduIn:0,kit:0,filled:0,s3:0,s10:0,p3:0,p10:0,ext:0,extT0:0,valve:0,cathVol:0,pushV:0,sc:'side',checked:0,sticker:0,docked:0,img:0,microBub:0,front:0,anchor:0,
+  ntgT0:0,loaded:0,inserted:0,cs:-2,speed:0,rec:0,pbT0:0,stopped:0,frame:0,mla:null,dref:null,dockT0:0,coreT0:0,removeT0:0,errors:0,t0:null,tEnd:null,busyUntil:0,msg:null,fx:null};}
+function reset(){S=fresh();tg={nose:NOSE_MID,tabs:0,tele:0,dock:0,fs:0};an={...tg};HIST=[];drops=[];drag=null;hold=null;imgKey='';lmReset();renderPanel();}
+function busy(ms){S.busyUntil=now()+ms;}
+const pbX=t=>S.pbT0?PB_LEN*clamp((t-S.pbT0)/PB_MS,0,1):0;
+const coreK=t=>S.coreT0?sm((t-S.coreT0)/1400):0;
+function pose(t){
+  if(!S.inserted)return null;let cs=S.cs,ts=cs-TIP_OFF,gone=false;
+  if(S.pbT0)ts=TS0-pbX(t);
+  if(S.coreT0)ts=lerp(TS0-PB_LEN,cs-TIP_OFF,coreK(t));
+  if(S.removeT0){const k=sm((t-S.removeT0-200)/2000);cs=lerp(S.cs,-60,k);ts=Math.min(ts,cs-TIP_OFF);gone=k>=1;}
+  return {cs,ts,gone};
+}
+const primeK=()=>clamp((S.cathVol+(hold?S.pushV:0))/2.4,0,1);
+const s3Now=()=>hold?Math.max(0,3-S.pushV):S.s3;
+const pbOff=t=>S.pbT0?(S.coreT0?(1-coreK(t)):pbX(t)/PB_LEN)*PB_TRAVEL:0;
+
+// ---------- static scene ----------
+let DIAG_END={x:0,y:0};
+function buildStatic(){
+  let s='';
+  s+=`<rect x="20" y="20" width="680" height="462" rx="14" fill="#11161c" stroke="#2a333c" stroke-width="2"/><path d="M34 20 H686 Q700 20 700 34 V58 H20 V34 Q20 20 34 20 Z" fill="#1c242e"/>`;
+  s+=`<text x="38" y="45" style="font:800 15px var(--f-body);fill:#9fb3c6;letter-spacing:.12em">IVUS</text><circle cx="190" cy="210" r="151" fill="#000" stroke="#34404b" stroke-width="2"/>`;
+  s+=`<text x="40" y="381" class="scrT">LONGITUDINAL VIEW</text><rect x="39" y="387" width="642" height="82" fill="#000" stroke="#34404b"/>`;
+  s+=`<line x1="350" y1="64" x2="350" y2="362" stroke="#26303a"/>`;
+  s+=`<g id="fluBg"><rect x="720" y="20" width="660" height="462" rx="14" fill="#a5abb1"/>`;
+  s+=`<g clip-path="url(#fluClip)"><ellipse cx="1050" cy="250" rx="300" ry="190" fill="#b4babf" opacity=".6"/>`;
+  for(let i=0;i<5;i++){const y=110+i*80;s+=`<path d="M720 ${y+70} C 900 ${y-10} 1150 ${y-20} 1380 ${y+40}" stroke="#bcc2c7" stroke-width="16" fill="none" opacity=".35"/>`;}
+  s+=`<rect x="720" y="20" width="660" height="462" fill="url(#gVig)"/></g>`;
+  s+=`<text x="738" y="47" style="font:700 14px var(--f-mono);fill:#2b3036;letter-spacing:.08em">FLUORO · LEFT CORONARY</text>`;
+  const wv=q=>2*geom(TS0-q).rL*PXMM*0.8;
+  let L=[],R=[];for(let q=0;q<=WIRE_TIP+2;q+=0.8){const p=P(q),w=wv(q)/2;L.push(f1(p.x-p.ty*w)+' '+f1(p.y+p.tx*w));R.push(f1(p.x+p.ty*w)+' '+f1(p.y-p.tx*w));}
+  const lad='M'+L.join(' L')+' L'+R.reverse().join(' L')+'Z';
+  const lcx='M'+crPts([[P(S_BIF).x,P(S_BIF).y],[842,175],[836,235],[846,300],[868,370],[900,440]],8).map(p=>f1(p.x)+' '+f1(p.y)).join(' L');
+  const D0=P(20);DIAG_END={x:D0.x+175,y:D0.y-40};
+  const diag='M'+crPts([[D0.x,D0.y],[D0.x+55,D0.y-6],[D0.x+115,D0.y-24],[D0.x+175,D0.y-40]],8).map(p=>f1(p.x)+' '+f1(p.y)).join(' L');
+  s+=`<g clip-path="url(#fluClip)" opacity=".6"><path d="${lad}" fill="#666d74"/><path d="${lcx}" stroke="#666d74" stroke-width="15" stroke-linecap="round" fill="none"/><path d="${diag}" stroke="#666d74" stroke-width="10" stroke-linecap="round" fill="none"/></g></g>`;
+  s+=`<rect x="20" y="500" width="1360" height="384" rx="14" fill="var(--drape)"/>`;
+  s+=`<rect x="28" y="508" width="276" height="368" rx="12" fill="var(--tray)" stroke="var(--line)"/><text x="42" y="530" style="font:600 13px var(--f-mono);letter-spacing:.08em;fill:var(--muted)">BACK TABLE</text>`;
+  
+  $('#static').innerHTML=s;
+}
+
+// ---------- drawing helpers ----------
+function label(text,ax,ay,dx,dy){
+  const w=text.length*18.2+40,x=ax+dx,y=ay+dy;const lx=clamp(x-w/2,4,1396-w),ly=clamp(y,26,872);
+  return `<line class="lbl-line" x1="${f1(ax)}" y1="${f1(ay)}" x2="${f1(clamp(x,lx+10,lx+w-10))}" y2="${f1(ly)}"/><rect class="lbl-bg" x="${f1(lx)}" y="${f1(ly-29)}" width="${f1(w)}" height="58" rx="29"/><text class="lbl" x="${f1(lx+w/2)}" y="${f1(ly+12)}" text-anchor="middle">${text}</text>`;
+}
+function cueRing(a,t,word){
+  const p=(Math.sin(t/260)+1)/2,x=f1(a.x),y=f1(a.y),w=Math.max(100,word.length*16+36);
+  const side=a.x>500&&a.x<700&&a.y<380;const ty=side?a.y:(a.y-62-8*p<30?a.y+62+8*p:a.y-62-8*p);const tx=side?a.x-w/2-48-6*p:a.x;
+  return `<g pointer-events="none"><circle cx="${x}" cy="${y}" r="${f1(40+12*p)}" class="cue-glow" opacity="${(0.16+0.2*(1-p)).toFixed(2)}"/><circle cx="${x}" cy="${y}" r="${f1(27+8*p)}" class="cue-ring-under"/><circle cx="${x}" cy="${y}" r="${f1(27+8*p)}" class="cue-ring"/><circle cx="${x}" cy="${y}" r="6" class="cue-dot"/>`+
+   `<g transform="translate(${f1(tx)} ${f1(ty)})"><rect x="${-w/2}" y="-19" width="${w}" height="38" rx="19" class="cue-tag"/><text y="8" text-anchor="middle" class="cue-tagtxt">${word}</text></g></g>`;
+}
+// syringes. Horizontal: tip to the right at (xt,y). Vertical: tip down at (x,yt).
+function syrH(xt,y,vol,max,len,col,lbl,hh){
+  hh=hh||30;const h2=hh/2,bl=len,bx=xt-14-bl,fw=bl*(vol/max),sx=bx+bl-fw;
+  return `<rect x="${xt-14}" y="${y-4}" width="14" height="8" fill="url(#gClear)" stroke="#4E5E6A"/><rect x="${bx}" y="${y-h2}" width="${bl}" height="${hh}" rx="4" fill="url(#gClear)" stroke="#4E5E6A" stroke-width="1.6"/>`+
+   `<rect x="${f1(sx)}" y="${y-h2+2}" width="${f1(fw)}" height="${hh-4}" fill="${col}" opacity=".9"/><rect x="${f1(sx-7)}" y="${y-h2+1}" width="7" height="${hh-2}" fill="#2A3136"/>`+
+   `<rect x="${f1(sx-7-bl*0.75)}" y="${y-5}" width="${f1(bl*0.75)}" height="10" fill="url(#gTube)" stroke="#4E5E6A"/><rect x="${f1(sx-14-bl*0.75)}" y="${y-h2-2}" width="8" height="${hh+4}" rx="3" fill="url(#gTube)" stroke="#4E5E6A"/>`+
+   `<text x="${bx+bl/2}" y="${y+5}" text-anchor="middle" style="font:800 14px var(--f-mono);fill:#1c2a36">${lbl}</text>`;
+}
+function syrV(x,yt,vol,max,len,col,lbl,ww,rr){
+  ww=ww||30;rr=rr||0.6;const w2=ww/2,bl=len,by=yt-14-bl,fh=bl*(vol/max),sy=by+bl-fh;
+  return `<rect x="${x-4}" y="${yt-14}" width="8" height="14" fill="url(#gClear)" stroke="#4E5E6A"/><rect x="${x-w2}" y="${by}" width="${ww}" height="${bl}" rx="5" fill="url(#gClear)" stroke="#4E5E6A" stroke-width="1.6"/>`+
+   `<rect x="${x-w2+2}" y="${f1(sy)}" width="${ww-4}" height="${f1(fh)}" fill="${col}" opacity=".9"/><rect x="${x-w2+1}" y="${f1(sy-7)}" width="${ww-2}" height="7" fill="#2A3136"/>`+
+   `<rect x="${x-5}" y="${f1(sy-7-bl*rr)}" width="10" height="${f1(bl*rr)}" fill="url(#gTube)" stroke="#4E5E6A"/><rect x="${x-w2-2}" y="${f1(sy-14-bl*rr)}" width="${ww+4}" height="8" rx="3" fill="url(#gTube)" stroke="#4E5E6A"/>`+
+   `<text x="${x}" y="${by+bl/2}" text-anchor="middle" transform="rotate(-90 ${x} ${by+bl/2})" style="font:800 13px var(--f-mono);fill:#1c2a36" dy="5">${lbl}</text>`;
+}
+function syringeV(x,y,fill,col,txt){const h=80,fh=h*fill;
+  return `<rect x="${x-4}" y="${y}" width="8" height="10" fill="url(#gClear)" stroke="#4E5E6A"/><rect x="${x-13}" y="${y+10}" width="26" height="${h}" rx="4" fill="url(#gClear)" stroke="#4E5E6A" stroke-width="1.5"/>`+
+   `<rect x="${x-11}" y="${y+12}" width="22" height="${f1(fh)}" fill="${col}" opacity=".85"/><rect x="${x-12}" y="${f1(y+12+fh)}" width="24" height="6" fill="#2A3136"/><rect x="${x-4}" y="${f1(y+18+fh)}" width="8" height="${f1(h-fh+6)}" fill="url(#gTube)" stroke="#4E5E6A"/>`+
+   (txt?`<text x="${x+20}" y="${y+50}" style="font:700 13px var(--f-mono);fill:#4E5E6A">${txt}</text>`:'');}
+
+// ---------- console ----------
+function imageMode(t){
+  const ps=pose(t);
+  if(!S.docked)return {mode:null};
+  if(S.stopped)return {mode:'vessel',x:S.frame,tag:'REVIEW'};
+  if(!S.img)return {mode:null};
+  if(ps&&!ps.gone)return {mode:'vessel',x:TS0-ps.ts,tag:'LIVE'};
+  return {mode:an.tele>0.12?'rings':'saline',x:0,tag:'LIVE'};
+}
+function drawConsole(t,A){
+  let g='';const im=imageMode(t),mode=im.mode,x=im.x||0;
+  const key=mode?mode+':'+(mode==='vessel'?Math.round(x*5):0):'none';
+  if(key!==imgKey){imgKey=key;const el=$('#ivImg');if(!mode){el.setAttribute('href','');el.setAttribute('visibility','hidden');}else{el.setAttribute('href',renderIVUS(mode,x));el.setAttribute('visibility','visible');}}
+  if(!mode){const msg=!S.patient?'NO PATIENT':!S.docked?'NO CATHETER':'IMAGING OFF';g+=`<text x="190" y="216" text-anchor="middle" style="font:700 20px var(--f-mono);fill:#5d6a76">${msg}</text>`;}
+  else{
+    for(let i=-4;i<=4;i++){if(!i)continue;g+=`<circle cx="${190+i*30}" cy="352" r="2" fill="#7f8b97"/><circle cx="332" cy="${210+i*30}" r="2" fill="#7f8b97"/>`;}
+    g+=`<text x="52" y="80" style="font:700 15px var(--f-mono);fill:${im.tag==='REVIEW'?'#ffd23f':'#7ee08f'}">${im.tag}</text>`;
+    if(mode==='vessel'&&S.stopped&&S.step>=IDX.mla){const gg=geom(x);if(!gg.guide){
+      g+=`<circle cx="${f1(190+gg.Lc.x*30)}" cy="${f1(210+gg.Lc.y*30)}" r="${f1(gg.rL*30)}" fill="none" stroke="#ffd23f" stroke-width="2.4" stroke-dasharray="6 5"/>`;
+      g+=`<circle cx="${f1(190+gg.Ec.x*30)}" cy="${f1(210+gg.Ec.y*30)}" r="${f1(gg.rE*30)}" fill="none" stroke="#5ec8ff" stroke-width="2.4" stroke-dasharray="6 5"/>`;
+      g+=`<text x="52" y="350" style="font:700 13px var(--f-mono);fill:#ffd23f">— lumen</text><text x="140" y="350" style="font:700 13px var(--f-mono);fill:#5ec8ff">— EEM</text>`;}}
+    if(mode==='rings')g+=`<text x="190" y="322" text-anchor="middle" style="font:700 14px var(--f-mono);fill:#ffd23f">TELESCOPE OPEN · PARTIAL RINGS</text>`;
+    if(mode==='saline')g+=`<text x="190" y="322" text-anchor="middle" style="font:700 14px var(--f-mono);fill:#7ee08f">SINGLE BRIGHT RING ✓</text>`;
+  }
+  // top bar: patient field + LIVE
+  g+=`<g data-part="cPatient"><rect x="100" y="27" width="250" height="24" rx="6" fill="${S.patient?'#26323f':'#2b3a4a'}" stroke="${S.patient?'#3a4a5a':'#5ec8ff'}" stroke-width="1.5"/><text x="112" y="44" style="font:700 14px var(--f-body);fill:${S.patient?'#e8edf2':'#9fd6ff'}">${S.patient?'Patient ID 0427 · LAD':'＋ New patient'}</text></g>`;A.cPatient={x:225,y:39};
+  const live=S.img&&!S.stopped;
+  g+=`<rect x="610" y="27" width="78" height="24" rx="6" fill="${live?'#1f7a4f':'#26323f'}"/><text x="649" y="44" text-anchor="middle" style="font:800 14px var(--f-body);fill:${live?'#fff':'#7f8b97'};letter-spacing:.08em">LIVE</text>`;
+  if(S.stopped)g+=`<rect x="528" y="27" width="78" height="24" rx="6" fill="#5a4a10"/><text x="567" y="44" text-anchor="middle" style="font:800 13px var(--f-body);fill:#ffd23f;letter-spacing:.06em">REVIEW</text>`;
+  if(S.rec){const bl=Math.sin(t/300)>0;g+=`<circle cx="306" cy="74" r="8" fill="#ff3b3b" opacity="${bl?1:.35}"/><text x="319" y="80" style="font:700 15px var(--f-mono);fill:#ff6b6b">REC</text>`;}
+  // readouts
+  const gg=mode==='vessel'?geom(x):null;
+  const rd=[['FRAME',gg?f1(x)+' mm':'—'],['LUMEN AREA',gg&&!gg.guide?gg.LA.toFixed(1)+' mm²':(gg?'in guide':'—')],['EEM AREA',gg&&!gg.guide?gg.EA.toFixed(1)+' mm²':'—'],
+    ['PLAQUE BURDEN',gg&&!gg.guide?Math.round((1-gg.LA/gg.EA)*100)+' %':'—'],['CATHETER',S.docked?'Recognized ✓':'Not connected'],['PULLBACK',S.speed?'Auto · 0.5 mm/s':'—']].filter((r,i)=>i<4?!!gg:i===4?!!S.docked:(S.step>=IDX.rec||!!S.pbT0));
+  rd.forEach((r,i)=>{const cx=i<3?364:528,y=84+(i%3)*62;g+=`<text x="${cx}" y="${y}" class="scrCap">${r[0]}</text><text x="${cx}" y="${y+24}" class="scrVal" style="font-size:${r[1].length>11?18:24}px">${r[1]}</text>`;});
+  // toolbar
+  const tb=(id,x,w,txt,on,col)=>{A[id]={x:x+w/2,y:310};return `<g data-part="${id}"><rect x="${x}" y="292" width="${w}" height="38" rx="8" fill="${on?col:'#26323f'}" stroke="#3e4c5a" stroke-width="1.5"/><text x="${x+w/2}" y="317" text-anchor="middle" class="cbtxt" style="fill:#e8edf2;font-size:15px">${txt}</text></g>`;};
+  g+=tb('cLive',360,104,'IMAGING',S.img,'#1f7a4f')+tb('cRec',470,70,'● REC',S.rec,'#b3262f')+tb('cStop',546,44,'■',false,'')+tb('cMark',596,94,'BOOKMARK',false,'');
+  g+=`<g data-part="cPbMode"><text x="362" y="356" style="font:700 12px var(--f-mono);fill:#7f8b97;letter-spacing:.06em">PULLBACK METHOD</text><rect x="500" y="340" width="190" height="26" rx="13" fill="#26323f" stroke="#3e4c5a"/><rect x="502" y="342" width="94" height="22" rx="11" fill="#2b5f9e"/><text x="549" y="358" text-anchor="middle" style="font:800 13px var(--f-body);fill:#fff">AUTO</text><text x="643" y="358" text-anchor="middle" style="font:700 13px var(--f-body);fill:#7f8b97">MANUAL</text></g>`;
+  const lx=v=>40+clamp(v/PB_LEN,0,1)*640;
+  g+=`<text x="46" y="462" style="font:700 12px var(--f-mono);fill:#7f8b97">◀ DISTAL</text><text x="674" y="462" text-anchor="end" style="font:700 12px var(--f-mono);fill:#7f8b97">PROXIMAL ▶</text>`;
+  const mk=(v,c,txt)=>`<line x1="${f1(lx(v))}" y1="388" x2="${f1(lx(v))}" y2="468" stroke="${c}" stroke-width="2"/><text x="${f1(lx(v))}" y="402" text-anchor="middle" style="font:700 12px var(--f-mono);fill:${c}">${txt}</text>`;
+  if(S.step>IDX.mla&&S.mla!=null)g+=mk(S.mla,'#ff9d0a','MLA');
+  let fx=null;if(S.stopped)fx=S.frame;else if(S.pbT0)fx=pbX(t);
+  if(fx!=null){const X=lx(fx);g+=`<line x1="${f1(X)}" y1="388" x2="${f1(X)}" y2="468" stroke="#ffd23f" stroke-width="3"/><path d="M${f1(X-9)} 384 L${f1(X+9)} 384 L${f1(X)} 396 Z" fill="#ffd23f"/>`;A.lmode={x:X,y:428};}
+  else A.lmode={x:360,y:428};
+  if(S.stopped)g+=`<rect x="40" y="388" width="640" height="80" fill="transparent" data-part="lmode" style="cursor:ew-resize"/>`;
+  return g;
+}
+
+// ---------- top-right panel: bag close-up / catheter close-up / fluoro ----------
+const PANEL_BG=`<rect x="720" y="20" width="660" height="462" rx="14" fill="#f3f6f8" stroke="#c9d3db" stroke-width="2"/>`;
+const ptitle=s=>`<text x="738" y="47" style="font:700 14px var(--f-mono);fill:#4E5E6A;letter-spacing:.08em">${s}</text>`;
+function pill(st,col){return `<rect x="736" y="430" width="${f1(Math.min(630,st.length*11.2+30))}" height="44" rx="10" fill="#fff" stroke="#c9d3db"/><text x="750" y="460" style="font:700 20px var(--f-body);fill:${col||'#2a3540'}">${st}</text>`;}
+function mduShape(x,y,w,h,opts){ // small MDU + sled side view; nose at left (x)
+  let g=`<rect x="${x-100}" y="${y+h}" width="${w+120}" height="16" rx="5" fill="#6c7a84"/><path d="M${x-100} ${y+h} V${y+h-34} h6 V${y+h-6} h20 V${y+h-34} h6 V${y+h} Z" fill="#b8c2cb" stroke="#4E5E6A" stroke-width="1.2"/>`;
+  g+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="#e3e8ec" stroke="#6c7a84" stroke-width="2"/><rect x="${x-8}" y="${y+h*0.3}" width="10" height="${h*0.4}" rx="2" fill="#9aa6b0"/>`;
+  g+=`<text x="${x+w/2}" y="${y+h/2+8}" text-anchor="middle" style="font:800 22px var(--f-body);fill:#2a3540">MDU</text>`;
+  g+=`<path d="M${x+w} ${y+h*0.55} H${x+w+40}" stroke="#3A4651" stroke-width="7"/>`;
+  return g;
+}
+function drawBagPanel(t,A,labels,L){
+  let g=PANEL_BG+ptitle('CLOSE-UP · STERILE BAG OVER THE MDU + SLED');
+  // MDU + sled assembly (helper side), slides into the bag
+  const inK=S.bag>=4?1:S.mduIn;
+  const ax=lerp(1170,900,inK);           // nose x of the assembly
+  const bagL=760, bagMouthClosed=1040;
+  // bag body
+  if(S.bag===0){g+=`<rect x="770" y="120" width="220" height="150" rx="10" fill="#e8eef2" stroke="#8a9aa6" stroke-width="2"/><text x="880" y="190" text-anchor="middle" style="font:700 19px var(--f-body);fill:#4E5E6A">Pouch (unopened)</text><text x="880" y="218" text-anchor="middle" style="font:500 15px var(--f-body);fill:#6c7a84">non-sterile outside</text>`;}
+  else if(S.bag===1){g+=`<g data-part="bagF"><rect x="780" y="140" width="170" height="100" rx="8" fill="#cfe7ff" stroke="#4d93d6" stroke-width="2.5"/><path d="M800 140 V240 M830 140 V240 M860 140 V240 M890 140 V240 M920 140 V240" stroke="#4d93d6" stroke-width="1.5" opacity=".7"/><text x="865" y="198" text-anchor="middle" style="font:800 16px var(--f-body);fill:#1c4c85">FOLDED BAG</text><rect x="770" y="130" width="190" height="120" fill="transparent"/></g>`;A.bagF={x:865,y:190};}
+  else{
+    const full=S.bag>=5?an.tabs:0;
+    const right=S.bag>=4?lerp(1190,1372,full):bagMouthClosed+(S.bag===3?18:0);
+    const top=S.bag>=4?150:170,bot=S.bag>=4?330:290;
+    g+=`<rect x="${bagL}" y="${top}" width="${f1(right-bagL)}" height="${bot-top}" rx="18" fill="#cfe7ff" opacity=".55" stroke="#4d93d6" stroke-width="2.5"/>`;
+    for(let xx=bagL+40;xx<right-20;xx+=(S.bag>=5&&full>0.5?70:28))g+=`<path d="M${xx} ${top+4} q 6 ${(bot-top)/2} 0 ${bot-top-8}" stroke="#4d93d6" stroke-width="1.2" fill="none" opacity=".45"/>`;
+    // faceplate end
+    const fpX=S.bag>=6?ax-12:bagL;
+    g+=`<g data-part="${S.bag===6?'faceplateD':S.bag>=5?'faceplate':'faceEnd'}"><rect x="${fpX-10}" y="${(top+bot)/2-48}" width="22" height="96" rx="6" fill="#ffffff" stroke="#4E5E6A" stroke-width="2.5"/><circle cx="${fpX+1}" cy="${(top+bot)/2}" r="15" fill="#ffd23f" stroke="#a37f00" stroke-width="1.5"/><rect x="${fpX-24}" y="${(top+bot)/2-60}" width="60" height="120" fill="transparent"/></g>`;
+    A.faceplate={x:fpX+1,y:(top+bot)/2};
+    // This Side Up
+    g+=`<rect x="${f1((bagL+Math.min(right,1100))/2-72)}" y="${top+10}" width="144" height="30" rx="5" fill="#fff" stroke="#4d93d6" stroke-width="1.5"/><text x="${f1((bagL+Math.min(right,1100))/2)}" y="${top+31}" text-anchor="middle" style="font:800 15px var(--f-body);fill:#1c4c85">↑ THIS SIDE UP</text>`;
+    // numbered positions near the faceplate end
+    if(S.bag>=5){g+=`<circle cx="${ax-87}" cy="${bot-20}" r="13" fill="#fff" stroke="#1c4c85" stroke-width="2"/><text x="${ax-87}" y="${bot-14}" text-anchor="middle" style="font:800 15px var(--f-body);fill:#1c4c85">2</text>`;}
+    // Insert Here end
+    if(S.bag<=3){const mx=right;
+      g+=`<g data-part="insertHere"><rect x="${mx-70}" y="${top+12}" width="62" height="${bot-top-24}" rx="6" fill="#ff9d0a" stroke="#8a5200" stroke-width="1.5"/><text x="${mx-39}" y="${(top+bot)/2}" text-anchor="middle" transform="rotate(-90 ${mx-39} ${(top+bot)/2})" dy="6" style="font:800 16px var(--f-body);fill:#1b1406">INSERT HERE</text><rect x="${mx-80}" y="${top}" width="90" height="${bot-top}" fill="transparent"/></g>`;
+      A.insertHere={x:mx-39,y:(top+bot)/2};
+      if(S.bag===3){g+=`<ellipse cx="${mx+4}" cy="${(top+bot)/2}" rx="14" ry="${(bot-top)/2-6}" fill="#9fd0ff" opacity=".5" stroke="#4d93d6" stroke-width="2"/>`;
+        g+=`<path d="M${mx-30} ${top-4} q 30 -30 50 4" stroke="#7a5c99" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M${mx-30} ${bot+4} q 30 30 50 -4" stroke="#7a5c99" stroke-width="10" fill="none" stroke-linecap="round"/><text x="${mx-10}" y="${top-28}" text-anchor="middle" style="font:700 14px var(--f-body);fill:#5b3f7a">your hands</text>`;}}
+    // tabs at the open end
+    if(S.bag>=4&&S.bag<5||(S.bag===5&&an.tabs<0.98)){const tx=right;g+=`<g data-part="tabs"><rect x="${f1(tx-6)}" y="${top-26}" width="22" height="30" rx="4" fill="#4d93d6"/><rect x="${f1(tx-6)}" y="${bot-4}" width="22" height="30" rx="4" fill="#4d93d6"/><text x="${f1(tx+30)}" y="${(top+bot)/2+6}" style="font:800 15px var(--f-body);fill:#1c4c85">TABS</text><rect x="${f1(tx-20)}" y="${top-30}" width="80" height="${bot-top+60}" fill="transparent"/></g>`;A.tabs={x:tx+5,y:top-11};}
+  }
+  // assembly (MDU on its sled)
+  if(S.bag<4||true){
+    const y0=210;const w=180,h=90;
+    g+=`<g data-part="${S.step===IDX.mduBack?'mdu':'mduIn'}" style="cursor:${S.step===IDX.insert?'grab':'pointer'}">`+mduShape(ax,y0-10,w,h)+`<rect x="${ax-30}" y="${y0-20}" width="${w+80}" height="${h+40}" fill="transparent"/></g>`;
+    A.mduIn={x:ax+w/2,y:y0+35};A.mdu={x:ax+w/2,y:y0+35};
+    if(S.bag===2||S.bag===3)g+=`<text x="${ax+w/2}" y="${y0+120}" text-anchor="middle" style="font:700 15px var(--f-body);fill:#4E5E6A">held by the non-sterile helper</text>`;
+  }
+  // status
+  const st=['Pouch closed: the helper opens it','Bag lifted out: unfold it','Find “Insert Here”, faceplate, “This Side Up”','Bag held open at “Insert Here”','MDU snug in the bag: helper pulls the tabs','Bag unrolled over the sled','Faceplate seated on the MDU nose ✓'][S.bag];
+  g+=pill(S.step===IDX.insert&&S.bag===3?`Slide in: ${Math.round(inK*100)}%`:st);
+  if(L){if(S.bag>=2)labels.push(['Faceplate',{x:(S.bag>=6?ax-11:bagL+1),y:(S.bag>=4?240:230)},40,S.bag>=4?120:110]);}
+  return g;
+}
+function drawCathPanel(t,A,labels,L){
+  let g=PANEL_BG+ptitle('CLOSE-UP · CATHETER DISTAL END');
+  if(!S.kit){g+=`<circle cx="1050" cy="230" r="120" fill="none" stroke="#2f6db5" stroke-width="18" opacity=".8"/><text x="1050" y="236" text-anchor="middle" style="font:700 22px var(--f-body);fill:#4E5E6A">Catheter in its hoop</text>`+pill('Kit still in the tray');return g;}
+  const k=primeK(),air='#ffffff',sal='#bfe0f7';
+  const y=150;
+  // tip segment (short rail): wire lumen from the tip to the exit port; RO marker 0.5 cm from the tip
+  const CM=97,X0=762,XE=X0+1.6*CM,XM=X0+0.5*CM;
+  g+=`<g data-part="ctipC"><path d="M${X0} ${y} Q${X0} ${y-18} ${X0+28} ${y-20} L${XE+4} ${y-22} L${XE+4} ${y+22} L${X0+28} ${y+20} Q${X0} ${y+18} ${X0} ${y} Z" fill="url(#gTube)" stroke="#4E5E6A" stroke-width="2"/>`+
+     `<path d="M${X0+6} ${y+7} L${XE-14} ${y+7} Q${XE-4} ${y+7} ${XE-6} ${y-20}" stroke="#8a97a2" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="${XE-6}" cy="${y-21}" rx="12" ry="4.5" fill="#3a4148"/><rect x="${XM-4}" y="${y-20}" width="8" height="40" fill="#30383f"/></g>`;
+  // wire path (illustration)
+  g+=`<path d="M722 ${y+7} H${X0+6} M${X0+6} ${y+7} L${XE-14} ${y+7} Q${XE-4} ${y+7} ${XE-6} ${y-24} L${XE+30} ${y-64}" stroke="#15191c" stroke-width="2" stroke-dasharray="6 4" fill="none" pointer-events="none"/>`;
+  // dimensions
+  const dim=(x1,x2,yy,txt)=>`<path d="M${x1} ${yy-6} V${yy+6} M${x2} ${yy-6} V${yy+6} M${x1} ${yy} H${x2}" stroke="#4E5E6A" stroke-width="1.6"/><text x="${(x1+x2)/2}" y="${yy+20}" text-anchor="middle" style="font:700 14px var(--f-mono);fill:#4E5E6A">${txt}</text>`;
+  g+=dim(X0,XM,y+38,'0.5 cm');
+  // sheath body + window
+  const W0=XE+4,xf=lerp(1374,W0,k);
+  g+=`<rect x="${W0}" y="${y-26}" width="${1375-W0}" height="52" fill="#dfe6eb" stroke="#4E5E6A" stroke-width="2"/>`;
+  g+=`<g data-part="window"><rect x="${W0}" y="${y-26}" width="160" height="52" fill="#eef7fd" stroke="#4E5E6A" stroke-width="2"/><rect x="${W0}" y="${y-26}" width="160" height="52" fill="transparent"/></g>`;
+  g+=`<rect x="${W0+1}" y="${y-15}" width="${1374-W0}" height="30" fill="${air}" pointer-events="none"/><rect x="${f1(xf)}" y="${y-15}" width="${f1(1374-xf)}" height="30" fill="${sal}" pointer-events="none"/>`;
+  [[W0+20,-6,4],[1010,7,5],[1090,-7,3],[1160,6,4],[1240,-5,5],[1320,5,3]].forEach(([bx,dy,r])=>{if(bx<xf-6)g+=`<circle cx="${bx}" cy="${y+dy}" r="${r}" fill="#fff" stroke="#7d8a98" stroke-width="1.4" pointer-events="none"/>`;});
+  if(S.microBub)[[1150,-4],[1200,5]].forEach(([bx,dy])=>{g+=`<circle cx="${bx}" cy="${y+dy}" r="3" fill="#fff" stroke="#c2303a" stroke-width="1.6" pointer-events="none"/>`;});
+  // imaging core: transducer + drive cable; position follows the telescope
+  const xT=W0+16+an.tele*430;
+  if(xT<1360){let coil='M'+f1(xT+20)+' '+y;for(let xx=xT+20;xx<1374;xx+=8)coil+=` L${f1(xx+4)} ${y-4} L${f1(xx+8)} ${y+4}`;
+    g+=`<path d="${coil}" stroke="#5c666f" stroke-width="2.6" fill="none" pointer-events="none"/><rect x="${f1(xT)}" y="${y-9}" width="20" height="18" rx="3" fill="#2a3136" pointer-events="none"/><rect x="${f1(xT+3)}" y="${y-9}" width="14" height="5" fill="#d9a400" pointer-events="none"/>`;
+    if(S.img&&!S.inserted){const p=(t/400)%1;for(let i=0;i<3;i++){const r=10+((p+i/3)%1)*24;g+=`<path d="M${f1(xT+10-r*0.6)} ${f1(y-9-r*0.4)} Q ${f1(xT+10)} ${f1(y-9-r)} ${f1(xT+10+r*0.6)} ${f1(y-9-r*0.4)}" stroke="#2fd18a" stroke-width="2" fill="none" opacity="${(1-((p+i/3)%1)).toFixed(2)}" pointer-events="none"/>`;}}}
+  else g+=`<text x="1150" y="${y+52}" text-anchor="middle" style="font:700 15px var(--f-body);fill:#4E5E6A">core retracted proximally →</text>`;
+  A.window={x:W0+80,y};
+  if(hold&&k>0.97&&Math.random()<0.25)drops.push({x:764+Math.random()*4,y:y+18,vy:0.3,life:1});
+  if(L){if(S.step!==IDX.check)labels.push(['Wire exit port',{x:XE-6,y:y-24},-10,-52]);labels.push(['RO marker',{x:XM,y:y+20},40,78]);labels.push(['Imaging window',{x:W0+80,y:y-26},270,-44]);
+    if(xT<1360)labels.push(['Transducer',{x:xT+10,y:y+10},120,70]);}
+  // readouts
+  const rd=(lbl,v,x0,y0,col)=>`<text x="${x0}" y="${y0}" style="font:600 13px var(--f-mono);letter-spacing:.06em;fill:#6c7a84">${lbl}</text><text x="${x0}" y="${y0+30}" style="font:800 26px var(--f-display);fill:${col||'#1c2a36'}">${v}</text>`;
+  const scTxt=!S.filled?'—':S.sc==='side'?'3 cc → catheter':S.sc==='inline'?'10 cc → tube':'10 cc ↔ 3 cc';
+  g+=rd('3 CC SYRINGE',S.filled?s3Now().toFixed(1)+' cc':'—',740,300)+rd('10 CC RESERVOIR',S.filled?S.s10.toFixed(0)+' cc':'—',900,300)+rd('STOPCOCK',scTxt,1080,300);
+  g+=rd('TELESCOPE',an.tele>0.9?'Open':an.tele<0.06?'Closed':'Moving…',740,366,an.tele>0.9?'#a35a00':'#1c2a36')+rd('IMAGING',S.img?'ON':'OFF',900,366,S.img?'#17845a':'#1c2a36')+rd('FLUSHED',S.cathVol?S.cathVol+' cc':'—',1080,366);
+  let st;
+  if(hold){const v=S.pushV;st=v<1?`Slow… first 1 cc  (${v.toFixed(1)} / 3 cc)`:`Steady… ${v.toFixed(1)} / 3 cc`;}
+  else if(!S.valve)st='Catheter full of air: build the flush set';
+  else if(k<1)st=(STEPS[S.step]&&STEPS[S.step].kind==='hold')?'Hold the 3 cc plunger to flush':'Flush set connected to the catheter';
+  else if(S.microBub)st='Telescope moved: give a final 3 cc flush';
+  else if(!S.docked)st='Primed ✓ saline drips from the distal end';
+  else st=an.tele<0.06?'Core fully forward ✓':'Docked ✓ telescope open';
+  g+=pill(st,hold?'#1f57c3':null);
+  return g;
+}
+function drawFluoro(t,A,labels,L){
+  const fb=$('#fluBg');
+  if(!S.loaded){fb.setAttribute('visibility','hidden');return (S.step<=IDX.faceplate?drawBagPanel:drawCathPanel)(t,A,labels,L);}
+  fb.setAttribute('visibility','visible');
+  let g=`<g clip-path="url(#fluClip)">`;
+  g+=`<path d="${pathS(S_MIN,0,1)}" stroke="#2b3035" stroke-width="10" fill="none" stroke-linecap="round"/>`;
+  const wt=P(WIRE_TIP);g+=`<path d="${pathS(S_MIN,WIRE_TIP,1)}" stroke="#15191c" stroke-width="2.4" fill="none"/><path d="M${f1(wt.x)} ${f1(wt.y)} q 12 6 14 18" stroke="#15191c" stroke-width="3" fill="none"/>`;
+  const ps=pose(t);
+  if(ps&&!ps.gone){
+    const cs=ps.cs;
+    g+=`<path d="${pathS(S_MIN,cs,1)}" stroke="#30383f" stroke-width="6.5" fill="none" stroke-linecap="round"/><path d="${pathS(S_MIN,cs,1)}" stroke="#5c666f" stroke-width="2.5" fill="none"/>`;
+    const tp=P(cs-5),ang0=Math.atan2(tp.ty,tp.tx)*180/Math.PI;
+    g+=`<g transform="translate(${f1(tp.x)} ${f1(tp.y)}) rotate(${f1(ang0)})"><rect x="-3" y="-6" width="6" height="12" fill="#0b0d0f"/></g>`;
+    const tr=P(ps.ts),ang=Math.atan2(tr.ty,tr.tx)*180/Math.PI;
+    g+=`<g transform="translate(${f1(tr.x)} ${f1(tr.y)}) rotate(${f1(ang)})"><rect x="-6" y="-5" width="12" height="10" rx="2" fill="#262c31"/></g>`;
+    const hp=P(cs);
+    g+=`<circle cx="${f1(hp.x)}" cy="${f1(hp.y)}" r="24" fill="transparent" data-part="cath" style="cursor:grab"/>`;
+    A.cath={x:hp.x,y:hp.y};
+    if(L&&S.step<=IDX.pb){labels.push(['Distal marker',tp,70,56]);labels.push(['Transducer',tr,-200,40]);}
+  }
+  g+=`</g>`;
+  let st='',col='#1d2226';
+  if(S.step===IDX.adv&&ps){const d=ps.cs-LES_DIST_S;if(d<0){st='Marker not past the lesion yet';col='#5a3a00';}else if(d<30){st=`Marker ${Math.round(d)} mm past the lesion: go to ≥30`;col='#5a3a00';}else if(ps.cs<=WIRE_TIP-6){st=`✓ Marker ${Math.round(d)} mm past the lesion`;col='#0d5a36';}else{st='Too close to the floppy wire tip';col='#8a1f1f';}}
+  else if(S.pbT0&&!S.stopped&&pbX(t)<PB_LEN)st=`Pullback · 0.5 mm/s · ${f1(pbX(t))} mm`;
+  else if(S.step===IDX.adv)st='Imaging off while advancing';
+  if(st)g+=`<rect x="736" y="426" width="${st.length*11.2+30}" height="46" rx="10" fill="#e9edf0" opacity=".92"/><text x="750" y="457" style="font:700 20px var(--f-body);fill:${col}">${st}</text>`;
+  if(L){labels.push(['Guide catheter',P(-5),140,6]);labels.push(['LAD',P(56),110,-34]);labels.push(['LCx',{x:842,y:290},-80,10]);
+    labels.push(['Diagonal',DIAG_END,110,-6]);labels.push(['Lesion',P(36),150,-30]);labels.push(['Guidewire',P(WIRE_TIP-2),-150,-70]);}
+  return g;
+}
+
+// ---------- workbench (sterile table) ----------
+function drawBench(t,A,labels,L){
+  let g='';
+  const nose=an.nose+pbOff(t);
+  const removing=S.removeT0&&t-S.removeT0<2400,removed=S.removeT0&&!removing;
+  // --- back table column
+  const slots=[['pouch','Sterile bag'],['kit','IVUS catheter kit'],['saline','Saline'],['ntg','IC nitroglycerin']];
+  slots.forEach(([id,name],i)=>{const y=540+i*84;const used=trayUsed(id);
+    g+=`<g data-part="${id}"><rect x="34" y="${y-4}" width="264" height="80" rx="10" class="slot"/><g transform="translate(78 ${y+36})">${trayIcon(id,!!used)}</g><text x="128" y="${used?y+34:y+44}" class="trayname" style="font-size:21px">${name}</text>${used?`<text x="128" y="${y+60}" class="used" style="font-size:16px">${used}</text>`:''}</g>`;
+    A[id]={x:78,y:y+36};});
+  // --- Y-connector + guide
+  g+=`<path d="M312 530 H352" stroke="#2b3035" stroke-width="10" stroke-linecap="round"/>`;
+  g+=`<g data-part="yconn"><rect x="345" y="515" width="110" height="30" rx="8" fill="url(#gTube)" stroke="#4E5E6A" stroke-width="2"/><rect x="452" y="508" width="26" height="44" rx="6" fill="${S.inserted&&!removed&&!removing?'#2f6db5':'#7FAEE3'}" stroke="#1C4C85" stroke-width="2"/><rect x="335" y="500" width="150" height="60" fill="transparent"/></g>`;
+  A.yconn={x:465,y:530};
+  if(S.ntgT0&&t-S.ntgT0<1500){const e=(t-S.ntgT0)/1200;g+=syringeV(395,545,1-sm((e-0.15)/0.7),'#fff3b0','NTG');}
+  // wire tail
+  if(!S.loaded||removed)g+=`<path d="M478 530 C 540 530 560 520 600 512" stroke="#15191c" stroke-width="2.4" fill="none"/>`;
+  // --- sled + MDU
+  g+=`<rect x="790" y="660" width="585" height="30" rx="6" fill="#4b5762"/><text x="846" y="681" style="font:700 15px var(--f-mono);fill:#d7dee5;letter-spacing:.06em">PERMANENT SLED</text>`;
+  g+=`<g data-part="mark2"><path d="M790 660 V586 H798 V652 H822 V586 H830 V660 Z" fill="#b8c2cb" stroke="#4E5E6A" stroke-width="1.5"/><rect x="784" y="580" width="52" height="84" fill="transparent"/></g>`;
+  g+=`<rect x="${f1(nose)}" y="542" width="250" height="108" rx="14" fill="#e3e8ec" stroke="#6c7a84" stroke-width="2"/><rect x="${f1(nose-8)}" y="574" width="10" height="44" rx="3" fill="#9aa6b0"/>`;
+  g+=`<text x="${f1(nose+125)}" y="638" text-anchor="middle" style="font:800 20px var(--f-body);fill:#2a3540">MDU</text>`;
+  g+=`<g data-part="mdu"><rect x="${f1(nose)}" y="600" width="250" height="50" fill="transparent"/></g>`;A.mdu={x:nose+125,y:628};
+  g+=`<g data-part="mduImg"><rect x="${f1(nose+20)}" y="554" width="100" height="36" rx="8" fill="${S.img?'#1f7a4f':'#3a4651'}"/><text x="${f1(nose+70)}" y="578" text-anchor="middle" style="font:800 14px var(--f-body);fill:#fff">IMAGING</text></g>`;A.mduImg={x:nose+70,y:572};
+  g+=`<g data-part="pbBtn"><rect x="${f1(nose+130)}" y="554" width="104" height="36" rx="8" fill="${S.pbT0&&pbX(t)<PB_LEN&&!S.stopped?'#2fd18a':'#23845A'}"/><text x="${f1(nose+182)}" y="578" text-anchor="middle" style="font:800 14px var(--f-body);fill:#fff">PULLBACK</text></g>`;A.pbBtn={x:nose+182,y:572};
+  g+=`<g data-part="brake"><path d="M${f1(nose+196)} 650 h40 v8 l-10 16 h-24 z" fill="#c2303a" stroke="#7a1a20"/><text x="${f1(nose+216)}" y="700" text-anchor="middle" style="font:800 13px var(--f-body);fill:#7a1a20">BRAKE</text><rect x="${f1(nose+186)}" y="646" width="60" height="58" fill="transparent"/></g>`;A.brake={x:nose+216,y:664};
+  g+=`<path d="M${f1(nose+250)} 600 H1398" stroke="#3A4651" stroke-width="7"/>`;
+  // faceplate + sticker
+  if(S.bag>=3&&S.bag<6){g+=`<g data-part="${S.bag===5?'faceplate':'faceEnd'}"><rect x="740" y="560" width="14" height="72" rx="4" fill="#fff" stroke="#4E5E6A" stroke-width="2"/><circle cx="747" cy="596" r="12" fill="#ffd23f" stroke="#a37f00" stroke-width="1.5"/><rect x="728" y="550" width="40" height="92" fill="transparent"/></g>`;}
+  if(S.bag>=6){g+=`<g data-part="faceplateW"><rect x="${f1(nose-14)}" y="560" width="14" height="72" rx="4" fill="#fff" stroke="#4E5E6A" stroke-width="2"/></g>`;
+    if(!S.sticker){g+=`<g data-part="fsticker"><circle cx="${f1(nose-7)}" cy="596" r="12" fill="#ffd23f" stroke="#a37f00" stroke-width="1.5"/><circle cx="${f1(nose-7)}" cy="596" r="26" fill="transparent"/></g>`;}
+    A.fsticker={x:nose-7,y:596};}
+  // sterile bag on the bench
+  if(S.bag>=3){const full=S.bag>=4?an.tabs:0,l=736,r=S.bag===3?nose-12:lerp(Math.min(nose+120,1250),1378,full);
+    g+=`<rect x="${f1(l)}" y="532" width="${f1(r-l)}" height="170" rx="18" fill="#9fd0ff" opacity=".26" stroke="#4d93d6" stroke-width="2" stroke-dasharray="10 6" pointer-events="none"/>`;
+    if(full>0.9){g+=`<g data-part="mark2"><circle cx="810" cy="676" r="13" fill="#fff" stroke="#1c4c85" stroke-width="2"/><text x="810" y="682" text-anchor="middle" style="font:800 16px var(--f-body);fill:#1c4c85">2</text><circle cx="810" cy="676" r="18" fill="transparent"/></g>`;A.mark2={x:810,y:676};}}
+  // --- catheter: anchor, telescope, hub, valve
+  if(S.kit){
+    const Lt=lerp(50,180,an.tele);
+    const hubPre=470+Lt,anchorPre=470;
+    const hubD=nose-74,anchorD=S.anchor?U_X:hubD-Lt;
+    const hub=lerp(hubPre,hubD,an.dock),anc=lerp(anchorPre,anchorD,an.dock);
+    // shaft
+    const uk=!S.docked?0:S.dockT0?sm(clamp((t-S.dockT0-1200)/1200,0,1)):1;
+    const coiled=!S.loaded&&uk<1,loose=(!S.loaded&&uk>0)||removed;
+    const hoopT=`transform="translate(${f1(-70*uk)} ${f1(40*uk)})" opacity="${(1-uk).toFixed(2)}"`;
+    const shaft=`stroke="#5f6f7c" stroke-width="7" fill="none" stroke-linecap="round"`,hi=`stroke="#eef3f6" stroke-width="4.5" fill="none" stroke-linecap="round"`;
+    let d;
+    const sleeve=`M${f1(anc-32)} 601 C ${f1(anc-90)} 604 520 700 488 772`;
+    if(coiled)g+=`<g ${hoopT}><ellipse cx="412" cy="800" rx="84" ry="36" fill="none" stroke="#b9d7ea" stroke-width="16" opacity=".75"/><ellipse cx="412" cy="800" rx="84" ry="36" fill="none" stroke="#8fb5cf" stroke-width="1.5"/></g>`;
+    if(coiled){d=`M${f1(anc-10)} 600 C ${f1(anc-90)} 600 520 700 488 772`;const coil=`M488 772 C 470 760 360 760 340 784 C 330 806 380 834 430 832 C 480 830 500 812 480 798 C 460 784 380 786 370 802 C 364 814 372 822 352 822`;
+      g+=`<g opacity="${(1-uk).toFixed(2)}"><path d="${d}" ${shaft}/><path d="${d}" ${hi}/><path d="${coil}" ${shaft}/><path d="${coil}" ${hi}/></g><g ${hoopT}><path d="${sleeve}" stroke="#b9d7ea" stroke-width="16" fill="none" stroke-linecap="round" opacity=".6"/><path d="${sleeve}" stroke="#8fb5cf" stroke-width="1.2" fill="none" opacity=".8"/></g>`;
+      g+=`<g data-part="ctip"><circle cx="350" cy="822" r="5" fill="#3a4148"/><circle cx="350" cy="822" r="26" fill="transparent"/></g>`;A.ctip={x:350,y:822};}
+    if(loose){d=`M${f1(anc-10)} 600 C ${f1(anc-220)} 610 660 856 480 856 C 330 856 318 776 360 764`;g+=`<g opacity="${(removed?1:uk).toFixed(2)}"><path d="${d}" ${shaft}/><path d="${d}" ${hi}/></g>`;
+      g+=`<g data-part="ctip"><circle cx="360" cy="764" r="5" fill="#3a4148"/><circle cx="360" cy="764" r="26" fill="transparent"/></g>`;A.ctip={x:360,y:764};}
+    if(!coiled&&!loose){d=`M478 530 C 560 530 ${f1(anc-120)} 600 ${f1(anc-10)} 600`;g+=`<path d="${d}" ${shaft}/><path d="${d}" ${hi}/>`;}
+    // telescope
+    g+=`<g data-part="tele"><rect x="${f1(anc+14)}" y="589" width="44" height="22" rx="4" fill="url(#gTube)" stroke="#4E5E6A" stroke-width="1.6"/><rect x="${f1(anc+52)}" y="592" width="${f1(Math.max(4,hub-anc-52))}" height="16" rx="3" fill="#f7f9fa" stroke="#4E5E6A" stroke-width="1.4"/>`;
+    for(let mx=anc+62;mx<hub-6;mx+=13)g+=`<line x1="${f1(mx)}" y1="592" x2="${f1(mx)}" y2="598" stroke="#4E5E6A" stroke-width="1.2"/>`;
+    g+=`</g>`;
+    // red anchor
+    g+=`<g data-part="anchor" style="cursor:${S.step===IDX.teleClose?'grab':'pointer'}"><rect x="${f1(anc-10)}" y="582" width="26" height="36" rx="5" fill="#d0313b" stroke="#7a1a20" stroke-width="1.6"/><rect x="${f1(anc-30)}" y="566" width="66" height="68" fill="transparent"/></g>`;A.anchor={x:anc+3,y:600};
+    {const lk=S.anchor?sm((t-S.anchorT0)/450):0;const ang=lerp(-55,0,lk);
+      g+=`<g pointer-events="none"><rect x="786" y="580" width="16" height="7" rx="2" fill="#8996a1" transform="rotate(${f1(ang)} 794 586)"/><rect x="818" y="580" width="16" height="7" rx="2" fill="#8996a1" transform="rotate(${f1(-ang)} 826 586)"/></g>`;
+      if(S.anchor&&t-S.anchorT0<1300){const e=(t-S.anchorT0)/1300;g+=`<circle cx="810" cy="600" r="${f1(20+e*30)}" fill="none" stroke="#17845a" stroke-width="4" opacity="${(1-e).toFixed(2)}" pointer-events="none"/><text x="810" y="566" text-anchor="middle" style="font:800 16px var(--f-body);fill:#17845a" opacity="${(1-e).toFixed(2)}">CLICK</text>`;}}
+    // hub + valve
+    g+=`<g data-part="${S.step===IDX.teleOpen?'hubPre':'hub'}" style="cursor:${S.step===IDX.teleOpen?'grab':'pointer'}"><rect x="${f1(hub)}" y="578" width="60" height="44" rx="7" fill="url(#gDark)"/><rect x="${f1(hub+46)}" y="586" width="14" height="28" rx="3" fill="#c3ccd3"/><rect x="${f1(hub-8)}" y="568" width="76" height="56" fill="transparent"/></g>`;
+    A.hub={x:hub+30,y:600};A.hubPre=A.hub;
+    g+=`<g data-part="valve"><rect x="${f1(hub+16)}" y="620" width="14" height="18" fill="url(#gTube)" stroke="#4E5E6A"/><rect x="${f1(hub+12)}" y="636" width="22" height="10" rx="2" fill="#7FAEE3" stroke="#1C4C85"/><rect x="${f1(hub)}" y="620" width="46" height="40" fill="transparent"/></g>`;A.valve={x:hub+23,y:640};
+    // --- flush set
+    const scx=lerp(1000,820,an.fs),scy=866;
+    // stopcock
+    g+=`<rect x="${scx-34}" y="${scy-8}" width="68" height="16" rx="4" fill="#eef3f6" stroke="#4E5E6A" stroke-width="1.6"/><rect x="${scx-8}" y="${scy-30}" width="16" height="24" rx="3" fill="#eef3f6" stroke="#4E5E6A" stroke-width="1.6"/><circle cx="${scx}" cy="${scy}" r="13" fill="#e9eef1" stroke="#4E5E6A" stroke-width="1.6"/>`;
+    g+=`<g data-part="pInline"><rect x="${scx-44}" y="${scy-10}" width="14" height="20" rx="2" fill="#dbe4ea" stroke="#4E5E6A"/><rect x="${scx-56}" y="${scy-22}" width="34" height="44" fill="transparent"/></g>`;A.pInline={x:scx-38,y:scy};
+    g+=`<g data-part="pSide"><rect x="${scx-10}" y="${scy-42}" width="20" height="14" rx="2" fill="#dbe4ea" stroke="#4E5E6A"/><rect x="${scx-22}" y="${scy-56}" width="44" height="34" fill="transparent"/></g>`;A.pSide={x:scx,y:scy-36};
+    const hAng=S.sc==='side'?-90:S.sc==='inline'?180:0;
+    g+=`<g data-part="handle"><g transform="translate(${scx} ${scy}) rotate(${hAng})"><rect x="-6" y="-7" width="46" height="14" rx="6" fill="#2f6db5" stroke="#1C4C85"/><text transform="translate(24 0) rotate(${-hAng})" y="4" text-anchor="middle" style="font:800 10px var(--f-body);fill:#fff">OFF</text></g><circle cx="${scx}" cy="${scy}" r="30" fill="transparent"/></g>`;A.handle={x:scx,y:scy};
+    // syringes
+    if(S.filled){
+      const v3=s3Now();
+      const B3=96,thumb=(xt,v)=>{const bx=xt-14-B3,sx=bx+B3-B3*(v/3);return sx-14-B3*0.75+4;};
+      if(S.p3)g+=`<g data-part="syr3">${syrH(scx-44,scy,v3,3,B3,'#9fd0ff','3 cc',24)}<rect x="${f1(thumb(scx-44,v3)-14)}" y="${scy-24}" width="${f1(scx-44-thumb(scx-44,v3)+14)}" height="48" fill="transparent"/></g>`;
+      else g+=`<g data-part="syr3">${syrH(1200,762,v3,3,B3,'#9fd0ff','3 cc',24)}</g>`;
+      A.syr3=S.p3?{x:thumb(scx-44,v3),y:scy}:{x:thumb(1200,v3),y:762};
+      if(S.p10)g+=`<g data-part="syr10">${syrV(scx,scy-42,S.s10,10,100,'#9fd0ff','10 cc',46,0.35)}</g>`;
+      else g+=`<g data-part="syr10">${syrH(1370,812,S.s10,10,110,'#9fd0ff','10 cc',46)}</g>`;
+    }
+    // extension tube
+    if(S.ext){const ox=scx+34;
+      if(S.valve)g+=`<path d="M${ox} ${scy} C ${ox+90} ${scy} ${f1(hub+23)} ${scy-80} ${f1(hub+23)} 646" stroke="#bcd0dc" stroke-width="7" fill="none"/><path d="M${ox} ${scy} C ${ox+90} ${scy} ${f1(hub+23)} ${scy-80} ${f1(hub+23)} 646" stroke="#e8f2f8" stroke-width="3.5" fill="none"/>`;
+      else{g+=`<g data-part="ext"><path d="M${ox} ${scy} C ${ox+60} ${scy} ${ox+110} ${scy-20} ${ox+150} ${scy-50}" stroke="#bcd0dc" stroke-width="7" fill="none"/><path d="M${ox} ${scy} C ${ox+60} ${scy} ${ox+110} ${scy-20} ${ox+150} ${scy-50}" stroke="${S.extT0?'#bfe0f7':'#f4f8fa'}" stroke-width="3.5" fill="none"/><rect x="${ox+144}" y="${scy-62}" width="14" height="12" rx="2" fill="#e9eef1" stroke="#4E5E6A"/></g>`;
+        if(S.extT0&&t-S.extT0<1600&&Math.random()<0.35)drops.push({x:ox+152,y:scy-48,vy:0.3,life:1});}
+      A.ext={x:ox+90,y:scy-16};
+    }else if(S.kit){g+=`<g data-part="ext"><ellipse cx="1240" cy="858" rx="44" ry="14" fill="none" stroke="#bcd0dc" stroke-width="7"/><ellipse cx="1240" cy="858" rx="60" ry="24" fill="transparent"/></g>`;A.ext={x:1240,y:858};}
+    if(hold&&primeK()>0.97&&coiled&&Math.random()<0.2)drops.push({x:352,y:826,vy:0.4,life:1});
+    // labels
+    if(L){
+      const st=S.step;
+      if(st<IDX.load){if(!S.docked&&st<=IDX.teleOpen+1)labels.push(['Red anchor',{x:anc+3,y:618},20,66]);else if(st===IDX.teleClose)labels.push(['Red anchor',{x:anc+3,y:582},-120,-30]);if(!S.docked||an.tele>0.5)labels.push(['Telescope',{x:(anc+hub)/2+20,y:589},-10,-46]);labels.push(['Hub',{x:hub+30,y:578},S.docked?40:110,S.docked?-36:-14]);}
+      if(st===IDX.valve||st===IDX.kit)labels.push(['One-way valve',{x:hub+23,y:646},-40,62]);
+      if(st>=IDX.kit&&st<IDX.load)labels.push(['Stopcock',{x:scx-14,y:scy-6},-290,-140]);
+      if(st===IDX.ext)labels.push(['Extension tube',{x:1240,y:846},0,-112]);
+      if(st>=IDX.load-1)labels.push(['Y-connector',{x:400,y:545},0,40]);
+      if(st===IDX.load)labels.push(['Catheter tip',{x:350,y:822},90,48]);
+    }
+  }
+  drops.forEach(d=>{g+=`<circle cx="${f1(d.x)}" cy="${f1(d.y)}" r="3" fill="#6fb6ff" opacity="${Math.max(0,d.life).toFixed(2)}"/>`;});
+  if(L&&S.bag>=5&&(S.step===IDX.faceplate||S.step===IDX.anchor))labels.push(['Sterile bag',{x:1300,y:700},-40,44]);
+  if(L&&S.bag>=6&&(S.step===IDX.sticker||S.step===IDX.dock))labels.push(['Faceplate',{x:nose-7,y:632},-170,120]);
+  if(L&&S.bag>=3&&S.bag<6)labels.push(['Faceplate',{x:747,y:632},40,110]);
+  if(L&&S.kit&&S.step===IDX.kit+1)labels.push(['Catheter hoop',{x:412,y:836},150,30]);
+  return g;
+}
+function trayUsed(id){switch(id){case 'pouch':return S.bag?'Opened':'';case 'kit':return S.kit?'On the table':'';case 'saline':return S.filled?'Syringes filled':'';case 'ntg':return S.ntgT0?'Considered · ACT ✓':'';}return '';}
+function trayIcon(id,used){const o=used?' opacity=".45"':'';
+  switch(id){
+   case 'pouch':return `<g${o}><rect x="-36" y="-26" width="72" height="52" rx="6" fill="#e8eef2" stroke="#8a9aa6" stroke-width="2"/><rect x="-26" y="-16" width="52" height="32" rx="4" fill="#cfe7ff" stroke="#4d93d6"/></g>`;
+   case 'kit':return `<g${o}><circle r="24" fill="none" stroke="#2f6db5" stroke-width="7"/><circle r="24" fill="none" stroke="#fff" stroke-width="1.5" stroke-dasharray="4 6"/><rect x="18" y="-9" width="20" height="18" rx="3" fill="url(#gDark)"/></g>`;
+   case 'saline':return `<g${o}><path d="M-30 -14 H30 L24 22 H-24 Z" fill="#dfe8ee" stroke="#8a9aa6" stroke-width="2"/><path d="M-27 -4 H27 L24 18 H-24 Z" fill="#9fd0ff" opacity=".8"/><text y="-20" text-anchor="middle" style="font:700 10px var(--f-mono);fill:#4E5E6A">SALINE</text></g>`;
+   case 'ntg':return `<g${o}><rect x="-34" y="-9" width="50" height="18" rx="3" fill="url(#gClear)" stroke="#4E5E6A"/><rect x="-32" y="-7" width="34" height="14" fill="#fff3b0"/><rect x="16" y="-3" width="22" height="6" fill="url(#gTube)" stroke="#4E5E6A"/><line x1="-44" y1="0" x2="-34" y2="0" stroke="#6C7A84" stroke-width="3"/></g>`;
+  }return '';}
+
+// ---------- frame ----------
+function fxLayer(t){const f=S.fx,a=clamp((f.until-t)/400,0,1),w=f.text.length*10.5+56;
+  return `<g pointer-events="none" opacity="${a.toFixed(2)}" transform="translate(1050 500)"><rect x="${-w/2}" y="-20" width="${w}" height="40" rx="20" class="fx-banner"/><text y="7" text-anchor="middle" class="fx-text">✓ ${f.text}</text></g>`;}
+let lastT=now();
+function frame(t){
+  const dt=Math.min(50,t-lastT);lastT=t;
+  for(const k in tg)if(!(drag&&((drag.obj==='hubPre'||drag.obj==='anchor')&&k==='tele')))an[k]+=(tg[k]-an[k])*Math.min(1,dt*0.005);
+  drops.forEach(d=>{d.vy+=0.01*dt;d.y+=d.vy*dt*0.06;d.life-=dt/700;});drops=drops.filter(d=>d.life>0);
+  if(hold){const rate=S.pushV<1?0.5:1.0;S.pushV=Math.min(3,S.pushV+rate*dt/1000);if(S.pushV>=3){const cur=STEPS[S.step];hold=null;S.pushV=0;complete(cur);}}
+  if(S.pbT0)lmUpTo(pbX(t));
+  const A={},A2={},labels=[];const L=$('#lbls').checked;
+  let g=drawConsole(t,A)+drawFluoro(t,A2,labels,L)+drawBench(t,A,labels,L);Object.assign(A,A2);
+  $('#dyn').innerHTML=g;
+  let o='';
+  if(L)labels.forEach(l=>{o+=label(l[0],l[1].x,l[1].y,l[2],l[3]);});
+  if(S.fx&&t<S.fx.until)o+=fxLayer(t);
+  const cur=STEPS[S.step];
+  if(MODE==='practice'&&cur&&t>S.busyUntil&&!drag&&!hold){
+    const a=A[cur.kind==='drag'?cur.obj:cur.part];
+    if(a)o+=cueRing(a,t,cur.kind==='drag'?'DRAG':cur.kind==='hold'?'HOLD':'CLICK');
+  }
+  $('#ovl').innerHTML=o;
+  lastA=A;
+  requestAnimationFrame(frame);
+}
+
+// ---------- interaction ----------
+const svg=$('#scene');
+function svgPt(e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse());}
+var drag=null;
+const inLM=p=>p.x>=36&&p.x<=684&&p.y>=380&&p.y<=472;
+function startClock(){if(S.t0===null)S.t0=Date.now();}
+svg.addEventListener('pointerdown',e=>{
+  if(MODE!=='practice')return;
+  const p=svgPt(e),cur=STEPS[S.step],tnow=now();
+  if(cur&&tnow>=S.busyUntil){
+    if(cur.kind==='drag'){
+      if(cur.obj==='lmode'&&inLM(p)){e.preventDefault();drag={obj:'lmode'};setFrame(p);startClock();return;}
+      const a=lastA[cur.obj];if(a&&Math.hypot(p.x-a.x,p.y-a.y)<64){e.preventDefault();drag={obj:cur.obj,moved:false,x0:p.x,v0:getVal(cur.obj)};startClock();return;}
+    }
+    if(cur.kind==='hold'){const a=lastA[cur.part];const el=e.target.closest('[data-part]');
+      if((a&&Math.hypot(p.x-a.x,p.y-a.y)<60)||(el&&el.dataset.part===cur.part)){e.preventDefault();startClock();hold={t0:tnow};S.pushV=S.pushV||0;try{svg.setPointerCapture(e.pointerId);}catch(_){}return;}}
+  }
+  if(inLM(p)&&S.stopped){e.preventDefault();drag={obj:'lmode',free:true};setFrame(p);return;}
+  if(cur&&cur.kind==='click'){const a=lastA[cur.part];if(a&&Math.hypot(p.x-a.x,p.y-a.y)<44){e.preventDefault();handlePart(cur.part);return;}}
+  const el=e.target.closest('[data-part]');if(el){e.preventDefault();handlePart(el.dataset.part);}
+});
+function setFrame(p){S.frame=clamp((p.x-40)/640*PB_LEN,0,PB_LEN);}
+window.addEventListener('pointermove',e=>{
+  if(!drag)return;const p=svgPt(e);
+  if(drag.obj==='lmode'){setFrame(p);return;}
+  drag.moved=true;
+  if(drag.obj==='cath'){let bs=S.cs,bd=1e9;for(let s=-2;s<=WIRE_TIP;s+=0.5){const q=P(s),d=(q.x-p.x)**2+(q.y-p.y)**2;if(d<bd){bd=d;bs=s;}}S.cs=clamp(bs,-2,WIRE_TIP-1);}
+  else if(drag.obj==='mduIn'){S.mduIn=clamp(drag.v0-(p.x-drag.x0)/240,0,1);}
+  else if(drag.obj==='hubPre'){const v=clamp(drag.v0+(p.x-drag.x0)/130,0,1);tg.tele=an.tele=v;}
+  else if(drag.obj==='anchor'){const v=clamp(drag.v0-(p.x-drag.x0)/130,0,1);tg.tele=an.tele=v;}
+});
+function endPointer(){
+  if(hold){const v=S.pushV;hold=null;S.pushV=0;if(v>0.05)setMsg('',`<strong>Only ${v.toFixed(1)} of 3 cc.</strong> Flush in one continuous, slow push: press and hold until the syringe is empty.`);}
+  if(!drag)return;const d=drag;drag=null;if(d.free)return;
+  const cur=STEPS[S.step];if(!cur||cur.kind!=='drag'||cur.obj!==d.obj)return;
+  const v=getVal(d.obj);
+  if(cur.goal(v)){if(cur.snap!==undefined)setVal(d.obj,cur.snap);complete(cur);}
+  else if(!d.moved&&d.obj!=='lmode')setMsg('','Press and drag: '+cur.move);
+  else setMsg('',cur.nudge(v));
+}
+window.addEventListener('pointerup',endPointer);window.addEventListener('pointercancel',endPointer);
+function setVal(o,v){if(o==='cath')S.cs=v;else if(o==='lmode')S.frame=v;else if(o==='mduIn')S.mduIn=v;else{tg.tele=an.tele=v;}}
+function getVal(o){return o==='cath'?S.cs:o==='lmode'?S.frame:o==='mduIn'?S.mduIn:an.tele;}
+function handlePart(p){
+  p=ALIAS[p]||p;if(p==='ctipC')p='ctip';if(p==='faceplateD')p='faceplate';
+  const cur=STEPS[S.step];if(!cur)return;
+  if(now()<S.busyUntil){setMsg('','Let the movement finish, then continue.');return;}
+  startClock();
+  if(cur.kind==='click'&&cur.part===p){complete(cur);return;}
+  if(cur.kind==='drag'&&(cur.obj===p||(cur.obj==='hubPre'&&p==='hub')||(cur.obj==='mduIn'&&p==='mdu'))){setMsg('','Press and drag. '+cur.move);return;}
+  if(cur.kind==='hold'&&cur.part===p){setMsg('','Press and <b>hold</b> the plunger.');return;}
+  S.errors++;setMsg('bad',`<strong>Not that one.</strong> That is the ${PARTS[p]||'wrong part'}.<br>Now: ${cur.move}`);
+}
+function complete(cur,silent){
+  HIST.push({S:JSON.parse(JSON.stringify(S)),tg:{...tg}});
+  S.fx={text:cur.fx||cur.t,until:now()+2200};
+  if(cur.apply)cur.apply();
+  S.step++;
+  if(!silent)setMsg('ok',`<strong>Step ${S.step} done.</strong> ${val(cur.see)}`);
+  if(S.step>=STEPS.length)S.tEnd=Date.now();
+  if(!silent)renderPanel();
+}
+function setMsg(type,html){S.msg={type,html};renderPanel();}
+function refreshImages(){imgKey='';lmReset();lmUpTo(S.pbT0?pbX(now()):0);}
+function settle(){const old=now()-60000;T_KEYS.forEach(k=>{if(S[k])S[k]=old;});Object.keys(tg).forEach(k=>an[k]=tg[k]);S.busyUntil=0;S.fx=null;drag=null;hold=null;drops=[];refreshImages();}
+function jumpTo(i){
+  reset();
+  for(let k=0;k<i&&k<STEPS.length;k++){const st=STEPS[k];S.busyUntil=0;if(st.kind==='drag')setVal(st.obj,st.jumpVal);complete(st,true);}
+  if(S.stopped&&S.step<=IDX.mla)S.frame=PB_LEN;
+  settle();S.errors=0;S.t0=null;
+  S.msg={type:'',html:`<strong>Jumped to step ${S.step+1}.</strong> ${STEPS[S.step]?STEPS[S.step].move:''}`};
+  renderPanel();
+}
+function back(){
+  if(!HIST.length)return;const h=HIST.pop();S=h.S;tg={...h.tg};settle();
+  S.msg={type:'',html:`<strong>Back to step ${S.step+1}.</strong> ${STEPS[S.step].move}`};renderPanel();
+}
+
+// ---------- panel ----------
+function stepList(){
+  return `<div class="steplist">`+PHASES.map((ph,pi)=>`<div><h4>${ROMAN[pi]} · ${ph.name}</h4><ol>`+STEPS.map((s,i)=>({s,i})).filter(o=>o.s.ph===pi).map(({s,i})=>
+    `<li data-go="${i}" tabindex="0" title="Go to this step" class="${i<S.step?'done':i===S.step?'cur':''}"><span class="n">${i<S.step?'✓':String(i+1).padStart(2,'0')}</span><span>${s.t}</span></li>`).join('')+`</ol></div>`).join('')+`</div>`;
+}
+function renderPanel(){
+  const el=$('#panel'),cur=STEPS[S.step];
+  const fb=S.msg?`<div class="feedback ${S.msg.type}" role="status">${S.msg.html}</div>`:`<div class="feedback" role="status">Follow the glowing orange ring in the scene.</div>`;
+  const phaseStarts=PHASES.map((p,i)=>STEPS.findIndex(s=>s.ph===i));
+  const nav=`<div class="row"><button class="btn" id="backBtn" ${HIST.length?'':'disabled'}>← Step back</button><button class="btn" id="restart2">Restart</button></div>
+   <div class="row" style="gap:6px">${PHASES.map((p,i)=>`<button class="chipbtn" data-phase="${phaseStarts[i]}" aria-pressed="${cur&&cur.ph===i}" title="Jump to the start of ${p.name}">${ROMAN[i]}</button>`).join('')}</div>
+   <label class="jumpl" for="jump">Jump to any step<select id="jump">${STEPS.map((s,i)=>`<option value="${i}" ${i===S.step?'selected':''}>${i+1}. ${s.t}</option>`).join('')}${S.step>=STEPS.length?'<option selected disabled>Run complete</option>':''}</select></label>`;
+  if(!cur){
+    const secs=S.t0?Math.round(((S.tEnd||Date.now())-S.t0)/1000):0;const z=sizing(S.dref!=null?S.dref:LES_D-6),m=geom(X_MLA);
+    el.innerHTML=`<div class="eyebrow"><span>Run complete</span><span>${STEPS.length} / ${STEPS.length}</span></div>
+     <h2 class="step-title">Set up, imaged, and out</h2>
+     <div class="stats"><div class="stat"><small>Wrong moves</small><b>${S.errors}</b></div><div class="stat"><small>Steps</small><b>${STEPS.length}</b></div><div class="stat"><small>Time</small><b>${Math.floor(secs/60)}:${String(secs%60).padStart(2,'0')}</b></div></div>
+     <dl class="res"><dt>Prep</dt><dd>Bagged, wet-assembled, 3 × 3 cc flushes</dd><dt>MLA</dt><dd>${m.LA.toFixed(1)} mm² · plaque burden ${Math.round((1-m.LA/m.EA)*100)}%</dd></dl>
+     <div class="row"><button class="btn primary" id="again">Run it again</button><button class="btn" id="toRecall">Test yourself in Recall</button></div>${nav}${stepList()}`;
+  }else{
+    el.innerHTML=`<div class="eyebrow"><span>${ROMAN[cur.ph]} · ${PHASES[cur.ph].name}</span><span>Step ${S.step+1} / ${STEPS.length}</span></div>
+     <div class="prog"><i style="width:${Math.round(S.step/STEPS.length*100)}%"></i></div>
+     <h2 class="step-title">${cur.t}</h2>
+     <div class="move">${cur.move}</div>
+     <dl class="kv"><dt>You’ll see</dt><dd>${val(cur.see)}</dd>${cur.key?`<dt>Key</dt><dd><b>${cur.key}</b></dd>`:''}</dl>
+     <div class="mnem"><small>Phase ${ROMAN[cur.ph]} memory line</small>${PHASES[cur.ph].mn}</div>
+     ${fb}${nav}<details><summary>All ${STEPS.length} steps · tap one to jump</summary>${stepList()}</details>`;
+  }
+  const on=(id,f)=>{const b=document.getElementById(id);if(b)b.onclick=f;};
+  on('backBtn',back);on('restart2',reset);on('again',reset);on('toRecall',()=>setMode('recall'));
+  const j=document.getElementById('jump');if(j)j.onchange=()=>jumpTo(+j.value);
+  el.querySelectorAll('[data-phase]').forEach(b=>b.onclick=()=>jumpTo(+b.dataset.phase));
+  el.querySelectorAll('[data-go]').forEach(li=>{const go=()=>jumpTo(+li.dataset.go);li.onclick=go;li.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go();}};});
+}
+
+// ---------- modes ----------
+function setMode(m){
+  MODE=m==='recall'?'recall':'practice';
+  document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.mode===MODE)));
+  $('#simView').hidden=MODE==='recall';$('#recallView').hidden=MODE!=='recall';
+  if(MODE==='recall')renderRecall();else renderPanel();
+}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
+$('#restart').onclick=()=>{if(MODE==='recall'){R=null;renderRecall();}else reset();};
+$('#lbls').onchange=e=>$('#scene').classList.toggle('nolabels',!e.target.checked);
+
+// ---------- recall ----------
+const CARDS=[
+ ['Who bags the MDU?','Two people: a sterile operator holds the bag open, a non-sterile helper slides the MDU and sled in.'],
+ ['Which end of the bag do you open?','The “Insert Here” end. The faceplate is at the other end and attaches to the MDU nose.'],
+ ['How is the MDU oriented in the bag?','Top of the MDU to the “This Side Up” sticker.'],
+ ['How far does the MDU go into the bag?','Until the fit is snug. Some space between the MDU nose and the faceplate is normal.'],
+ ['What unrolls the bag to full length?','The helper pulls the tabs while you hold the covered MDU.'],
+ ['When does the faceplate sticker come off?','Just before you connect the catheter.'],
+ ['Telescope position for the prep flushes?','Fully open: imaging core retracted to the proximal position.'],
+ ['Which syringe goes on the inline port?','The 3 cc flush syringe. The 10 cc goes on the side port as a reservoir.'],
+ ['Which way is the handle when you purge the tube with the 10 cc?','Left, toward the 3 cc: the 3 cc is OFF, so the 10 cc flushes out through the tube.'],
+ ['What is “wet assembly”?','Syringes, stopcock and extension tube flushed air-free before they connect to the catheter.'],
+ ['Where does the flush set connect?','To the one-way valve on the catheter hub.'],
+ ['How many prep flushes, and how much?','Two, 3 cc each, telescope open, without excessive pressure.'],
+ ['Which part of the flush goes slowest?','The first 1 cc.'],
+ ['How do you refill the 3 cc?','Turn the stopcock to the 10 cc (catheter OFF), draw 3 cc, turn it back (10 cc OFF).'],
+ ['What do you see with imaging on and the telescope open?','Partial bright concentric rings.'],
+ ['When do you close the telescope?','After docking, with imaging on, so the spinning core purges bubbles.'],
+ ['Imaging during advancement?','Off. Never advance the catheter with imaging on.'],
+ ['Where does the red anchor lock?','In the U-shaped metal connector at the “2” mark on the sled bag, after pushing the MDU forward with the brake released.'],
+ ['Why a final 3 cc flush?','To clear air that may have entered while the telescope moved.'],
+ ['How far past the lesion before pullback?','Distal marker at least 3 cm past the region of interest (per the IFU).'],
+ ['What does REC do?','Saves the run for replay, bookmarks and measurement. It does not move the core; PULLBACK does.'],
+ ['Where does the wire exit the catheter?','It enters at the tip and comes out the wire exit port near the distal end (short rail). The RO marker is 0.5 cm from the tip.'],
+ ['How tight is the Y-connector?','Only enough to stop leaking. Overtightening binds the drive cable and distorts the image.']
+];
+let R=null;
+function newQuiz(){const i=Math.floor(Math.random()*(STEPS.length-1)),c=i+1;const near=STEPS.map((s,j)=>j).filter(j=>j!==i&&j!==c&&Math.abs(j-c)<=6&&STEPS[j].t!==STEPS[c].t);return {i,correct:c,opts:shuffle([c,...shuffle(near).slice(0,3)]),picked:null};}
+function newOrder(ph){const want=STEPS.map((s,i)=>i).filter(i=>ph==='all'||STEPS[i].ph===ph);return {ph,want,pool:shuffle(want),got:[],miss:0};}
+function renderRecall(){
+  $('#recallCount').textContent=`${PHASES.length} phases · ${STEPS.length} moves`;
+  $('#phaseCards').innerHTML=PHASES.map((p,i)=>`<div class="pc"><div class="eyebrow"><span>${ROMAN[i]} · ${p.name}</span></div><p>${p.mn}</p></div>`).join('');
+  if(!R)R={tab:'next',q:newQuiz(),score:0,asked:0,order:newOrder(0),cards:shuffle(CARDS.map((c,i)=>i)),known:0,flip:false};
+  const el=$('#drills');
+  let h=`<div class="row"><button class="chipbtn" aria-pressed="${R.tab==='next'}" data-rt="next">What comes next?</button><button class="chipbtn" aria-pressed="${R.tab==='order'}" data-rt="order">Put the steps in order</button><button class="chipbtn" aria-pressed="${R.tab==='cards'}" data-rt="cards">Cue cards</button></div>`;
+  if(R.tab==='next'){const q=R.q,prev=STEPS[q.i];
+    h+=`<div class="eyebrow"><span>Choose the next step</span><span>${R.score} / ${R.asked} correct</span></div><div class="qbox"><small>You have just done step ${q.i+1}</small><div class="q">${prev.t}</div><small>${ROMAN[prev.ph]} · ${PHASES[prev.ph].name}</small></div>
+     <div class="opts">${q.opts.map(j=>{let c='';if(q.picked!==null){if(j===q.correct)c='right';else if(j===q.picked)c='wrongpick';}return `<button class="opt ${c}" data-opt="${j}" ${q.picked!==null?'disabled':''}>${STEPS[j].t}</button>`;}).join('')}</div>`;
+    if(q.picked!==null){const c=STEPS[q.correct];h+=`<div class="feedback ${q.picked===q.correct?'ok':'bad'}"><strong>${q.picked===q.correct?'Correct.':'Not quite.'}</strong> Next is step ${q.correct+1}: <b>${c.t}</b>. ${c.move}</div><div class="row"><button class="btn primary" id="nextQ">Next question</button></div>`;}
+  }else if(R.tab==='order'){const O=R.order,dn=O.got.length===O.want.length;
+    h+=`<div class="row"><span style="color:var(--muted);font-size:14px">Scope:</span>`+[0,1,2,3,4,5,'all'].map(p=>`<button class="chipbtn" data-ph="${p}" aria-pressed="${O.ph===p}">${p==='all'?'All '+STEPS.length:ROMAN[p]+' · '+PHASES[p].name}</button>`).join('')+`</div>`;
+    h+=`<div class="eyebrow"><span>${dn?'Sequence complete':'Tap the next step'}</span><span>${O.got.length}/${O.want.length} · ${O.miss} miss${O.miss===1?'':'es'}</span></div>`;
+    if(O.got.length)h+=`<ol class="seq">${O.got.map(i=>`<li><span class="n">${String(i+1).padStart(2,'0')}</span><span>${STEPS[i].t}</span></li>`).join('')}</ol>`;
+    if(!dn)h+=`<div class="pool">${O.pool.filter(i=>!O.got.includes(i)).map(i=>`<button data-pick="${i}">${STEPS[i].t}</button>`).join('')}</div>`;
+    else h+=`<div class="feedback ${O.miss===0?'ok':''}">${O.miss===0?'<strong>Perfect order.</strong>':`<strong>Done with ${O.miss} miss${O.miss===1?'':'es'}.</strong> Run it again until it is clean.`}</div><div class="row"><button class="btn primary" id="reOrder">Shuffle again</button></div>`;
+  }else{
+    if(R.cards.length){const c=CARDS[R.cards[0]];h+=`<div class="eyebrow"><span>Say it, then tap to reveal</span><span>${R.cards.length} left · ${R.known} known</span></div><div class="flash" id="flash" tabindex="0" role="button"><small>Question</small><div class="q">${c[0]}</div>${R.flip?`<small>Answer</small><div class="a">${c[1]}</div>`:''}</div><div class="row"><button class="btn" id="again2" ${R.flip?'':'disabled'}>Again</button><button class="btn primary" id="got" ${R.flip?'':'disabled'}>Got it</button></div>`;}
+    else h+=`<div class="feedback ok"><strong>All ${CARDS.length} cards cleared.</strong></div><div class="row"><button class="btn primary" id="reCards">Restart the deck</button></div>`;
+  }
+  el.innerHTML=h;
+  const on=(id,f)=>{const b=document.getElementById(id);if(b)b.onclick=f;};
+  el.querySelectorAll('[data-rt]').forEach(b=>b.onclick=()=>{R.tab=b.dataset.rt;renderRecall();});
+  el.querySelectorAll('[data-opt]').forEach(b=>b.onclick=()=>{const q=R.q;if(q.picked!==null)return;q.picked=+b.dataset.opt;R.asked++;if(q.picked===q.correct)R.score++;renderRecall();});
+  on('nextQ',()=>{R.q=newQuiz();renderRecall();});
+  el.querySelectorAll('[data-ph]').forEach(b=>b.onclick=()=>{const p=b.dataset.ph==='all'?'all':+b.dataset.ph;R.order=newOrder(p);renderRecall();});
+  el.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{const O=R.order,i=+b.dataset.pick,next=O.want[O.got.length];
+    if(i===next||STEPS[i].t===STEPS[next].t){O.got.push(next);if(i!==next)O.pool=O.pool.map(x=>x===next?i:x);renderRecall();}
+    else{O.miss++;b.classList.remove('wrong');void b.offsetWidth;b.classList.add('wrong');const ey=el.querySelector('.eyebrow span:last-child');if(ey)ey.textContent=`${O.got.length}/${O.want.length} · ${O.miss} miss${O.miss===1?'':'es'}`;}});
+  on('reOrder',()=>{R.order=newOrder(R.order.ph);renderRecall();});
+  const fl=document.getElementById('flash');if(fl){const f=()=>{R.flip=true;renderRecall();};fl.onclick=f;fl.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f();}};}
+  on('again2',()=>{const c=R.cards.shift();R.cards.splice(Math.min(3,R.cards.length),0,c);R.flip=false;renderRecall();});
+  on('got',()=>{R.cards.shift();R.known++;R.flip=false;renderRecall();});
+  on('reCards',()=>{R.cards=shuffle(CARDS.map((c,i)=>i));R.known=0;R.flip=false;renderRecall();});
+}
+
+// ---------- boot ----------
+buildStatic();reset();setMode('practice');requestAnimationFrame(frame);
+window.__ivus={jumpTo,S:()=>S,STEPS,IDX,complete,handlePart,geom,sizing,A:()=>lastA,consts:{S_BIF,X_LCX,X_DIAG,LES_DIST_S,WIRE_TIP,S_END,S_MIN}};
+})();
+</script>
+
+</body></html>
