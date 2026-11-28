@@ -65,6 +65,12 @@
       "title": "Manifold",
       "button_label": "Try Manifold",
       "file": "/images/uploads/manifold-injection-trainer.html"
+    },
+    {
+      "featured": false,
+      "title": "Femoral Angiography",
+      "button_label": "Try Femoral Angiography",
+      "file": "/images/uploads/femoral-angiography-trainer.html"
     }
   ]
 }
