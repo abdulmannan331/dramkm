@@ -95,6 +95,18 @@
       "title": "Intra-Aortic Balloon Pump Removal",
       "button_label": "Try Intra-Aortic Balloon Pump Removal",
       "file": "/images/uploads/iabp-removal-trainer.html"
+    },
+    {
+      "featured": false,
+      "title": "Coronary Physiology Setup and Measurement (iFR/FFR)",
+      "button_label": "Coronary Physiology Setup and Measurement (iFR/FFR)",
+      "file": "/images/uploads/coronary-physiology.html"
+    },
+    {
+      "featured": false,
+      "title": "Right Heart Catheterization",
+      "button_label": "Right Heart Catheterization",
+      "file": "/images/uploads/rhc_trainer.html"
     }
   ]
 }

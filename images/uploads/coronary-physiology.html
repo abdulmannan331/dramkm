@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coronary Physiology Trainer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Figtree:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+/* Layout: step rail | sterile-table stage (camera follows the action) + fluoroscopy and console row | coach panel */
+:root{
+  --bg:#edf1f0; --panel:#ffffff; --ink:#13201d; --muted:#5a6a66; --line:#d2dbd9;
+  --accent:#1f6fb3; --accent-soft:#e3eef8; --accent-ink:#ffffff;
+  --warn:#b3541a; --warn-soft:#fbeee4; --hl:#ffd23f; --chip:#f3f6f5;
+  --ffr:#8a3fb5; --ffr-soft:#f3e8fa; --ifr:#1a8a5a; --ifr-soft:#e3f4ec;
+  --f-display:"Sora","Segoe UI",system-ui,sans-serif;
+  --f-body:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0e1614; --panel:#15201d; --ink:#e2ebe8; --muted:#93a39f; --line:#2a3835;
+  --accent:#5aa8e8; --accent-soft:#16283a; --accent-ink:#06121b; --warn:#e8935a; --warn-soft:#3a2416; --chip:#1c2926;
+  --ffr:#c98ae8; --ffr-soft:#2c1938; --ifr:#4cc78a; --ifr-soft:#133024; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e1614; --panel:#15201d; --ink:#e2ebe8; --muted:#93a39f; --line:#2a3835;
+  --accent:#5aa8e8; --accent-soft:#16283a; --accent-ink:#06121b; --warn:#e8935a; --warn-soft:#3a2416; --chip:#1c2926;
+  --ffr:#c98ae8; --ffr-soft:#2c1938; --ifr:#4cc78a; --ifr-soft:#133024; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.45;padding:18px max(16px,env(safe-area-inset-left,0px)) 28px}
+button{font:inherit;color:inherit}
+button:focus-visible{outline:2px solid var(--hl);outline-offset:2px}
+.wrap{max-width:1360px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
+h1{font-family:var(--f-display);font-weight:700;font-size:28px;letter-spacing:-.02em;margin:0;line-height:1.05;text-wrap:balance}
+h1 small{display:block;font-family:var(--f-body);font-weight:500;font-size:13px;color:var(--muted);letter-spacing:.02em;margin-top:6px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tabs{display:flex;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:4px}
+.tabs button{font:600 13.5px var(--f-body);border:0;background:transparent;color:var(--muted);padding:8px 14px;border-radius:7px;cursor:pointer}
+.tabs button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+#idxTabs button[data-i="ifr"][aria-pressed="true"]{background:var(--ifr);color:#fff}
+#idxTabs button[data-i="ffr"][aria-pressed="true"]{background:var(--ffr);color:#fff}
+.tool{font:600 13px var(--f-body);border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:8px 12px;border-radius:8px;cursor:pointer}
+.tool:hover{border-color:var(--accent)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.rail{padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
+.rail .ph{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.rail .ph b{font:700 11.5px var(--f-body);letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin-right:4px}
+.rail button{border:1px solid var(--line);background:var(--chip);font:600 12.5px var(--f-body);padding:3px 9px;border-radius:999px;cursor:pointer;display:flex;gap:5px;align-items:baseline}
+.rail button:disabled{cursor:default}
+.rail button .n{font:500 10.5px var(--f-mono);color:var(--muted)}
+.rail button.done{background:var(--accent-soft);border-color:transparent;color:var(--accent)}
+.rail button.cur{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.rail button.cur .n{color:var(--accent-ink)}
+.rail button.diff{box-shadow:inset 0 -2px 0 var(--ffr)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:14px;align-items:start}
+@media (max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.coach{order:-1}}
+.stagecol{display:flex;flex-direction:column;gap:14px;min-width:0}
+.stage{overflow:hidden;padding:0}
+.stage svg{display:block;width:100%;height:auto;aspect-ratio:2;user-select:none;-webkit-user-select:none}
+.stagebar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border-top:1px solid var(--line);flex-wrap:wrap}
+.stagebar .legend{font-size:12.5px;color:var(--muted);flex:1 1 240px}
+.hotpart{cursor:pointer}
+.beacon .bHalo{fill:var(--hl);opacity:.22}
+.beacon .bRing{fill:none;stroke:var(--hl)}
+.beacon .bPulse{fill:none;stroke:var(--hl);animation:beat 1.1s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes beat{0%{transform:scale(.7);opacity:1}100%{transform:scale(1.7);opacity:0}}
+.pairs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:14px}
+@media (max-width:760px){.pairs{grid-template-columns:1fr}}
+.fluoro{position:relative;overflow:hidden;background:#b6babe;border-radius:12px}
+.fluoro svg{display:block;width:100%;height:100%;min-height:320px}
+.fl-tag{position:absolute;left:10px;top:8px;font:600 11px var(--f-mono);color:#20262b;opacity:.8}
+.fl-read{position:absolute;left:10px;bottom:8px;font:600 11px var(--f-mono);color:#fff;background:rgba(15,20,25,.75);padding:3px 7px;border-radius:5px}
+/* console: fixed dark hardware */
+.console{background:#1b2127;border-radius:12px;padding:10px;border:1px solid #0b0e11;box-shadow:inset 0 0 0 2px #2b343c;color:#e8eef2}
+.console .model{display:flex;justify-content:space-between;color:#8996a1;font:600 11px var(--f-mono);letter-spacing:.06em;margin:0 2px 8px}
+.screen{background:#05090c;border-radius:6px;padding:8px;border:1px solid #2f3a43}
+.vals{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.val{background:#0c1318;border:1px solid #1d2830;border-radius:5px;padding:5px 7px;min-width:0}
+.val .k{font:600 10px var(--f-mono);letter-spacing:.05em;color:#7e8d98;white-space:nowrap}
+.val .v{font:600 21px var(--f-mono);font-variant-numeric:tabular-nums;color:#e8eef2;line-height:1.15;white-space:nowrap}
+.val .s{font:500 10px var(--f-mono);color:#7e8d98;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.val.pa .k,.val.pa .v{color:#ff5a4f}
+.val.pd .k,.val.pd .v{color:#ffd23f}
+.val.rec .v{color:#7fd3ff}
+.val.glow,.key.glow{box-shadow:0 0 0 3px var(--hl);animation:kglow 1.2s ease-in-out infinite;cursor:pointer}
+@keyframes kglow{50%{box-shadow:0 0 0 3px var(--hl),0 0 18px 4px rgba(255,210,63,.55)}}
+.status{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0;min-height:20px}
+.status span{font:600 10px var(--f-mono);padding:2px 6px;border-radius:4px;background:#1c262e;color:#9fb0bc}
+.status .w{background:#4a2a10;color:#ffc27a}.status .ok{background:#123522;color:#7fe0a5}.status .hy{background:#3b1340;color:#f3a6ff}
+canvas#wave{display:block;width:100%;height:170px;background:#05090c}
+.keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
+.hemo{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#10161b;border:1px solid #2f3a43;border-radius:7px;padding:6px 8px;margin-bottom:10px;font:600 11px var(--f-mono);letter-spacing:.05em;color:#9fb0bc}
+.hemo em{font-style:normal;color:#6c7d89}
+.hemo-ok{color:#7fe0a5}
+.key{background:linear-gradient(#3a444d,#2a3239);border:1px solid #0b0e11;border-radius:7px;color:#e8eef2;padding:9px 2px;font:600 12px var(--f-mono);cursor:pointer;box-shadow:0 2px 0 #0b0e11}
+.key:active{transform:translateY(1px)}
+.vit{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px;font:500 12px var(--f-mono);color:#9fb0bc}
+.vit b{color:#e8eef2}
+@media (max-width:560px){.vals{grid-template-columns:repeat(3,minmax(0,1fr))}.keys{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* coach */
+.coach{padding:16px;display:flex;flex-direction:column;gap:12px;position:sticky;top:12px}
+@media (max-width:900px){.coach{position:static}}
+.phase{display:flex;justify-content:space-between;gap:8px;white-space:nowrap;font:600 11.5px var(--f-body);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.phase .pp{color:var(--accent);overflow:hidden;text-overflow:ellipsis;min-width:0}
+.cue{font-family:var(--f-display);font-weight:700;font-size:32px;line-height:1.05;letter-spacing:-.02em;margin:0;text-wrap:balance}
+.instr{font-size:16.5px;font-weight:600;line-height:1.4;margin:0}
+.how{font-size:14px;color:var(--muted);margin:0}
+.msg{font-size:14px;padding:8px 10px;border-radius:8px;background:var(--chip);min-height:38px}
+.msg.warn{background:var(--warn-soft);color:var(--warn)}
+.msg.ok{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.diff{border-radius:8px;padding:8px 10px;font-size:14px;background:var(--ffr-soft);border-left:3px solid var(--ffr)}
+.diff b{font:700 11px var(--f-body);letter-spacing:.09em;text-transform:uppercase;color:var(--ffr);display:block;margin-bottom:2px}
+.tag{display:inline-block;font:700 10.5px var(--f-body);letter-spacing:.08em;text-transform:uppercase;padding:2px 7px;border-radius:999px;vertical-align:middle;margin-left:6px}
+.tag.ffr{background:var(--ffr-soft);color:var(--ffr)}.tag.ifr{background:var(--ifr-soft);color:var(--ifr)}
+.pearl{border-left:3px solid var(--accent);padding:4px 0 4px 10px;font-size:14px}
+.pearl b{font:700 11px var(--f-body);letter-spacing:.09em;text-transform:uppercase;color:var(--accent);display:block}
+.choices{display:grid;gap:6px}
+.choices p{margin:0;font-size:14px;font-weight:600}
+.choices button{text-align:left;border:1px solid var(--line);background:var(--chip);padding:9px 11px;border-radius:8px;font:500 14px var(--f-body);cursor:pointer}
+.choices button b{font-weight:700;margin-right:6px}
+.choices button.bad{border-color:var(--warn);background:var(--warn-soft);color:var(--warn)}
+.primary{font:600 14px var(--f-body);border:0;background:var(--accent);color:var(--accent-ink);padding:10px 16px;border-radius:8px;cursor:pointer}
+.stats{display:flex;gap:16px;font:500 12.5px var(--f-mono);color:var(--muted);flex-wrap:wrap}
+.mnemo{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:10px}
+.mnemo b{color:var(--ink)}
+.result{border-radius:10px;padding:10px 12px;background:var(--accent-soft);font-size:14px}
+.result table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.result td{padding:4px 0;border-bottom:1px solid var(--line)}
+.result td:last-child{text-align:right;font:600 14px var(--f-mono)}
+/* reference */
+.ref{padding:18px;display:flex;flex-direction:column;gap:14px}
+.ref h2{font:700 22px var(--f-display);margin:0}
+.ref>p{margin:0;color:var(--muted);max-width:70ch}
+.cmp{overflow-x:auto}
+.cmp table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}
+.cmp th,.cmp td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.cmp th{font:700 12px var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.cmp td:first-child{font-weight:600;width:22%}
+.glossary{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px 18px}
+.glossary li{display:grid;grid-template-columns:26px 1fr;gap:8px;font-size:14px;min-width:0}
+.glossary li span{font:700 12px var(--f-mono);background:var(--accent);color:var(--accent-ink);border-radius:999px;width:24px;height:24px;display:grid;place-items:center}
+.glossary b{display:block}
+footer{font-size:12.5px;color:var(--muted);max-width:900px}
+@media (prefers-reduced-motion:reduce){.beacon .bPulse,.val.glow,.key.glow{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Coronary Physiology Trainer<small>Pressure-wire set-up and measurement, step by step · iFR and FFR</small></h1>
+  <div class="row">
+    <div class="tabs" id="idxTabs" role="group" aria-label="Index">
+      <button data-i="ifr" aria-pressed="false">iFR</button>
+      <button data-i="ffr" aria-pressed="true">FFR</button>
+    </div>
+    <div class="tabs" role="group" aria-label="Mode">
+      <button id="mLearn" aria-pressed="true">Practice</button>
+      <button id="mRecall" aria-pressed="false">Recall</button>
+    </div>
+    <button class="tool" id="btnRestart">Restart</button>
+  </div>
+</header>
+
+<nav class="card rail" id="rail" aria-label="Steps"></nav>
+
+<div class="grid">
+<div class="stagecol">
+  <div class="card stage">
+    <svg id="stage" viewBox="-150 -90 2120 1060" role="img" aria-label="Sterile table with manifold, transducer, Y-connector, guide catheter, pressure wire, drug syringes and infusion pump">
+      <defs>
+        <radialGradient id="drape" cx=".45" cy=".35" r=".85"><stop offset="0" stop-color="#2a6a8c"/><stop offset=".55" stop-color="#1d4f6b"/><stop offset="1" stop-color="#123447"/></radialGradient>
+        <pattern id="weave" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 3h6M3 0v6" stroke="#ffffff" stroke-opacity=".035"/></pattern>
+        <linearGradient id="house" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#eef1f4"/><stop offset=".75" stop-color="#cdd4db"/><stop offset="1" stop-color="#97a3ae"/></linearGradient>
+        <linearGradient id="steel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6f7f9"/><stop offset=".45" stop-color="#b7c0c9"/><stop offset="1" stop-color="#5f6973"/></linearGradient>
+        <linearGradient id="clear" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4fbff" stop-opacity=".9"/><stop offset=".5" stop-color="#cfe3ef" stop-opacity=".6"/><stop offset="1" stop-color="#eef8ff" stop-opacity=".85"/></linearGradient>
+        <linearGradient id="rubber" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#555b63"/><stop offset=".5" stop-color="#25292e"/><stop offset="1" stop-color="#101215"/></linearGradient>
+        <linearGradient id="teal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fd0d6"/><stop offset=".5" stop-color="#1f9aa3"/><stop offset="1" stop-color="#11666d"/></linearGradient>
+        <linearGradient id="trayG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6ebef"/><stop offset=".5" stop-color="#b9c3cb"/><stop offset="1" stop-color="#8e99a3"/></linearGradient>
+        <linearGradient id="screenG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d2a1c"/><stop offset="1" stop-color="#05140c"/></linearGradient>
+        <filter id="sh" x="-20%" y="-20%" width="140%" height="170%"><feDropShadow dx="0" dy="12" stdDeviation="10" flood-color="#000" flood-opacity=".35"/></filter>
+        <filter id="shs" x="-20%" y="-20%" width="140%" height="170%"><feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#000" flood-opacity=".35"/></filter>
+      </defs>
+      <rect x="-400" y="-400" width="2600" height="1800" fill="url(#drape)"/>
+      <rect x="-400" y="-400" width="2600" height="1800" fill="url(#weave)"/>
+      <g stroke="#a8d6ee" stroke-opacity=".07" fill="none" stroke-width="2"><path d="M0 300 Q500 260 1700 330"/><path d="M0 560 Q700 600 1700 520"/><path d="M0 860 Q600 820 1700 880"/></g>
+
+      <!-- ===== MANIFOLD (same drawing as the Indeflator Trainer, moved right) ===== -->
+      <g transform="translate(720,0)">
+      <g id="manifoldG" filter="url(#shs)">
+        <!-- transducer -->
+        <path d="M280 110 V82" stroke="#9aa3ad" stroke-width="12" stroke-linecap="round"/>
+        <path d="M280 58 C 270 0 230 -50 190 -90" stroke="#6d7783" stroke-width="5" fill="none"/>
+        <g class="hotpart" data-at="transducer">
+        <rect x="248" y="40" width="64" height="44" rx="8" fill="#f7f8fa" stroke="#6d7783" stroke-width="2.5"/>
+        <circle cx="280" cy="62" r="10" fill="none" stroke="#6d7783" stroke-width="3"/>
+        </g>
+        <!-- saline bag -->
+        <path d="M410 110 V94" stroke="#9aa3ad" stroke-width="12" stroke-linecap="round"/>
+        <path d="M372 0 L448 0 L448 70 Q448 86 432 88 L420 88 L420 96 L400 96 L400 88 L388 88 Q372 86 372 70 Z" fill="#f7f8fa" stroke="#6d7783" stroke-width="2.5"/>
+        <rect x="375" y="22" width="70" height="62" rx="6" fill="#d5ecf7" opacity=".8"/>
+        <!-- waste bag sharing the saline port, with one-way valves -->
+        <path d="M410 128 H342 V106" fill="none" stroke="#9aa3ad" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M342 -90 V30" stroke="#8fa3b3" stroke-width="3"/>
+        <path d="M320 30 L364 30 L364 92 Q364 100 356 100 L350 100 L350 108 L334 108 L334 100 L328 100 Q320 100 320 92 Z" fill="#f7f8fa" stroke="#6d7783" stroke-width="2.5"/>
+        <rect x="323" y="78" width="38" height="19" rx="3" fill="#a3222b" opacity=".45"/>
+        <polygon points="401,100 419,100 410,111" fill="#3a434d"/>
+        <polygon points="384,119 384,137 370,128" fill="#3a434d"/>
+        <!-- contrast bottle (inverted) -->
+        <path d="M540 110 V98" stroke="#9aa3ad" stroke-width="12" stroke-linecap="round"/>
+        <path d="M500 0 L580 0 L580 66 Q580 80 566 82 L556 82 L556 98 L524 98 L524 82 L514 82 Q500 80 500 66 Z" fill="#f7f8fa" stroke="#6d7783" stroke-width="2.5"/>
+        <rect id="conFill" x="503" y="8" width="74" height="70" fill="#efd57a" opacity=".9"/>
+        <!-- connecting tubing to catheter -->
+        <path d="M0 190 H120" stroke="#6d7783" stroke-width="24" stroke-linecap="round"/>
+        <path d="M0 190 H120" stroke="#f7f8fa" stroke-width="19" stroke-linecap="round"/>
+        <path id="extCh" d="M0 190 H120" stroke="#d5ecf7" stroke-width="9"/>
+        <!-- manifold body -->
+        <rect x="104" y="166" width="536" height="48" rx="10" fill="#f7f8fa" stroke="#6d7783" stroke-width="2.5"/>
+        <rect id="manCh" x="112" y="183" width="520" height="14" rx="5" fill="#d5ecf7"/>
+        <g id="valves"></g>
+        <!-- control syringe on the manifold -->
+        <rect x="640" y="174" width="30" height="32" rx="5" fill="#f7f8fa" stroke="#6d7783" stroke-width="2.5"/>
+        <rect x="670" y="156" width="200" height="68" rx="7" fill="#f7f8fa" fill-opacity=".85" stroke="#6d7783" stroke-width="2.5"/>
+        <rect x="673" y="159" width="60" height="62" fill="#d5ecf7"/>
+        <rect x="733" y="159" width="12" height="62" rx="2" fill="#3a434d"/>
+        <rect x="745" y="180" width="150" height="20" rx="3" fill="#f7f8fa" stroke="#6d7783" stroke-width="2.5"/>
+        <rect x="866" y="138" width="11" height="104" rx="3" fill="#f7f8fa" stroke="#6d7783" stroke-width="2.5"/>
+        <circle cx="916" cy="190" r="21" fill="none" stroke="#3a434d" stroke-width="10"/>
+      </g>
+      <g id="levelG" opacity="0">
+        <path d="M120 62 H246" stroke="#ffd23f" stroke-width="3" stroke-dasharray="12 8"/>
+        <text x="-40" y="68" font-size="19" font-weight="700" fill="#ffd23f" stroke="#0d2433" stroke-width="4" paint-order="stroke">heart level ✓</text>
+      </g>
+      <g class="slabels" font-size="28" font-weight="700" fill="#fff" stroke="#0d2433" stroke-width="5" paint-order="stroke">
+        <text x="214" y="146">Manifold</text>
+        <text x="600" y="34">Contrast</text>
+        <text x="456" y="80" font-size="22">Saline</text>
+        <text x="300" y="20" font-size="20">Waste</text>
+        <text x="40" y="24" font-size="22">Transducer</text>
+        <text x="690" y="270" font-size="22">Control syringe</text>
+      </g>
+      </g>
+
+      <!-- tubing from manifold to the Y-connector side arm -->
+      <path d="M596 190 H824" stroke="#6d7783" stroke-width="24"/>
+      <path d="M596 190 H824" stroke="#f7f8fa" stroke-width="19"/>
+      <path d="M596 190 H824" stroke="#d5ecf7" stroke-width="9"/>
+      <path d="M520 190 C462 190 560 300 612 360" fill="none" stroke="#6d7783" stroke-width="16" stroke-linecap="round"/>
+      <path d="M520 190 C462 190 560 300 612 360" fill="none" stroke="#e6f3fa" stroke-width="12" stroke-linecap="round"/>
+      <!-- end stopcock (zeroing), on the line after the manifold -->
+      <g id="endSC" transform="translate(556,190)" filter="url(#shs)">
+        <rect x="-62" y="-12" width="36" height="24" rx="4" fill="#f7f8fa" stroke="#6d7783" stroke-width="2.5"/>
+        <rect x="26" y="-12" width="36" height="24" rx="4" fill="#f7f8fa" stroke="#6d7783" stroke-width="2.5"/>
+        <rect x="-13" y="-66" width="26" height="44" rx="4" fill="#f7f8fa" stroke="#6d7783" stroke-width="2.5"/>
+        <circle r="28" fill="#f7f8fa" stroke="#6d7783" stroke-width="2.5"/>
+        <g id="lev-x" class="hotpart" data-at="xLever"><rect x="0" y="-10" width="58" height="20" rx="10" fill="#3a434d"/><circle r="13" fill="#3a434d"/></g>
+        <text id="vs-x" x="30" y="66" text-anchor="start" font-family="IBM Plex Mono,monospace" font-size="17" font-weight="700" fill="#fff" stroke="#0d2433" stroke-width="4" paint-order="stroke">OFF TO AIR PORT</text>
+        <text x="40" y="-62" font-size="18" font-weight="700" fill="#fff" stroke="#0d2433" stroke-width="4" paint-order="stroke">air port</text>
+      </g>
+      <!-- saline flush path (animated) -->
+      <path id="flowS" d="M1130 104 V190 H520 C462 190 560 300 612 360 L590 412 L0 420" fill="none" stroke="#4cc2ff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="16 12" opacity="0"/>
+
+      <!-- ===== GUIDE CATHETER + Y-CONNECTOR ===== -->
+      <g filter="url(#shs)">
+        <path d="M-10 420 H430" stroke="#2c3e50" stroke-width="12" stroke-linecap="round"/>
+        <path d="M-10 420 H430" stroke="#6f8ca3" stroke-width="4"/>
+        <rect x="420" y="404" width="44" height="32" rx="6" fill="url(#house)" stroke="#8f9aa5"/>
+        <path d="M430 404v32M440 404v32M450 404v32" stroke="#a3aeb8"/>
+        <path d="M585 410 L612 360" stroke="#9fb7c7" stroke-width="20" stroke-linecap="round"/>
+        <path d="M585 410 L612 360" stroke="#eef8ff" stroke-width="14" stroke-linecap="round"/>
+        <rect x="462" y="406" width="186" height="28" rx="7" fill="url(#clear)" stroke="#8fb0c4" stroke-width="2"/>
+        <path d="M470 414 H640" stroke="#fff" stroke-width="3" opacity=".7"/>
+        <g class="hotpart" data-at="valve">
+          <rect x="644" y="392" width="44" height="56" rx="9" fill="url(#teal)" stroke="#0e5b61"/>
+          <g id="knobRidges" stroke="#0e5b61" stroke-width="2"><path d="M652 396v48M660 396v48M668 396v48M676 396v48M684 396v48"/></g>
+        </g>
+      </g>
+
+      <!-- ===== PRESSURE WIRE ===== -->
+      <g id="wireIns" style="display:none"><path d="M688 420 H1184" fill="none" stroke="#e8eef2" stroke-width="3"/>
+        <path d="M1276 420 C1380 420 1460 446 1720 446" fill="none" stroke="#e8eef2" stroke-width="7"/>
+        <g filter="url(#shs)"><rect x="1180" y="404" width="96" height="32" rx="10" fill="url(#house)" stroke="#7d8b96"/>
+        <rect x="1190" y="412" width="26" height="16" rx="3" fill="#7d8b96"/><circle cx="1260" cy="420" r="6" fill="#3df08a"/></g>
+        <g class="slabels" font-size="20" font-weight="700" fill="#fff" stroke="#0d2433" stroke-width="5" paint-order="stroke"><text x="1180" y="394">Connector</text><text x="1300" y="478" font-size="18">to console (Pd)</text></g>
+      </g>
+      <g id="hoopG" class="hotpart" data-at="hoop" filter="url(#shs)">
+        <circle cx="1100" cy="710" r="160" fill="none" stroke="#3f8fcb" stroke-width="16" opacity=".9"/>
+        <circle id="hoopIn1" cx="1100" cy="710" r="160" fill="none" stroke="#bfe2f8" stroke-width="4"/>
+        <circle cx="1100" cy="710" r="138" fill="none" stroke="#3f8fcb" stroke-width="13" opacity=".85"/>
+        <circle id="hoopIn2" cx="1100" cy="710" r="138" fill="none" stroke="#bfe2f8" stroke-width="3"/>
+        <path d="M966 604 L992 630" stroke="#3f8fcb" stroke-width="14" stroke-linecap="round"/>
+      </g>
+      <g class="hotpart" data-at="flushPort" filter="url(#shs)">
+        <circle cx="962" cy="600" r="7" fill="#2a6fa3" stroke="#bfe2f8" stroke-width="2.5"/>
+        <circle cx="962" cy="600" r="3" fill="#0d2433"/>
+      </g>
+      <g id="connHoop">
+      <path d="M1213 823 C1240 860 1262 876 1300 880" fill="none" stroke="#e8eef2" stroke-width="3"/>
+      <g class="hotpart" data-at="connector" filter="url(#shs)">
+        <rect x="1296" y="864" width="92" height="32" rx="10" fill="url(#house)" stroke="#7d8b96"/>
+        <rect x="1306" y="872" width="26" height="16" rx="3" fill="#7d8b96"/>
+        <circle id="connLed" cx="1372" cy="880" r="6" fill="#55606a"/>
+      </g>
+      <path id="connCable" d="M1388 880 C1480 880 1560 900 1720 900" fill="none" stroke="#e8eef2" stroke-width="7" style="display:none"/>
+      </g>
+      <g id="introG" class="hotpart" data-at="introducer">
+        <rect x="688" y="414" width="76" height="12" fill="url(#steel)"/>
+        <rect x="762" y="404" width="34" height="32" rx="5" fill="#7fd1a8" fill-opacity=".9" stroke="#3f9a6e"/>
+      </g>
+      <g id="torqueG" class="hotpart" data-at="torque" style="display:none" filter="url(#shs)">
+        <rect x="872" y="404" width="50" height="32" rx="8" fill="url(#house)" stroke="#7d8b96"/>
+        <path d="M880 404v32M888 404v32M896 404v32M904 404v32" stroke="#9aa6b1" stroke-width="2"/>
+        <rect x="914" y="410" width="20" height="20" rx="4" fill="#b7c2cb" stroke="#7d8b96"/>
+      </g>
+
+      <!-- ===== DRUG TRAY ===== -->
+      <g filter="url(#sh)"><rect x="40" y="590" width="390" height="190" rx="18" fill="url(#trayG)"/><rect x="54" y="604" width="362" height="162" rx="12" fill="#c9d2d9"/></g>
+      <g class="hotpart" data-at="anticoag" transform="translate(0 14)">
+        <rect x="80" y="624" width="250" height="34" rx="6" fill="url(#clear)" stroke="#8fb0c4" stroke-width="2"/>
+        <rect id="acFill" x="84" y="628" width="238" height="26" fill="#f7f7ff"/>
+        <rect x="150" y="624" width="70" height="34" fill="#e9c400" opacity=".85"/>
+        <rect x="330" y="634" width="30" height="14" fill="#e8eef2" stroke="#8f9aa5"/>
+        <rect x="44" y="632" width="36" height="18" rx="3" fill="#d0d8de" stroke="#8f9aa5"/>
+      </g>
+      <g class="hotpart" data-at="ntg" transform="translate(0 18)">
+        <rect x="80" y="702" width="250" height="34" rx="6" fill="url(#clear)" stroke="#8fb0c4" stroke-width="2"/>
+        <rect id="ntgFill" x="84" y="706" width="238" height="26" fill="#f7f7ff"/>
+        <rect x="150" y="702" width="70" height="34" fill="#d64b8a" opacity=".85"/>
+        <rect x="330" y="712" width="30" height="14" fill="#e8eef2" stroke="#8f9aa5"/>
+        <rect x="44" y="710" width="36" height="18" rx="3" fill="#d0d8de" stroke="#8f9aa5"/>
+      </g>
+
+      <!-- ===== INFUSION PUMP ===== -->
+      <g id="pumpG" class="hotpart" data-at="pump" filter="url(#sh)">
+        <path d="M480 760 V972" stroke="#b9c3cb" stroke-width="8"/>
+        <rect x="470" y="800" width="260" height="150" rx="16" fill="url(#house)" stroke="#8d98a3"/>
+        <rect x="490" y="818" width="220" height="74" rx="6" fill="url(#screenG)"/>
+        <text id="pump1" x="502" y="846" font-size="19" fill="#6ff0a6" font-family="IBM Plex Mono,monospace">STANDBY</text>
+        <text id="pump2" x="502" y="874" font-size="17" fill="#6ff0a6" font-family="IBM Plex Mono,monospace">Adenosine</text>
+        <circle cx="512" cy="920" r="13" fill="#2fbf71"/><circle cx="550" cy="920" r="13" fill="#e04a3a"/>
+        <rect x="586" y="908" width="122" height="24" rx="6" fill="#cfd8df"/>
+      </g>
+      <g id="pumpNA" opacity="0"><text x="600" y="790" text-anchor="middle" font-size="20" font-weight="700" fill="#ffd23f" stroke="#0d2433" stroke-width="4" paint-order="stroke">not used for iFR</text></g>
+
+      <g class="slabels" font-size="24" font-weight="700" fill="#fff" stroke="#0d2433" stroke-width="5" paint-order="stroke">
+        <text x="20" y="390">Guide catheter → patient</text>
+        <text x="470" y="508" font-size="22">Y-connector</text>
+        <text x="440" y="96" font-size="20">End stopcock (zeroing)</text>
+        <text x="610" y="380" font-size="20">Hemostatic valve</text>
+        <text x="700" y="470" font-size="20" id="introLbl">Introducer</text>
+        <text x="1010" y="716">Pressure wire</text>
+        <text x="1030" y="744" font-size="18">0.014″, in hoop</text>
+        <text x="850" y="590" font-size="20">Flush port</text>
+        <text id="lblConn" x="1300" y="934" font-size="20">Connector</text>
+        <text x="90" y="616" font-size="20">Anticoagulant</text>
+        <text x="90" y="712" font-size="20">IC nitroglycerin</text>
+        <text x="490" y="986" font-size="20">IV pump · adenosine</text>
+        <text id="lblPd" x="1500" y="930" font-size="18">to console (Pd)</text>
+        <text x="840" y="-56" font-size="18">to console (Pa)</text>
+        <text x="862" y="396" font-size="18" id="torqueLbl" style="display:none">Torque device</text>
+      </g>
+
+      <!-- beacon + label -->
+      <g id="beacon" class="beacon" style="display:none;cursor:pointer">
+        <circle class="bHalo"/><circle class="bRing"/><circle class="bPulse"/><circle id="bHit" fill="#000" fill-opacity="0"/>
+      </g>
+      <g id="tlab" style="display:none;pointer-events:none"><rect id="tlBg" rx="10" fill="#ffd23f"/><text id="tlTx" font-weight="800" fill="#1a1400"></text></g>
+    </svg>
+    <div class="stagebar">
+      <span class="legend" id="legend">Tap the glowing part to do each step.</span>
+      <button class="tool" id="btnLabels" aria-pressed="true">Hide labels</button>
+    </div>
+  </div>
+
+  <div class="pairs">
+    <div class="fluoro" aria-label="Fluoroscopy">
+      <svg id="fluoroSvg" viewBox="300 70 430 540" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Cine fluoroscopy of the left coronary artery with a JL4 guide catheter and pressure wire">
+        <defs>
+          <radialGradient id="cine" cx=".45" cy=".45" r=".75"><stop offset="0" stop-color="#d5d8db"/><stop offset=".7" stop-color="#b6babe"/><stop offset="1" stop-color="#7f8489"/></radialGradient>
+          <mask id="lesionMask" maskUnits="userSpaceOnUse" x="0" y="0" width="1100" height="620">
+            <rect width="1100" height="620" fill="#fff"/>
+            <path id="mCut" fill="none" stroke="#000" stroke-width="10"/><path id="mNarrow" fill="none" stroke="#fff" stroke-linecap="round"/>
+            <path id="mTA" fill="none" stroke="#000" stroke-width="10"/><path id="mTA2" fill="none" stroke="#fff"/>
+            <path id="mTB" fill="none" stroke="#000" stroke-width="10"/><path id="mTB2" fill="none" stroke="#fff"/>
+          </mask>
+        </defs>
+        <rect x="0" y="0" width="1100" height="620" fill="url(#cine)"/><rect x="574" y="0" width="128" height="620" fill="#9ea3a8" opacity=".55"/><rect x="584" y="10" width="108" height="48" rx="10" fill="#8f949a" opacity=".55"/><rect x="584" y="72" width="108" height="48" rx="10" fill="#8f949a" opacity=".55"/><rect x="584" y="134" width="108" height="48" rx="10" fill="#8f949a" opacity=".55"/><rect x="584" y="196" width="108" height="48" rx="10" fill="#8f949a" opacity=".55"/><rect x="584" y="258" width="108" height="48" rx="10" fill="#8f949a" opacity=".55"/><rect x="584" y="320" width="108" height="48" rx="10" fill="#8f949a" opacity=".55"/><rect x="584" y="382" width="108" height="48" rx="10" fill="#8f949a" opacity=".55"/><rect x="584" y="444" width="108" height="48" rx="10" fill="#8f949a" opacity=".55"/><rect x="584" y="506" width="108" height="48" rx="10" fill="#8f949a" opacity=".55"/><rect x="584" y="568" width="108" height="48" rx="10" fill="#8f949a" opacity=".55"/><ellipse cx="510" cy="440" rx="235" ry="160" transform="rotate(28 510 440)" fill="#a7abb0" opacity=".55"/><ellipse cx="520" cy="440" rx="122" ry="62" transform="rotate(32 520 440)" fill="#9da1a6" opacity=".5"/><path d="M640.0 640.0 L640.0 632.0 L640.0 624.0 L640.0 616.0 L640.0 608.0 L640.0 600.0 L640.0 592.0 L640.0 584.0 L640.0 576.0 L640.0 568.0 L640.0 560.0 L640.0 552.0 L640.0 544.0 L640.0 536.0 L640.0 528.0 L640.0 520.0 L640.0 512.0 L640.0 504.0 L640.0 496.0 L640.0 488.0 L640.0 480.0 L640.0 472.0 L640.0 464.0 L640.0 456.0 L640.0 448.0 L640.0 440.0 L640.0 432.0 L640.0 424.0 L640.0 416.0 L640.0 408.0 L640.0 400.0 L640.0 392.0 L640.0 384.0 L640.0 376.0 L640.0 368.0 L640.0 360.0 L640.0 352.0 L640.0 344.0 L640.0 336.0 L640.0 328.0 L640.0 320.0 L640.0 312.0 L640.0 304.0 L640.0 296.0 L640.0 288.0 L640.0 280.0 L640.0 272.0 L640.0 264.0 L640.0 256.0 L640.0 248.0 L640.0 240.0 L639.7 231.3 L639.0 222.9 L637.7 214.9 L636.0 207.3 L633.8 200.0 L631.3 193.0 L628.3 186.4 L624.9 180.2 L621.2 174.2 L617.1 168.6 L612.7 163.4 L608.1 158.5 L603.1 153.9 L597.9 149.6 L592.5 145.7 L586.8 142.1 L581.0 138.8 L575.0 135.8 L568.8 133.2 L562.6 130.9 L556.2 128.9 L549.7 127.2 L543.2 125.8 L536.6 124.8 L530.0 124.0 L523.4 123.6 L516.8 123.4 L510.3 123.6 L503.8 124.0 L497.4 124.8 L491.2 125.9 L485.0 127.2 L479.0 128.9 L473.2 130.8 L467.5 133.0 L462.1 135.6 L456.9 138.4 L451.9 141.5 L447.3 144.8 L442.9 148.5 L438.8 152.4 L435.1 156.6 L431.7 161.1 L428.7 165.9 L426.2 170.9 L424.0 176.2 L422.3 181.7 L421.0 187.6 L420.3 193.6 L420.0 200.0 L420.0 208.0 L420.0 216.0 L420.0 224.0 L420.0 232.0 L420.0 240.0 L420.0 248.0 L420.0 256.0 L420.0 264.0 L420.0 272.0 L420.0 280.0 L420.0 288.0" stroke="#a4a9ae" stroke-width="58" fill="none" stroke-linecap="round" opacity=".7"/><circle cx="420" cy="306" r="40" fill="#a4a9ae" opacity=".7"/><path d="M70 90 Q 150 60 230 90" stroke="#9ea3a8" stroke-width="10" fill="none" opacity=".45"/><path d="M70 170 Q 150 140 230 170" stroke="#9ea3a8" stroke-width="10" fill="none" opacity=".45"/><path d="M70 250 Q 150 220 230 250" stroke="#9ea3a8" stroke-width="10" fill="none" opacity=".45"/><path d="M870 90 Q 950 60 1030 90" stroke="#9ea3a8" stroke-width="10" fill="none" opacity=".45"/><path d="M870 170 Q 950 140 1030 170" stroke="#9ea3a8" stroke-width="10" fill="none" opacity=".45"/><path d="M870 250 Q 950 220 1030 250" stroke="#9ea3a8" stroke-width="10" fill="none" opacity=".45"/>
+        <g id="vessels" stroke="#4a4e52" fill="none" stroke-linecap="round" opacity=".38">
+          <path d="M446 298 C 458 296 470 297 482 300" stroke-width="9"/>
+          <g mask="url(#lesionMask)"><path id="lad" d="M482 300 C 486 316 478 336 468 352 C 456 374 446 402 440 430 C 434 462 434 500 432 540 C 430 562 428 578 430 592" stroke-width="7"/></g>
+          <path d="M482 300 C 510 304 540 318 562 338 C 584 360 600 392 606 428 C 612 462 606 500 596 532 C 588 556 580 572 572 584" stroke-width="7"/>
+          <path d="M454.3 381.8 C 470 404 488 428 498 452 C 504 466 508 478 510 490" stroke-width="4.5"/>
+          <path d="M495.7 302.7 C 510 330 524 358 534 382 C 542 400 546 414 548 430" stroke-width="4.5"/>
+          <path d="M568 346 C 584 380 594 420 598 452 C 600 470 598 486 594 500" stroke-width="4"/>
+          <path d="M452 388 C 446 400 440 410 434 420 M439.7 431.6 C 452 444 460 458 464 470 M435.5 466.4 C 448 484 456 500 458 514" stroke-width="2.5"/>
+          <path d="M486 296 C 492 292 498 290 504 288" stroke-width="2.5"/>
+        </g>
+        <path id="cath" d="M640.0 640.0 L640.0 632.0 L640.0 624.0 L640.0 616.0 L640.0 608.0 L640.0 600.0 L640.0 592.0 L640.0 584.0 L640.0 576.0 L640.0 568.0 L640.0 560.0 L640.0 552.0 L640.0 544.0 L640.0 536.0 L640.0 528.0 L640.0 520.0 L640.0 512.0 L640.0 504.0 L640.0 496.0 L640.0 488.0 L640.0 480.0 L640.0 472.0 L640.0 464.0 L640.0 456.0 L640.0 448.0 L640.0 440.0 L640.0 432.0 L640.0 424.0 L640.0 416.0 L640.0 408.0 L640.0 400.0 L640.0 392.0 L640.0 384.0 L640.0 376.0 L640.0 368.0 L640.0 360.0 L640.0 352.0 L640.0 344.0 L640.0 336.0 L640.0 328.0 L640.0 320.0 L640.0 312.0 L640.0 304.0 L640.0 296.0 L640.0 288.0 L640.0 280.0 L640.0 272.0 L640.0 264.0 L640.0 256.0 L640.0 248.0 L640.0 240.0 L639.7 231.3 L639.0 222.9 L637.7 214.9 L636.0 207.3 L633.8 200.0 L631.3 193.0 L628.3 186.4 L624.9 180.2 L621.2 174.2 L617.1 168.6 L612.7 163.4 L608.1 158.5 L603.1 153.9 L597.9 149.6 L592.5 145.7 L586.8 142.1 L581.0 138.8 L575.0 135.8 L568.8 133.2 L562.6 130.9 L556.2 128.9 L549.7 127.2 L543.2 125.8 L536.6 124.8 L530.0 124.0 L523.4 123.6 L516.8 123.4 L510.3 123.6 L503.8 124.0 L497.4 124.8 L491.2 125.9 L485.0 127.2 L479.0 128.9 L473.2 130.8 L467.5 133.0 L462.1 135.6 L456.9 138.4 L451.9 141.5 L447.3 144.8 L442.9 148.5 L438.8 152.4 L435.1 156.6 L431.7 161.1 L428.7 165.9 L426.2 170.9 L424.0 176.2 L422.3 181.7 L421.0 187.6 L420.3 193.6 L420.0 200.0 C 416 240 410 270 408 290 C 406 316 430 318 446 298" stroke="#7a7f84" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".7"/>
+        <path d="M640.0 640.0 L640.0 632.0 L640.0 624.0 L640.0 616.0 L640.0 608.0 L640.0 600.0 L640.0 592.0 L640.0 584.0 L640.0 576.0 L640.0 568.0 L640.0 560.0 L640.0 552.0 L640.0 544.0 L640.0 536.0 L640.0 528.0 L640.0 520.0 L640.0 512.0 L640.0 504.0 L640.0 496.0 L640.0 488.0 L640.0 480.0 L640.0 472.0 L640.0 464.0 L640.0 456.0 L640.0 448.0 L640.0 440.0 L640.0 432.0 L640.0 424.0 L640.0 416.0 L640.0 408.0 L640.0 400.0 L640.0 392.0 L640.0 384.0 L640.0 376.0 L640.0 368.0 L640.0 360.0 L640.0 352.0 L640.0 344.0 L640.0 336.0 L640.0 328.0 L640.0 320.0 L640.0 312.0 L640.0 304.0 L640.0 296.0 L640.0 288.0 L640.0 280.0 L640.0 272.0 L640.0 264.0 L640.0 256.0 L640.0 248.0 L640.0 240.0 L639.7 231.3 L639.0 222.9 L637.7 214.9 L636.0 207.3 L633.8 200.0 L631.3 193.0 L628.3 186.4 L624.9 180.2 L621.2 174.2 L617.1 168.6 L612.7 163.4 L608.1 158.5 L603.1 153.9 L597.9 149.6 L592.5 145.7 L586.8 142.1 L581.0 138.8 L575.0 135.8 L568.8 133.2 L562.6 130.9 L556.2 128.9 L549.7 127.2 L543.2 125.8 L536.6 124.8 L530.0 124.0 L523.4 123.6 L516.8 123.4 L510.3 123.6 L503.8 124.0 L497.4 124.8 L491.2 125.9 L485.0 127.2 L479.0 128.9 L473.2 130.8 L467.5 133.0 L462.1 135.6 L456.9 138.4 L451.9 141.5 L447.3 144.8 L442.9 148.5 L438.8 152.4 L435.1 156.6 L431.7 161.1 L428.7 165.9 L426.2 170.9 L424.0 176.2 L422.3 181.7 L421.0 187.6 L420.3 193.6 L420.0 200.0 C 416 240 410 270 408 290 C 406 316 430 318 446 298" stroke="#55595e" stroke-width="1.6" fill="none"/>
+        <path id="wirePath" d="M640.0 640.0 L640.0 632.0 L640.0 624.0 L640.0 616.0 L640.0 608.0 L640.0 600.0 L640.0 592.0 L640.0 584.0 L640.0 576.0 L640.0 568.0 L640.0 560.0 L640.0 552.0 L640.0 544.0 L640.0 536.0 L640.0 528.0 L640.0 520.0 L640.0 512.0 L640.0 504.0 L640.0 496.0 L640.0 488.0 L640.0 480.0 L640.0 472.0 L640.0 464.0 L640.0 456.0 L640.0 448.0 L640.0 440.0 L640.0 432.0 L640.0 424.0 L640.0 416.0 L640.0 408.0 L640.0 400.0 L640.0 392.0 L640.0 384.0 L640.0 376.0 L640.0 368.0 L640.0 360.0 L640.0 352.0 L640.0 344.0 L640.0 336.0 L640.0 328.0 L640.0 320.0 L640.0 312.0 L640.0 304.0 L640.0 296.0 L640.0 288.0 L640.0 280.0 L640.0 272.0 L640.0 264.0 L640.0 256.0 L640.0 248.0 L640.0 240.0 L639.7 231.3 L639.0 222.9 L637.7 214.9 L636.0 207.3 L633.8 200.0 L631.3 193.0 L628.3 186.4 L624.9 180.2 L621.2 174.2 L617.1 168.6 L612.7 163.4 L608.1 158.5 L603.1 153.9 L597.9 149.6 L592.5 145.7 L586.8 142.1 L581.0 138.8 L575.0 135.8 L568.8 133.2 L562.6 130.9 L556.2 128.9 L549.7 127.2 L543.2 125.8 L536.6 124.8 L530.0 124.0 L523.4 123.6 L516.8 123.4 L510.3 123.6 L503.8 124.0 L497.4 124.8 L491.2 125.9 L485.0 127.2 L479.0 128.9 L473.2 130.8 L467.5 133.0 L462.1 135.6 L456.9 138.4 L451.9 141.5 L447.3 144.8 L442.9 148.5 L438.8 152.4 L435.1 156.6 L431.7 161.1 L428.7 165.9 L426.2 170.9 L424.0 176.2 L422.3 181.7 L421.0 187.6 L420.3 193.6 L420.0 200.0 C 416 240 410 270 408 290 C 406 316 430 318 446 298 C 458 296 470 297 482 300 C 486 316 478 336 468 352 C 456 374 446 402 440 430 C 434 462 434 500 432 540 C 430 562 428 578 430 592" fill="none" stroke="none"/>
+        <path id="wireBody" fill="none" stroke="#050505" stroke-width="2.2"/>
+        <path id="wireTip" fill="none" stroke="#000" stroke-width="4.5" stroke-linecap="round"/>
+        <circle id="sensorRing" r="13" fill="none" stroke="#0a8fd6" stroke-width="3" stroke-dasharray="4 4"/>
+        <text id="sensorLbl" font-size="17" font-weight="700" fill="#06415f" font-family="Figtree,sans-serif">sensor</text>
+        <text id="lesionLbl" font-size="17" font-weight="700" fill="#2b2f33" font-family="Figtree,sans-serif">lesion</text>
+        <text x="456" y="150" font-size="17" font-weight="700" fill="#2b2f33" font-family="Figtree,sans-serif">JL4 guide</text>
+      </svg>
+      <div class="fl-tag">LAO · LEFT CORONARY</div>
+      <div class="fl-read" id="flRead">wire not inserted</div>
+    </div>
+
+    <section class="console" aria-label="Physiology console">
+      <div class="hemo"><span>CATH-LAB HEMODYNAMIC SYSTEM <em>· Pa source</em></span><span class="hemo-ok">Pa zeroed &amp; leveled ✓</span></div>
+      <div class="model"><span>PHYSIOLOGY CONSOLE</span><span id="clock">00:00</span></div>
+      <div class="screen">
+        <div class="vals">
+          <div class="val pa"><div class="k">Pa mmHg</div><div class="v" id="paMean">--</div><div class="s" id="paSD">--/--</div></div>
+          <div class="val pd"><div class="k">Pd mmHg</div><div class="v" id="pdMean">--</div><div class="s" id="pdSD">--/--</div></div>
+          <div class="val" id="tileRatio"><div class="k">Pd/Pa</div><div class="v" id="ratio">--</div><div class="s">whole cycle</div></div>
+          <div class="val rec"><div class="k">iFR</div><div class="v" id="ifrV">--</div><div class="s">≤0.89</div></div>
+          <div class="val rec"><div class="k">FFR</div><div class="v" id="ffrV">--</div><div class="s">≤0.80</div></div>
+        </div>
+        <div class="status" id="status"></div>
+        <canvas id="wave" aria-label="ECG, aortic (Pa) and distal (Pd) pressure tracings"></canvas>
+      </div>
+      <div class="keys">
+        <button class="key" data-key="equalize">EQUALIZE</button>
+        <button class="key" data-key="ifr">iFR</button>
+        <button class="key" data-key="ffr">FFR</button>
+      </div>
+      <div class="vit"><span id="vSym">Patient comfortable</span></div>
+    </section>
+  </div>
+</div>
+
+<aside class="card coach" id="coach" aria-live="polite">
+  <div class="phase"><span id="phaseLbl" class="pp">Lines</span><span id="stepNum">Step 1</span></div>
+  <h2 class="cue" id="cue">…</h2>
+  <p class="instr" id="instr"></p>
+  <p class="how" id="how"></p>
+  <div class="choices" id="choices" hidden></div>
+  <div class="msg" id="msg"></div>
+  <div class="diff" id="diff" hidden><b>iFR vs FFR</b><span id="diffTxt"></span></div>
+  <div class="result" id="result" hidden></div>
+  <div class="pearl" id="pearl" hidden><b id="pearlLbl">Pearl</b><span id="pearlTxt"></span></div>
+  <div class="row">
+    <button class="tool" id="btnHint" hidden>Hint</button>
+    <button class="tool" id="btnRedo">Redo step</button>
+  </div>
+  <div class="stats"><span id="sTime">00:00</span><span id="sErr">0 errors</span></div>
+  <div class="mnemo"><b>Zero</b> outside the body → <b>equalize</b> at the guide tip → <b>measure</b> distal → <b>check drift</b> back at the tip.</div>
+</aside>
+</div>
+
+<section class="card ref">
+  <h2>iFR and FFR side by side</h2>
+  <p>The set-up is the same for both indices. They part ways at measurement. Steps that differ carry a purple underline in the step rail.</p>
+  <div class="cmp"><table>
+    <tr><th></th><th>iFR (instantaneous wave-free ratio)</th><th>FFR (fractional flow reserve)</th></tr>
+    <tr><td>Conditions</td><td>Resting, no hyperemic drug</td><td>Maximal hyperemia, usually IV adenosine 140 µg/kg/min (IC bolus is an alternative)</td></tr>
+    <tr><td>What is measured</td><td>Pd/Pa over the diastolic wave-free period</td><td>Mean Pd/Pa over the whole cycle at the lowest stable point</td></tr>
+    <tr><td>Ischemic cut-off</td><td>≤0.89</td><td>≤0.80</td></tr>
+    <tr><td>Extra set-up</td><td>None</td><td>IV access (preferably a large antecubital or femoral vein), infusion pump, and checking for contraindications (high-grade AV block, severe bronchospasm)</td></tr>
+    <tr><td>Guide catheter</td><td>Without side holes, coaxial</td><td>Same; side holes matter more because IC adenosine escapes into the aorta</td></tr>
+    <tr><td>Patient experience</td><td>No symptoms from measurement</td><td>Chest tightness, flushing, dyspnea, transient AV block, a small fall in BP</td></tr>
+    <tr><td>Pullback</td><td>Resting pullback, no drug</td><td>Pullback during continued IV infusion</td></tr>
+    <tr><td>Same for both</td><td colspan="2">Anticoagulation, transducer leveling and zeroing, the wire zeroing in its hoop outside the body, IC nitroglycerin, removing the introducer, equalizing at the guide tip, sensor 2–3 cm distal to the lesion, drift check (Pd/Pa close to 1.00)</td></tr>
+  </table></div>
+</section>
+
+<footer><b>Beta version: errors are possible.</b> Educational simulation. Waveforms are modeled and time is compressed. The manifold, transducer, pressure wire, Y-connector and console are generic composites, not any one manufacturer's product. It does not replace the instructions for use of your wire and console, your laboratory's protocol, or proctored training.</footer>
+</div>
+
+<script>
+(()=>{
+"use strict";
+const $=id=>document.getElementById(id);
+const NS="http://www.w3.org/2000/svg";
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------- lesion physiology (one lesion, fixed) ---------- */
+const REST=0.88, IFR=0.86, FFR=0.74, DRIFT=1.01;
+const LES_START=28, LES_END=40, PPM=2.6, SENSOR_TO_TIP=30;
+
+/* ---------- state ---------- */
+let INDEX="ffr", mode="learn", errors=0, t0=null, tEnd=null;
+let S, idx=0, stepOK=false, chosen=true, busy=false, RUN=0, FAST=false, tweens=[], advT=null, showLabels=true;
+function fresh(){return{
+  ac:0, leveled:0, vx:-90, vp:0, vs:-90, vc:-90,  flowS:0,
+  paZero:true, paStop:"patient",
+  hoopFlush:0, wConn:false, wZero:false, pumpReady:false,
+  ntg:0, inBody:false, intro:1, introX:0, valveTight:0, valveArrow:0, torque:false, trend:[],
+  wpos:-60, g:1, gT:1, h:0, adRun:false,
+  res:{ifr:null, ffr:null, rest:null, drift:null}, finished:false
+};}
+
+/* ---------- tween engine ---------- */
+function tw(props,dur=600,onU){
+  if(FAST){Object.assign(S,props);onU&&onU();return Promise.resolve();}
+  const my=RUN; return new Promise(res=>{const from={};for(const k in props)from[k]=S[k];tweens.push({my,from,to:props,dur,t:0,onU,res});});
+}
+const sleep=ms=>{const my=RUN;return FAST?Promise.resolve():new Promise(r=>setTimeout(()=>{if(my===RUN)r();},ms));};
+function stepTweens(dt){tweens=tweens.filter(w=>{if(w.my!==RUN)return false;w.t+=dt*1000;const p=Math.min(1,w.t/w.dur);const e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;for(const k in w.to)S[k]=w.from[k]+(w.to[k]-w.from[k])*e;w.onU&&w.onU();if(p>=1){w.res();return false;}return true;});}
+
+/* ---------- targets on the table (world coords) ---------- */
+const AT={xLever:[556,190],anticoag:[200,655],transducer:[1000,62],pLever:[1000,190],sLever:[1130,190],flushPort:[962,600],connector:[1342,880],
+  ntg:[200,737],pump:[600,855],introducer:[760,420],valve:[666,420],torque:[903,420]};
+const CAM={zero:[420,-110,940],all:[-150,-90,2120],manifold:[640,-90,1060],table:[360,170,980],hoop:[700,420,1000],tray:[0,560,900]};
+
+/* ---------- steps ---------- */
+const PH=["Prep","Wire","Position","Measure"];
+const PHSUB=["Before the wire","Prepare the pressure wire","Position and equalize","Measure and finish"];
+const STEPS=[
+ {id:"anticoag",ph:0,cue:"Anticoagulate",cam:"tray",t:"Give systemic anticoagulation before any wire enters the coronary artery.",
+  how:"Tap the glowing anticoagulant syringe.",tgt:{at:"anticoag",label:"Give anticoagulation"},
+  pearl:"Make sure anticoagulation is therapeutic before the wire enters the coronary artery.",
+  do:async()=>{await tw({ac:1},900);}, ok:"Anticoagulation given."},
+ {id:"flushHoop",ph:1,cue:"Flush hoop",cam:"hoop",t:"Flush the pressure-wire hoop with saline through its flush port. Leave the wire in the hoop.",
+  how:"Tap the glowing flush port on the hoop.",tgt:{at:"flushPort",label:"Flush the hoop"},
+  pearl:"The pressure sensor stays wet, protected and at a stable temperature for zeroing. Do not wipe or handle it dry.",
+  do:async()=>{await tw({hoopFlush:1},1200);}, ok:"Hoop filled with saline."},
+ {id:"connect",ph:1,cue:"Connect",cam:"hoop",t:"Connect the wire's proximal connector (or wireless transmitter) to the console.",
+  how:"Tap the glowing connector.",tgt:{at:"connector",label:"Connect to console"},
+  pearl:"Many systems zero the wire automatically once it is connected (or when the wireless transmitter is switched on). Keep the wire still in the saline-filled hoop while it zeroes, and never re-zero once it is inside the patient.",
+  do:async()=>{S.wConn=true;await sleep(1500);S.wZero=true;}, ok:"Connected. The wire zeroed itself in the saline-filled hoop: Pd reads 0 mmHg. Pa was previously zeroed and leveled."},
+ {id:"iv",ph:1,cue:"Adenosine line",only:"ffr",cam:"tray",t:"Program IV adenosine at 140 µg/kg/min, preferably through a large antecubital or femoral vein.",
+  how:"Tap the glowing infusion pump.",tgt:{at:"pump",label:"Set up adenosine"},
+  diff:"FFR only. iFR is measured at rest, so no adenosine line is needed.",
+  pearl:"Avoid small hand veins: slow or diluted delivery gives submaximal hyperemia and a falsely reassuring FFR. Check for high-grade AV block and severe bronchospasm first.",
+  do:async()=>{S.pumpReady=true;}, ok:"Pump programmed. Infusion on standby."},
+
+ {id:"ntg",ph:2,cue:"Nitrates",cam:"tray",t:"With the guide catheter coaxial in the ostium, give intracoronary nitroglycerin 100–200 µg.",
+  how:"Tap the glowing nitroglycerin syringe.",tgt:{at:"ntg",label:"Give IC NTG"},
+  diff:"Same for both. Guide choice matters more for FFR given IC: side holes let adenosine escape into the aorta.",
+  pearl:"Nitrates remove epicardial tone and spasm so the lesion is measured at its maximal diameter. Hold them if systolic pressure is low.",
+  do:async()=>{await tw({ntg:1},900);}, ok:"IC nitroglycerin given."},
+ {id:"insert",ph:2,cue:"Insert",cam:"table",t:"Open the hemostatic valve, then back-load the wire, with its torque device already on, through the introducer into the valve and into the guide.",
+  how:"Tap the glowing introducer.",tgt:{at:"introducer",label:"Insert the wire"},
+  do:async()=>{S.inBody=true;S.g=1.03;S.gT=1.03;await tw({wpos:-45},900);}, ok:"Wire inside the guide."},
+ {id:"intro",ph:2,cue:"Remove introducer",cam:"table",t:"Pull the introducer back out of the hemostatic valve, then tighten the valve around the wire. The introducer stays on the wire behind the valve.",
+  how:"Tap the glowing introducer again.",tgt:{at:"introducer",label:"Remove introducer"},
+  pearl:"An introducer left in the valve leaks and falsely lowers Pa. It is one of the most common causes of a false Pd/Pa. Tighten the valve enough to stop back-bleeding, but loose enough that the wire still moves.",
+  do:async()=>{await tw({introX:60},800);}, ok:"Introducer out and valve tightened around the wire."},
+ {id:"toTip",ph:2,cue:"To guide tip",cam:"table",t:"Advance the wire until the sensor sits just outside the guide tip. The sensor is about 3 cm from the tip, where the radiopaque coil meets the shaft.",
+  how:"Tap the glowing torque device and watch the fluoroscopy.",tgt:{at:"torque",label:"Advance to guide tip"},
+  pearl:"Equalize in the left main, proximal to any disease, with the sensor just beyond the catheter.",
+  do:async()=>{await tw({wpos:3},2200);}, ok:"Sensor just outside the guide tip."},
+ {id:"flush",ph:2,cue:"Flush",cam:"manifold",t:"Flush the guide with saline to clear any contrast.",
+  how:"Tap the glowing saline lever on the manifold. The pressure port turns off while you flush, then opens again.",tgt:{at:"sLever",label:"Flush with saline"},
+  pearl:"Contrast is viscous and damps Pa. Equalize only with saline in the guide and an undamped waveform.",
+  do:async()=>{await tw({vp:-90},500);S.paStop="closed";await tw({vs:0},500);await tw({flowS:1},300);await sleep(1400);await tw({flowS:0},300);await tw({vs:-90},500);await tw({vp:0},500);S.paStop="patient";}, ok:"Guide flushed with saline. Pressure port back open; the aortic waveform is back."},
+ {id:"equalize",ph:2,cue:"Equalize",cam:"table",key:"equalize",t:"Pd/Pa reads 1.03 at the guide tip. Equalize Pd to Pa.",
+  how:"Press the glowing EQUALIZE key on the console.",
+  pearl:"Equalization matches the wire to the aortic transducer. Done anywhere else, it builds an error into every measurement.",
+  do:async()=>{S.g=1;S.gT=DRIFT;}, ok:"Equalized. Pd and Pa overlap; Pd/Pa 1.00."},
+ {id:"cross",ph:2,cue:"Cross",cam:"table",t:"Advance across the lesion until the sensor is at least 2–3 cm distal to it.",
+  how:"Tap the glowing torque device and watch Pd fall as the sensor crosses.",tgt:{at:"torque",label:"Cross the lesion"},
+  pearl:"Just beyond a stenosis is a zone of turbulence and pressure recovery. Measure further distal, but keep the tip out of small branches.",
+  do:async()=>{await tw({wpos:75},3200);}, ok:"Sensor in the distal vessel. Pd sits below Pa."},
+
+ {id:"ifr",ph:3,cue:"Measure iFR",only:"ifr",cam:"table",key:"ifr",t:"At rest, with saline in the guide, wait for a stable Pd/Pa over several beats, then press iFR.",
+  how:"The iFR key glows once Pd/Pa is stable.",wait:"Stabilizing… wait a few beats after moving the wire.",
+  ready:()=>beats.filter(b=>b.hasD).length>=5,
+  diff:"iFR: resting, no drug. Pd/Pa over the diastolic wave-free period. Cut-off ≤0.89.",
+  pearl:"Avoid measuring right after contrast or during ectopy. Some consoles offer other resting indices (RFR, dPR) with the same 0.89 cut-off.",
+  do:async()=>{S.res.ifr=Math.round(ifrNow()*100)/100;S.res.rest=Math.round(ratioNow(5)*100)/100;},
+  ok:()=>`iFR ${S.res.ifr.toFixed(2)}: ${S.res.ifr<=0.89?"≤0.89, hemodynamically significant":">0.89, not significant"}.`},
+ {id:"aden",ph:3,cue:"Start adenosine",only:"ffr",cam:"tray",t:"Start the IV adenosine infusion.",
+  how:"Tap the glowing infusion pump.",tgt:{at:"pump",label:"Start infusion"},
+  diff:"FFR only. iFR never needs a hyperemic drug.",
+  pre:()=>{if(S.res.rest==null&&ratioNow(5))S.res.rest=Math.round(ratioNow(5)*100)/100;},
+  pearl:"Expect chest tightness, flushing, a small BP fall and a rising heart rate. Steady state takes about 1–2 minutes (time is compressed here). Alternatives: IC adenosine bolus, IV regadenoson.",
+  do:async()=>{S.adRun=true;}, ok:"Infusion running. Hyperemia building."},
+ {id:"ffr",ph:3,cue:"Record FFR",only:"ffr",cam:"tray",key:"ffr",t:"Wait for steady-state hyperemia: Pd/Pa falls and plateaus, BP dips, HR rises. Then press FFR.",
+  how:"The FFR key glows once hyperemia is steady.",wait:"Hyperemia building… watch Pd/Pa fall and plateau.",
+  ready:()=>S.h>=0.97&&beats.filter(b=>b.hasD).length>=3,
+  diff:"FFR: hyperemic, whole-cycle mean Pd/Pa at the lowest stable point. Cut-off ≤0.80.",
+  pearl:"If Pa ventricularizes, the guide is wedged: disengage it slightly. Record the lowest stable Pd/Pa, not a single-beat dip.",
+  do:async()=>{const b=beats.slice(-3).filter(x=>x.hasD);S.res.ffr=Math.round(Math.min(...b.map(x=>x.sd/x.sa))*100)/100;},
+  ok:()=>`FFR ${S.res.ffr.toFixed(2)}: ${S.res.ffr<=0.80?"≤0.80, hemodynamically significant":">0.80, not significant"}.`},
+ {id:"pull",ph:3,cue:"Pullback",cam:"table",t:"Pull the wire back slowly to the guide tip, watching where Pd/Pa steps up.",
+  how:"Tap the glowing torque device and watch the pullback trace on the console.",tgt:{at:"torque",label:"Pull back"},
+  diff:"iFR: resting pullback, no drug. FFR: pull back while the IV infusion continues.",
+  pearl:"The pullback shows whether the gradient is focal or diffuse, and separates tandem lesions.",
+  do:async()=>{S.trend=[];await tw({wpos:0},6500);}, ok:"Sensor back at the guide tip. The pullback trace on the console shows one sharp step-up at the lesion: a focal gradient."},
+ {id:"stopAden",ph:3,cue:"Stop adenosine",only:"ffr",cam:"tray",t:"Stop the adenosine infusion.",
+  how:"Tap the glowing infusion pump.",tgt:{at:"pump",label:"Stop infusion"},
+  diff:"FFR only.",
+  pearl:"Adenosine's half-life is seconds; symptoms and AV block settle quickly once it stops.",
+  do:async()=>{S.adRun=false;}, ok:"Infusion stopped. Symptoms settling."},
+ {id:"drift",ph:3,cue:"Drift check",cam:"table",tile:true,t:"With the sensor back at the guide tip, check Pd/Pa for drift.",
+  how:"Tap the glowing Pd/Pa reading on the console.",wait:"Letting the reading settle at the guide tip…",
+  pre:()=>{S.g=DRIFT;S.gT=DRIFT;},
+  ready:()=>S.h<0.1&&beats.filter(b=>b.hasD).length>=3,
+  pearl:"Pd/Pa should be close to 1.00. Many labs use 0.98–1.02 (about ±2 mmHg); some accept 0.97–1.03. Outside your lab's range, re-equalize, recross and repeat.",
+  do:async()=>{S.res.drift=Math.round(ratioNow(3)*100)/100;}, ok:()=>`Pd/Pa ${S.res.drift.toFixed(2)}: no significant drift. The measurement stands.`},
+ {id:"finish",ph:3,cue:"Decide",cam:"table",t:"The lesion is significant: proceed to PCI. The pressure wire can serve as the workhorse wire.",
+  how:"Tap the glowing torque device to finish.",tgt:{at:"torque",label:"Proceed to PCI"},
+  diff:"Interpretation differs: iFR is significant at ≤0.89, FFR at ≤0.80.",
+  pearl:"A post-PCI measurement can confirm the result. If you defer instead, remove the wire under fluoroscopy.",
+  do:async()=>{S.finished=true;}, ok:"Done."}
+];
+function active(){return STEPS.filter(s=>!s.only||s.only===INDEX);}
+const val=x=>typeof x==="function"?x():x;
+
+/* ---------- valves (same builder as the Indeflator Trainer) ---------- */
+const VX={x:150,p:280,s:410,c:540};
+(function(){
+  let h="";
+  for(const k of ["p","s","c"]){
+    const x=VX[k],r=28,L=58;
+    h+=`<rect x="${x-18}" y="98" width="36" height="14" rx="3" fill="#f7f8fa" stroke="#6d7783" stroke-width="2.5"/>`;
+    h+=`<rect x="${x-13}" y="110" width="26" height="${190-r-110+4}" rx="4" fill="#f7f8fa" stroke="#6d7783" stroke-width="2.5"/>`;
+    h+=`<circle cx="${x}" cy="190" r="${r}" fill="#f7f8fa" stroke="#6d7783" stroke-width="2.5"/>
+     <g id="lev-${k}" class="hotpart" data-at="${k==="p"?"pLever":k==="s"?"sLever":""}"><rect x="0" y="-10" width="${L}" height="20" rx="10" fill="#3a434d"/><circle r="13" fill="#3a434d"/></g>
+     <text id="vs-${k}" x="${k==="x"?30:x}" y="${k==="x"?318:250}" text-anchor="${k==="x"?"start":"middle"}" font-family="IBM Plex Mono,monospace" font-size="17" font-weight="700" fill="#fff" stroke="#0d2433" stroke-width="4" paint-order="stroke">CLOSED</text>`;
+  }
+  $("valves").innerHTML=h;
+})();
+
+/* ---------- pressure model ---------- */
+function q(phi){
+  if(phi<0.06) return 0;
+  if(phi<0.16) return Math.sin((phi-0.06)/0.10*Math.PI/2);
+  if(phi<0.34) return 1-(1-0.62)*Math.pow((phi-0.16)/0.18,1.4);
+  if(phi<0.37) return 0.62-0.07*Math.sin((phi-0.34)/0.03*Math.PI/2);
+  if(phi<0.43) return 0.55+0.06*Math.sin((phi-0.37)/0.06*Math.PI/2);
+  const x=(phi-0.43)/0.57,k=2.2; return 0.61*(Math.exp(-k*x)-Math.exp(-k))/(1-Math.exp(-k));
+}
+function smooth(a,b,x){const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t);}
+const WF_START=0.37+0.25*0.63, WF_END=0.99;
+let FS=1,FD=IFR;
+(function(){let sp=0,sw=0,sn=0;for(let i=0;i<2000;i++){const p=i/2000,pa=72+50*q(p),w=smooth(.33,.41,p);sp+=pa;sw+=pa*w;sn+=pa*(1-w);}FS=Math.min(1,(REST*sp-FD*sw)/sn);})();
+function ecg(phi){const d=c=>{let x=phi-c;if(x>.5)x-=1;if(x<-.5)x+=1;return x;};const g=(c,w,a)=>a*Math.exp(-Math.pow(d(c)/w,2));
+  return g(.90,.025,.15)+g(.985,.006,-.12)+g(0,.008,1)+g(.018,.008,-.25)+g(.30,.045,.30);}
+function posFactor(p){return p<=LES_START?0:p>=LES_END+6?1:smooth(LES_START,LES_END+6,p);}
+const FSMP=200,WIN=6,N=FSMP*WIN;
+const bufE=new Float32Array(N),bufA=new Float32Array(N),bufD=new Float32Array(N),hasD=new Uint8Array(N);
+let wi=0,phase=0,HR=70,SYS=122,DIA=72,beats=[],beat=nb(),lastW=null;
+function nb(){return{sa:0,sd:0,n:0,wa:0,wd:0,amax:-1e9,amin:1e9,dmax:-1e9,dmin:1e9,hasD:false};}
+function resetBeats(){beats=[];beat=nb();}
+function tick(dt){
+  const tgt=S.adRun?1:0, tau=S.adRun?2.6:2;
+  S.h+=(tgt-S.h)*(1-Math.exp(-dt/tau));
+  S.g+=(S.gT-S.g)*(1-Math.exp(-dt/25));
+  const h=S.h; HR=70+13*h; SYS=122-14*h; DIA=72-9*h;
+  phase+=dt*HR/60; if(phase>=1){phase-=1; if(beat.n>20){beats.push(beat); if(beats.length>10)beats.shift();} beat=nb();}
+  const ao=DIA+(SYS-DIA)*q(phase), off=S.paZero?0:6;
+  const pa=S.paStop==="air"?off+(Math.random()-.5)*.6:S.paStop==="closed"?88+off+(Math.random()-.5)*.6:ao+off+(Math.random()-.5)*.8;
+  let pd=null;
+  if(S.wConn){
+    if(!S.inBody) pd=(S.wZero?0:7)+(Math.random()-.5)*.6;
+    else{const w=smooth(.33,.41,phase),fr=FS*(1-w)+FD*w,f=fr*(1-h)+FFR*h,r=1-(1-f)*posFactor(S.wpos);pd=ao*r*S.g+(Math.random()-.5)*.8;}
+  }
+  bufE[wi]=ecg(phase); bufA[wi]=pa; if(pd!==null){bufD[wi]=pd;hasD[wi]=1;}else hasD[wi]=0; wi=(wi+1)%N;
+  beat.sa+=pa;beat.n++;beat.amax=Math.max(beat.amax,pa);beat.amin=Math.min(beat.amin,pa);
+  if(pd!==null){beat.hasD=true;beat.sd+=pd;beat.dmax=Math.max(beat.dmax,pd);beat.dmin=Math.min(beat.dmin,pd);}
+  if(phase>=WF_START&&phase<=WF_END){beat.wa+=pa;if(pd!==null)beat.wd+=pd;}
+}
+function ratioNow(n=3){const b=beats.slice(-n).filter(x=>x.hasD);if(!b.length)return null;let a=0,d=0;b.forEach(x=>{a+=x.sa;d+=x.sd;});return d/a;}
+function ifrNow(){const b=beats.slice(-5).filter(x=>x.hasD);let a=0,d=0;b.forEach(x=>{a+=x.wa;d+=x.wd;});return a?d/a:null;}
+
+/* ---------- canvas ---------- */
+const cv=$("wave"),ctx=cv.getContext("2d");
+function sizeCanvas(){const r=cv.getBoundingClientRect(),dpr=devicePixelRatio||1;cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);}
+addEventListener("resize",()=>{sizeCanvas();AR=innerWidth<640?1.35:2;applyCam();});
+function drawWave(){
+  const W=cv.clientWidth,H=cv.clientHeight; ctx.clearRect(0,0,W,H);
+  const eH=H*.2,pTop=eH+12,pH=H-pTop-6,yP=v=>pTop+pH*(1-v/160);
+  ctx.strokeStyle="#16222b";ctx.lineWidth=1;ctx.font="10px IBM Plex Mono, monospace";ctx.fillStyle="#4c5d69";
+  [0,40,80,120,160].forEach(v=>{const y=Math.round(yP(v))+.5;ctx.beginPath();ctx.moveTo(26,y);ctx.lineTo(W,y);ctx.stroke();ctx.fillText(v,2,y+3);});
+  const xOf=i=>26+(W-26)*i/N;
+  const tr=(buf,has,yf,col)=>{ctx.strokeStyle=col;ctx.lineWidth=1.7;ctx.beginPath();let pen=false;
+    for(let i=0;i<N;i++){const d=(i-wi+N)%N;if(d<24||(has&&!has[i])){pen=false;continue;}const x=xOf(i),y=yf(buf[i]);if(!pen){ctx.moveTo(x,y);pen=true;}else ctx.lineTo(x,y);if(i===N-1)pen=false;}ctx.stroke();};
+  tr(bufE,null,v=>4+eH*(.75-v*.65),"#3ddc84");tr(bufA,null,yP,"#ff5a4f");tr(bufD,hasD,yP,"#ffd23f");
+  ctx.fillStyle="rgba(255,255,255,.08)";ctx.fillRect(xOf(wi),0,3,H);
+  ctx.fillStyle="#ff5a4f";ctx.fillText("Pa",W-40,pTop+12);ctx.fillStyle="#ffd23f";ctx.fillText("Pd",W-20,pTop+12);
+  const T=S.trend;
+  if(T&&T.length>1){
+    const bx=Math.max(30,W*0.42),bw=W-bx-6,by=4,bh=H-10,P0=78,lo=0.6,hi=1.05;
+    const X=pos=>bx+10+(bw-20)*(1-pos/P0),Y=r=>by+20+(bh-34)*(hi-r)/(hi-lo);
+    ctx.fillStyle="rgba(8,14,18,.94)";ctx.fillRect(bx,by,bw,bh);ctx.strokeStyle="#2f3a43";ctx.strokeRect(bx+.5,by+.5,bw-1,bh-1);
+    ctx.fillStyle="rgba(255,210,63,.13)";ctx.fillRect(X(LES_END+6),by+18,X(LES_START)-X(LES_END+6),bh-30);
+    ctx.strokeStyle="#22303a";[1,0.9,0.8,0.7].forEach(v=>{ctx.beginPath();ctx.moveTo(bx+8,Y(v));ctx.lineTo(bx+bw-6,Y(v));ctx.stroke();ctx.fillStyle="#5d6f7b";ctx.fillText(v.toFixed(2),bx+bw-34,Y(v)-2);});
+    ctx.strokeStyle="#ffd23f";ctx.lineWidth=2.4;ctx.beginPath();T.forEach((t,i)=>{const x=X(t[0]),y=Y(t[1]);i?ctx.lineTo(x,y):ctx.moveTo(x,y);});ctx.stroke();
+    ctx.fillStyle="#9fb0bc";ctx.fillText("PULLBACK Pd/Pa   distal → guide tip",bx+8,by+13);
+    ctx.fillStyle="#ffd23f";ctx.fillText("lesion",X((LES_START+LES_END+6)/2)-14,by+bh-6);
+    const last=T[T.length-1];
+    if(last[0]<LES_START-2){const sx=X(LES_START+3),y1=Y(T[0][1]),y2=Y(1);ctx.strokeStyle="#7fd3ff";ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(sx+16,y1);ctx.lineTo(sx+16,y2+4);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(sx+12,y2+10);ctx.lineTo(sx+16,y2+3);ctx.lineTo(sx+20,y2+10);ctx.stroke();ctx.fillStyle="#7fd3ff";ctx.fillText("step-up",sx+22,(y1+y2)/2);}
+  }
+}
+const f2=x=>x==null||isNaN(x)?"--":x.toFixed(2);
+function updateConsole(){
+  const b=beats[beats.length-1];
+  if(b){$("paMean").textContent=Math.round(b.sa/b.n);$("paSD").textContent=Math.round(b.amax)+"/"+Math.round(b.amin);
+    if(b.hasD){$("pdMean").textContent=Math.round(b.sd/b.n);$("pdSD").textContent=Math.round(b.dmax)+"/"+Math.round(b.dmin);}else{$("pdMean").textContent="--";$("pdSD").textContent="--/--";}}
+  $("ratio").textContent=S.inBody?f2(ratioNow()):"--";
+  $("ifrV").textContent=S.res.ifr==null?"--":S.res.ifr.toFixed(2);
+  $("ffrV").textContent=S.res.ffr==null?"--":S.res.ffr.toFixed(2);
+  const st=[];
+  if(!S.paZero)st.push('<span class="w">Pa NOT ZEROED</span>');
+  if(S.paStop==="air")st.push('<span class="w">Pa OPEN TO AIR</span>');if(S.paStop==="closed")st.push('<span class="w">PRESSURE PORT OFF · FLUSHING</span>');
+  if(!S.wConn)st.push("<span>Pd: NO WIRE</span>");else if(!S.wZero)st.push('<span class="w">Pd AUTO-ZEROING…</span>');
+  if(S.inBody)st.push(S.gT===1.03?'<span class="w">NOT EQUALIZED</span>':'<span class="ok">EQUALIZED</span>');
+  if(S.h>.15)st.push('<span class="hy">HYPEREMIA '+(S.h>.95?"STEADY":"BUILDING")+"</span>");
+  $("status").innerHTML=st.join("");
+  $("vSym").textContent=S.h>.6?"Chest tightness, flushing (expected)":S.h>.2?"Feels warm, flushed":"Patient comfortable";
+  if(t0&&!tEnd&&mode==="recall"){const s=Math.round((Date.now()-t0)/1000);$("sTime").textContent=fmt(s);}
+  $("clock").textContent=fmt(Math.round((performance.now()-bootT)/1000));
+}
+const fmt=s=>String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
+const bootT=performance.now();
+
+/* ---------- fluoro ---------- */
+const wp=$("wirePath"),cathEl=$("cath"),ladEl=$("lad");
+const L_CATH=cathEl.getTotalLength(),L_TOT=wp.getTotalLength();
+(function(){const d=ladEl.getAttribute("d"),a=(LES_START-14)*PPM,b=(LES_END-14)*PPM,tp=3*PPM,nar=2.2;
+  ["mCut","mNarrow","mTA","mTA2","mTB","mTB2"].forEach(i=>$(i).setAttribute("d",d));
+  $("mCut").setAttribute("stroke-dasharray",`0 ${a} ${b-a} 9999`);
+  $("mNarrow").setAttribute("stroke-dasharray",`0 ${a} ${b-a} 9999`);$("mNarrow").setAttribute("stroke-width",nar);
+  $("mTA").setAttribute("stroke-dasharray",`0 ${a-tp} ${tp} 9999`);$("mTA2").setAttribute("stroke-dasharray",`0 ${a-tp} ${tp} 9999`);$("mTA2").setAttribute("stroke-width",(nar+7)/2);
+  $("mTB").setAttribute("stroke-dasharray",`0 ${b} ${tp} 9999`);$("mTB2").setAttribute("stroke-dasharray",`0 ${b} ${tp} 9999`);$("mTB2").setAttribute("stroke-width",(nar+7)/2);
+  const m=ladEl.getPointAtLength((a+b)/2);$("lesionLbl").setAttribute("x",m.x-72);$("lesionLbl").setAttribute("y",m.y+6);
+  $("wireBody").setAttribute("d",wp.getAttribute("d"));$("wireTip").setAttribute("d",wp.getAttribute("d"));})();
+const lenAt=mm=>Math.max(0,Math.min(L_TOT,L_CATH+mm*PPM));
+function updateFluoro(){
+  const v=S.inBody,ls=lenAt(S.wpos),lt=lenAt(S.wpos+SENSOR_TO_TIP);
+  ["wireBody","wireTip","sensorRing","sensorLbl"].forEach(i=>$(i).style.display=v?"":"none");
+  $("wireBody").setAttribute("stroke-dasharray",`${ls} 99999`);
+  $("wireTip").setAttribute("stroke-dasharray",`0 ${ls} ${Math.max(0,lt-ls)} 99999`);
+  const p=wp.getPointAtLength(ls);$("sensorRing").setAttribute("cx",p.x);$("sensorRing").setAttribute("cy",p.y);
+  $("sensorLbl").setAttribute("x",p.x+18);$("sensorLbl").setAttribute("y",p.y+6);
+  const w=S.wpos;$("flRead").textContent=!v?"wire not inserted":`sensor ${w<0?"inside the guide":w<14?"just outside the guide tip":w<LES_START?"proximal LAD":w<=LES_END?"in the lesion":"distal LAD"}`;
+}
+
+/* ---------- stage render ---------- */
+function render(){
+  for(const k of ["p","s","c"]){const a={p:S.vp,s:S.vs,c:S.vc}[k];$("lev-"+k).setAttribute("transform",`translate(${VX[k]},190) rotate(${a})`);}
+  $("lev-x").setAttribute("transform",`rotate(${S.vx})`);
+  const xAir=Math.abs(S.vx+180)<5;$("vs-x").textContent=xAir?"OFF TO PATIENT":"OFF TO AIR PORT";$("vs-x").setAttribute("fill",xAir?"#ffd23f":"#fff");
+  const pOpen=Math.abs(S.vp)<5;$("vs-p").textContent=pOpen?"OPEN":"CLOSED";
+  const sOpen=Math.abs(S.vs)<5;$("vs-s").textContent=sOpen?"OPEN":"CLOSED";$("vs-s").setAttribute("fill",sOpen?"#ffd23f":"#fff");
+  $("vs-c").textContent="CLOSED";
+  $("levelG").setAttribute("opacity",S.leveled);
+  $("flowS").setAttribute("opacity",S.flowS*.95);$("flowS").setAttribute("stroke-dashoffset",(-performance.now()/14).toFixed(0));
+  $("manCh").setAttribute("fill",S.flowS>.1?"#9fdcff":"#d5ecf7");
+  $("acFill").setAttribute("width",238*(1-S.ac)+4);$("ntgFill").setAttribute("width",238*(1-S.ntg)+4);
+  const hc=S.hoopFlush>.5?"#8fd3ff":"#bfe2f8";$("hoopIn1").setAttribute("stroke",hc);$("hoopIn2").setAttribute("stroke",hc);
+  $("hoopIn1").setAttribute("stroke-width",4+4*S.hoopFlush);$("hoopIn2").setAttribute("stroke-width",3+4*S.hoopFlush);
+  $("connCable").style.display=S.wConn?"":"none";$("connLed").setAttribute("fill",S.wConn?"#3df08a":"#55606a");
+  $("wireIns").style.display=S.inBody?"":"none";$("connHoop").style.display=S.inBody?"none":"";$("lblConn").style.display=S.inBody?"none":"";$("lblPd").style.display=S.inBody?"none":"";$("hoopG").setAttribute("opacity",S.inBody?.45:1);
+  $("torqueG").style.display=S.inBody?"":"none";$("torqueLbl").style.display=S.inBody&&showLabels?"":"none";
+  $("introLbl").style.display=showLabels?"":"none";$("introLbl").setAttribute("x",700+S.introX);
+  $("introG").setAttribute("transform",`translate(${S.introX} 0)`);
+  
+  const ffr=INDEX==="ffr";
+  $("pumpG").setAttribute("opacity",ffr?1:.45);$("pumpNA").setAttribute("opacity",ffr?0:1);
+  $("pump1").textContent=S.adRun?"INFUSING ▶":S.pumpReady?"READY":"STANDBY";
+  $("pump2").textContent=S.pumpReady||S.adRun?"Aden 140 mcg/kg/min":"Adenosine";
+  if(S.wpos!==lastW){lastW=S.wpos;resetBeats();updateFluoro();const cs=active()[idx];if(cs&&cs.id==="pull"&&busy){const f=REST*(1-S.h)+FFR*S.h;S.trend.push([S.wpos,(1-(1-f)*posFactor(S.wpos))*S.g]);}}
+  document.querySelectorAll(".slabels").forEach(g=>g.style.display=showLabels?"":"none");
+  beacon();
+}
+
+/* ---------- camera ---------- */
+let AR=innerWidth<640?1.35:2;let cam={x:-150,y:-90,w:2120},camT={...cam};
+function setCam(name,instant){const c=CAM[name]||CAM.all,z=AR<2?0.72:1;const w=c[2]*z,st=active()[idx],tx=st&&st.tgt?AT[st.tgt.at][0]:c[0]+c[2]/2;camT={x:Math.max(c[0],Math.min(c[0]+c[2]-w,tx-w/2)),y:c[1],w};if(instant||reduce)cam={...camT};applyCam();}
+function applyCam(){$("stage").style.aspectRatio=AR;$("stage").setAttribute("viewBox",`${cam.x.toFixed(1)} ${cam.y.toFixed(1)} ${cam.w.toFixed(1)} ${(cam.w/AR).toFixed(1)}`);}
+
+/* ---------- beacon & glow ---------- */
+function canAct(){return chosen&&!stepOK&&!busy&&!tEnd;}
+function isReady(st){return !st.ready||st.ready();}
+function beacon(){
+  const st=active()[idx],B=$("beacon"),L=$("tlab");
+  const show=st&&canAct()&&st.tgt&&isReady(st);
+  document.querySelectorAll(".key").forEach(k=>k.classList.toggle("glow",!!(st&&canAct()&&st.key===k.dataset.key&&isReady(st))));
+  $("tileRatio").classList.toggle("glow",!!(st&&canAct()&&st.tile&&isReady(st)));
+  if(!show){B.style.display="none";L.style.display="none";return;}
+  const [x,y]=AT[st.tgt.at],k=cam.w/1060,r=34*k;
+  B.style.display="";B.querySelectorAll("circle").forEach(c=>{c.setAttribute("cx",x);c.setAttribute("cy",y);c.setAttribute("r",c.id==="bHit"?r*1.3:r);});
+  B.querySelector(".bRing").setAttribute("stroke-width",4*k);B.querySelector(".bPulse").setAttribute("stroke-width",5*k);
+  const fs=17*k,t=st.tgt.label,w=(t.length*fs*.56)+fs*1.4,h=fs*1.9;
+  let lx=x-w/2,ly=y-r-h-10*k; if(ly<cam.y+4*k)ly=y+r+10*k;
+  lx=Math.max(cam.x+6*k,Math.min(cam.x+cam.w-w-6*k,lx));
+  L.style.display="";$("tlBg").setAttribute("x",lx);$("tlBg").setAttribute("y",ly);$("tlBg").setAttribute("width",w);$("tlBg").setAttribute("height",h);$("tlBg").setAttribute("rx",h/2);
+  $("tlTx").setAttribute("x",lx+fs*.7);$("tlTx").setAttribute("y",ly+h*.68);$("tlTx").setAttribute("font-size",fs);$("tlTx").textContent=t;
+}
+
+/* ---------- step flow ---------- */
+function setMsg(t,cls=""){const m=$("msg");m.textContent=t;m.className="msg"+(cls?" "+cls:"");}
+function startStep(){
+  stepOK=false;busy=false;const steps=active(),st=steps[idx];
+  st.pre&&st.pre();
+  $("phaseLbl").textContent=`${PH[st.ph]} · ${PHSUB[st.ph]}`;$("stepNum").textContent=`Step ${idx+1} / ${steps.length}`;
+  $("result").hidden=true;
+  const tag=st.only?`<span class="tag ${st.only}">${st.only.toUpperCase()} only</span>`:"";
+  if(mode==="recall"){chosen=false;$("cue").textContent="What next?";$("instr").textContent="";$("how").textContent="";$("btnHint").hidden=false;$("diff").hidden=true;buildChoices();setMsg("Choose the next step.");}
+  else{chosen=true;$("choices").hidden=true;$("btnHint").hidden=true;showStepText(st,tag);}
+  $("legend").textContent=st.key||st.tile?"This step is on the console panel below.":"Tap the glowing part to do this step.";
+  setCam(st.cam||"all",false);rail();render();
+}
+function showStepText(st,tag){
+  $("cue").innerHTML=st.cue+(tag||"");$("instr").textContent=st.t;$("how").textContent=st.how||"";
+  if(st.diff){$("diff").hidden=false;$("diffTxt").textContent=st.diff;}else $("diff").hidden=true;
+  setMsg(isReady(st)?(st.key||st.tile?"Use the console.":"Tap the glowing circle."):st.wait);
+}
+function buildChoices(){
+  const c=$("choices"),steps=active();c.innerHTML="";c.hidden=false;
+  const pool=steps.map((_,i)=>i).filter(i=>i!==idx&&Math.abs(i-idx)<=5).sort(()=>Math.random()-.5);
+  const opts=[idx,...pool.slice(0,3)].sort(()=>Math.random()-.5);
+  const p=document.createElement("p");p.textContent="Which step comes next?";c.appendChild(p);
+  opts.forEach(i=>{const b=document.createElement("button");b.innerHTML=`<b>${steps[i].cue}</b>${steps[i].t}`;
+    b.onclick=()=>{if(chosen)return;if(!t0)t0=Date.now();
+      if(i===idx){chosen=true;c.hidden=true;const st=steps[idx];showStepText(st,st.only?`<span class="tag ${st.only}">${st.only.toUpperCase()} only</span>`:"");setMsg("Correct. Now do it.","ok");render();}
+      else{errors++;stats();b.classList.add("bad");b.disabled=true;setMsg(i<idx?`"${steps[i].cue}" is already done.`:`Not yet. "${steps[i].cue}" comes later.`,"warn");}};
+    c.appendChild(b);});
+}
+async function perform(){
+  const st=active()[idx];if(!canAct()||!isReady(st))return;
+  busy=true;render();const my=RUN;
+  await st.do();if(my!==RUN)return;
+  busy=false;succeed();
+}
+function succeed(){
+  if(stepOK)return;stepOK=true;const st=active()[idx];
+  setMsg("✓ "+val(st.ok),"ok");
+  if(st.pearl){$("pearlLbl").textContent="Pearl · "+st.cue;$("pearlTxt").textContent=st.pearl;$("pearl").hidden=false;}
+  rail();render();clearTimeout(advT);const at=idx,my=RUN;
+  advT=setTimeout(()=>{if(stepOK&&idx===at&&my===RUN)next();},st.id==="finish"?300:1500);
+}
+function next(){if(idx>=active().length-1){finish();return;}idx++;startStep();}
+function finish(){
+  tEnd=Date.now();const r=S.res;
+  $("cue").textContent="Complete";$("instr").textContent=INDEX==="ffr"?"FFR procedure complete.":"iFR procedure complete.";
+  $("how").textContent="";$("diff").hidden=true;$("pearl").hidden=true;
+  const rows=[];if(r.rest!=null)rows.push(["Resting Pd/Pa",r.rest.toFixed(2)]);
+  if(r.ifr!=null)rows.push(["iFR (≤0.89 significant)",r.ifr.toFixed(2)]);
+  if(r.ffr!=null)rows.push(["FFR (≤0.80 significant)",r.ffr.toFixed(2)]);
+  if(r.drift!=null)rows.push(["Drift check",r.drift.toFixed(2)]);
+  if(mode==="recall")rows.push(["Errors",String(errors)]);
+  $("result").hidden=false;
+  $("result").innerHTML=`<table>${rows.map(x=>`<tr><td>${x[0]}</td><td>${x[1]}</td></tr>`).join("")}</table><p style="margin:8px 0 0">Run the ${INDEX==="ffr"?"iFR":"FFR"} version to see where the steps differ.</p>`;
+  setMsg("Lesion significant. Proceeding to PCI.","ok");rail();render();
+}
+function stats(){$("sErr").textContent=`${errors} error${errors===1?"":"s"}`;}
+function rail(){
+  const r=$("rail"),steps=active();r.innerHTML="";
+  PH.forEach((p,pi)=>{const g=document.createElement("div");g.className="ph";g.innerHTML=`<b>${pi+1} · ${p}</b>`;
+    steps.forEach((s,i)=>{if(s.ph!==pi)return;const done=i<idx||(i===idx&&stepOK)||tEnd;
+      const b=document.createElement("button");b.className=(done?"done":i===idx?"cur":"")+(s.diff?" diff":"");
+      const hide=mode==="recall"&&!done;
+      b.innerHTML=`<span class="n">${i+1}</span><span>${hide?"···":s.cue}</span>`;
+      if(mode==="learn"){b.title="Jump to this step";b.onclick=()=>jump(i);}else b.disabled=true;
+      g.appendChild(b);});
+    r.appendChild(g);});
+}
+async function jump(i){
+  RUN++;tweens=[];clearTimeout(advT);busy=false;tEnd=null;$("pearl").hidden=true;
+  S=fresh();FAST=true;const steps=active();
+  for(let k=0;k<i;k++){steps[k].pre&&steps[k].pre();await steps[k].do();}
+  if(i>0&&steps.slice(0,i).some(s=>s.id==="aden")&&!steps.slice(0,i).some(s=>s.id==="stopAden"))S.h=1;
+  if(steps.slice(0,i).some(s=>s.id==="ifr")&&S.res.ifr==null){S.res.ifr=IFR;S.res.rest=REST;}
+  fixResults(steps.slice(0,i));
+  FAST=false;resetBeats();idx=i;startStep();
+}
+function fixResults(done){ // when replaying instantly, beats are empty: fill expected values
+  const ids=done.map(s=>s.id);
+  if(ids.includes("ifr"))S.res.ifr=S.res.ifr||IFR, S.res.rest=S.res.rest||REST;
+  if(ids.includes("ffr")&&(S.res.ffr==null||isNaN(S.res.ffr)))S.res.ffr=FFR;
+  if(ids.includes("aden")&&S.res.rest==null)S.res.rest=REST;
+  if(ids.includes("drift")&&(S.res.drift==null||isNaN(S.res.drift)))S.res.drift=DRIFT;
+}
+function restart(){errors=0;t0=null;stats();$("sTime").textContent="00:00";jump(0);}
+
+/* ---------- interactions ---------- */
+$("bHit").addEventListener("click",perform);
+document.querySelectorAll("#stage .hotpart").forEach(g=>g.addEventListener("click",e=>{
+  const at=g.dataset.at;if(!at)return;const st=active()[idx];if(!canAct()||!st)return;
+  if(st.tgt&&st.tgt.at===at){if(e.target.closest("#bHit"))return;perform();}
+  else if(e.target.id!=="bHit")setMsg(st.key||st.tile?"This step is on the console.":"That part is not used in this step. Tap the glowing circle.","warn");
+}));
+document.querySelectorAll(".key").forEach(k=>k.addEventListener("click",()=>{
+  const st=active()[idx];if(!canAct()||!st)return;
+  if(st.key===k.dataset.key){if(!isReady(st)){setMsg(st.wait,"warn");return;}perform();}
+  else setMsg("That key is not part of this step.","warn");
+}));
+$("tileRatio").addEventListener("click",()=>{const st=active()[idx];if(st&&st.tile&&canAct())perform();});
+$("btnRedo").onclick=()=>jump(idx>=active().length?0:idx);
+$("btnHint").onclick=()=>{if(mode!=="recall"||chosen)return;errors++;stats();setMsg(`Hint: next is "${active()[idx].cue}".`,"warn");};
+$("btnRestart").onclick=restart;
+$("btnLabels").onclick=()=>{showLabels=!showLabels;$("btnLabels").textContent=showLabels?"Hide labels":"Show labels";$("btnLabels").setAttribute("aria-pressed",showLabels);render();};
+function setMode(m){mode=m;$("mLearn").setAttribute("aria-pressed",m==="learn");$("mRecall").setAttribute("aria-pressed",m==="recall");restart();}
+$("mLearn").onclick=()=>setMode("learn");$("mRecall").onclick=()=>setMode("recall");
+document.querySelectorAll("#idxTabs button").forEach(b=>b.onclick=()=>{
+  if(b.dataset.i===INDEX)return;const cur=active()[idx];INDEX=b.dataset.i;
+  document.querySelectorAll("#idxTabs button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.i===INDEX));
+  let ni=active().findIndex(s=>s.id===(cur&&cur.id));
+  if(ni<0){const all=STEPS.map(s=>s.id),ci=all.indexOf(cur.id);ni=active().findIndex(s=>all.indexOf(s.id)>ci);if(ni<0)ni=active().length-1;}
+  jump(ni);
+});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.tagName!=="BUTTON"){const st=active()[idx];if(st&&canAct()&&isReady(st)){e.preventDefault();perform();}}});
+
+/* ---------- glossary ---------- */
+const G=[
+ ["Manifold","Three-port manifold: pressure (transducer), saline, contrast, with a control syringe and an end stopcock to the guide."],
+ ["Pressure transducer","Measures aortic pressure (Pa) through the guide. Level it with the heart. Its manifold valve stays open at 3 o'clock."],
+ ["End stopcock (zeroing)","On the line between the manifold and the Y-connector. Turn it off to the patient to open the transducer to air for zeroing, then turn it back off to the air port."],
+ ["Guide catheter","Coaxial, no side holes. Pa is measured at its tip."],
+ ["Y-connector and hemostatic valve","Joins the guide to the manifold line; the wire passes through the valve."],
+ ["Introducer","Carries the floppy wire tip through the valve. Remove it once the wire is in."],
+ ["Torque device","Clamps onto the wire to steer, advance and pull back."],
+ ["Pressure wire","0.014″ guidewire with a pressure sensor about 3 cm from the tip, at the junction of the radiopaque coil and the shaft."],
+ ["Wire hoop and flush port","Dispenser coil; flush it so the sensor stays wet until it is zeroed."],
+ ["Connector or transmitter","Links the sensor to the console by cable or wirelessly."],
+ ["Physiology console","Shows Pa (red) and Pd (yellow), Pd/Pa, iFR and FFR. Keys: EQUALIZE, iFR, FFR. The wire zeroes itself when connected."],
+ ["Cath-lab hemodynamic system","Records aortic pressure from the transducer and sends it to the physiology console as Pa. Pa is zeroed and leveled at the start of the case."],
+ ["Anticoagulant","Systemic anticoagulation before the wire enters the coronary."],
+ ["IC nitroglycerin","100–200 µg before any measurement."],
+ ["Infusion pump (FFR)","IV adenosine 140 µg/kg/min, preferably through a large vein, for steady-state hyperemia."]
+];
+if($("glossary"))$("glossary").innerHTML=G.map((g,i)=>`<li><span>${i+1}</span><div><b>${g[0]}</b>${g[1]}</div></li>`).join("");
+
+/* ---------- loop ---------- */
+let last=performance.now(),acc=0,uiT=0;
+function loop(t){
+  const dt=Math.min(.1,(t-last)/1000);last=t;
+  stepTweens(dt);acc+=dt;while(acc>=1/FSMP){tick(1/FSMP);acc-=1/FSMP;}
+  const a=1-Math.pow(.004,dt);let moved=false;
+  ["x","y","w"].forEach(k=>{const d=camT[k]-cam[k];if(Math.abs(d)>.3){cam[k]+=d*a;moved=true;}else cam[k]=camT[k];});
+  if(moved)applyCam();
+  render();drawWave();
+  uiT+=dt;if(uiT>.25){uiT=0;updateConsole();
+    const st=active()[idx];if(st&&chosen&&!stepOK&&!busy&&st.ready&&$("msg").textContent===st.wait&&isReady(st))setMsg("Ready. "+(st.tile?"Tap the glowing Pd/Pa reading.":"Press the glowing key."));}
+  requestAnimationFrame(loop);
+}
+S=fresh();sizeCanvas();setCam("all",true);startStep();stats();requestAnimationFrame(loop);
+window.__sim={S:()=>S,canAct:()=>canAct(),perform:()=>perform(),state:()=>({idx,stepOK,busy,id:active()[idx]&&active()[idx].id,ready:isReady(active()[idx]),res:S.res,tEnd})};
+})();
+</script>
+</body>
+</html>
