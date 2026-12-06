@@ -107,6 +107,12 @@
       "title": "Right Heart Catheterization",
       "button_label": "Right Heart Catheterization",
       "file": "/images/uploads/rhc_trainer.html"
+    },
+    {
+      "featured": false,
+      "title": "Impella CP Removal",
+      "button_label": "Try Impella CP Removal",
+      "file": "/images/uploads/impella-cp-removal-trainer.html"
     }
   ]
 }
