@@ -113,6 +113,18 @@
       "title": "Impella CP Removal",
       "button_label": "Try Impella CP Removal",
       "file": "/images/uploads/impella-cp-removal-trainer.html"
+    },
+    {
+      "featured": false,
+      "title": "DK Crush",
+      "button_label": "Try DK Crush",
+      "file": "/images/uploads/dk-crush-step-by-step.html"
+    },
+    {
+      "featured": false,
+      "title": "Culotte",
+      "button_label": "Try Culotte",
+      "file": "/images/uploads/culotte-step-by-step.html"
     }
   ]
 }
