@@ -125,6 +125,18 @@
       "title": "Culotte",
       "button_label": "Try Culotte",
       "file": "/images/uploads/culotte-step-by-step.html"
+    },
+    {
+      "featured": false,
+      "title": "Mini-Crush",
+      "button_label": "Try Mini-Crush",
+      "file": "/images/uploads/mini-crush-step-by-step.html"
+    },
+    {
+      "featured": false,
+      "title": "TAP",
+      "button_label": "Try TAP",
+      "file": "/images/uploads/tap-step-by-step.html"
     }
   ]
 }
