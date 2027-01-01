@@ -74,6 +74,7 @@ button{font:inherit;cursor:pointer}
 @keyframes pulse{0%{transform:scale(.6);opacity:1}100%{transform:scale(1.7);opacity:0}}
 .lbl{font:600 13px Inter,sans-serif;fill:var(--mut)}
 .cap{font:800 19px Manrope,sans-serif;fill:var(--ink)}
+.cap,.sub{paint-order:stroke;stroke:var(--st1);stroke-width:5px;stroke-linejoin:round}
 .sub{font:500 13px Inter,sans-serif;fill:var(--mut)}
 @media(max-width:1100px){.app{grid-template-columns:minmax(0,1fr)}}
 </style>
@@ -100,11 +101,11 @@ button{font:inherit;cursor:pointer}
   <g id="wSB2" class="wire sb"><path class="d" pathLength="1"/><path class="l" pathLength="1"/></g>
 
   <g id="jl" class="fade"><path d="M352,320 L397,345" style="stroke:var(--mut)" stroke-width="1.5" fill="none"/><circle cx="399" cy="347" r="3" fill="#fff"/><text x="348" y="316" text-anchor="end" class="lbl" style="fill:var(--ink)">jailed SB wire</text></g>
-  <g id="nc" class="fade"><path d="M582,331 L517,360" style="stroke:var(--mut)" stroke-width="1.5" fill="none"/><circle cx="515" cy="361" r="3" fill="#fff"/><text x="588" y="335" class="lbl" style="fill:var(--ink)">neocarina (SB stent protrusion)</text></g>
+  <g id="nc" class="fade"><path d="M582,331 L507,354" style="stroke:var(--mut)" stroke-width="1.5" fill="none"/><circle cx="505" cy="355" r="3" fill="#fff"/><text x="588" y="335" class="lbl" style="fill:var(--ink)">neocarina (SB stent protrusion)</text></g>
 
   <text x="266" y="452" class="lbl">Proximal main vessel</text>
   <text x="894" y="452" class="lbl" text-anchor="end">Distal main vessel</text>
-  <text x="702" y="248" class="lbl">Side branch</text>
+  <text x="566" y="248" class="lbl">Side branch</text>
   <text id="cap" x="266" y="100" class="cap"></text>
   <text id="sub" x="266" y="122" class="sub"></text>
 
@@ -165,18 +166,18 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';
 const S=[
  {t:"Wire the main vessel",c:"the distal main vessel",h:[850,383],i:"Pass a wire into the distal main vessel."},
- {t:"Wire the side branch",c:"the side branch",h:[682,127],i:"Pass a second wire into the side branch."},
+ {t:"Wire the side branch",c:"the side branch",h:[562,126],i:"Pass a second wire into the side branch."},
  {t:"Predilate",c:"the bifurcation lesion",h:[425,380],i:"Predilate the main vessel and the side branch."},
  {t:"Stent the main vessel",c:"the main vessel",h:[640,383],i:"Deploy the MV stent across the side branch. The SB wire is jailed."},
  {t:"POT",c:"the proximal main vessel",h:[430,380],i:"Proximal optimisation: dilate the proximal MV stent."},
- {t:"Rewire the side branch",c:"the side-branch opening",h:[505,350],i:"Rewire the SB through a distal MV stent strut. Remove the jailed wire."},
- {t:"Kissing inflation",c:"the bifurcation",h:[505,372],i:"Open the MV stent struts. Two-step kiss: SB balloon alone, then both together."},
- {t:"Stent the side branch",c:"the side branch",h:[579,250],i:"Leave an uninflated balloon in the MV stent. Deploy the SB stent to cover the ostium, with 1–2 mm protrusion into the MV."},
- {t:"Final kissing inflation",c:"the bifurcation",h:[505,372],i:"Pull the SB stent balloon back slightly. Inflate both balloons together and deflate them together."},
+ {t:"Rewire the side branch",c:"the side-branch opening",h:[484,350],i:"Rewire the SB through a distal MV stent strut. Remove the jailed wire."},
+ {t:"Kissing inflation",c:"the bifurcation",h:[488,372],i:"Open the MV stent struts. Two-step kiss: SB balloon alone, then both together."},
+ {t:"Stent the side branch",c:"the side branch",h:[518,248],i:"Leave an uninflated balloon in the MV stent. Deploy the SB stent to cover the ostium, with 1–2 mm protrusion into the MV."},
+ {t:"Final kissing inflation",c:"the bifurcation",h:[488,372],i:"Pull the SB stent balloon back slightly. Inflate both balloons together and deflate them together."},
  {t:"Final POT",c:"the proximal main vessel",h:[430,380],i:"Repeat proximal optimisation, balloon ending before the carina. Then remove the wires."}
 ];
 const N=S.length;let st=0,busy=false,test=false;
-const C=Math.cos(50*Math.PI/180),Sn=Math.sin(50*Math.PI/180);
+const C=Math.cos(70*Math.PI/180),Sn=Math.sin(70*Math.PI/180),tH=(34-24*C)/Sn,tCar=(34+24*C)/Sn,XH=470+C*tH-Sn*24,XC=470+C*tCar+Sn*24,TE=295,SBE=218;
 const sb=t=>[470+C*t,380-Sn*t],f=p=>p.map(v=>v.toFixed(1)).join(',');
 const hMV=x=>x<=470?34:34-5*(x-470)/530,Yt=x=>380-hMV(x);
 const G=(x,y)=>[470+C*x+Sn*y,380-Sn*x+C*y];
@@ -192,7 +193,7 @@ function tween(ms,fn){return new Promise(res=>{if(RM){fn(1);return res()}const t
   for(const [o,fill] of [[9,'#b03a47'],[0,'url(#gBlood)']]){
     el('polygon',{points:`0,${346-o} 470,${346-o} 1000,${351-o} 1000,${409+o} 470,${414+o} 0,${414+o}`,fill},v);
     const wrap=o?v:el('g',{mask:'url(#mSB)'},v);
-    const g=el('g',{transform:'translate(470,380) rotate(-50)'},wrap);
+    const g=el('g',{transform:'translate(470,380) rotate(-70)'},wrap);
     el('rect',{x:0,y:-24-o,width:470,height:48+2*o,fill},g);
   }
 })();
@@ -202,8 +203,8 @@ function poly(vs){const seg=[];let L=0;for(let i=1;i<vs.length;i++){const l=Math
   const at=s=>{s=clamp(s,0,L);for(const [a,b,s0,l] of seg)if(s<=s0+l+1e-6){const u=(s-s0)/l;return[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u]}return vs[vs.length-1]};return{L,at}}
 const sbL=t=>[470+C*t-Sn*24,380-Sn*t-C*24],sbR=t=>[470+C*t+Sn*24,380-Sn*t+C*24];
 const PL=[
- {p:poly([[372,346],[467.2,346],sbL(330)]),Tm:22,Ts:14,seed:1,w:s=>clamp((s-95)/24+.5),dip:()=>1},
- {p:poly([sbR(330),sbR(63.7),[600,Yt(600)],[700,Yt(700)]]),Tm:18,Ts:13,seed:3,w:s=>clamp((266-s)/24+.5),dip:s=>1-.45*Math.exp(-(((s-266.3)/12)**2))},
+ {p:poly([[372,346],[XH,346],sbL(SBE+10)]),Tm:22,Ts:14,seed:1,w:s=>clamp((s-(XH-372))/24+.5),dip:()=>1},
+ {p:poly([sbR(SBE+10),sbR(tCar),[600,Yt(600)],[700,Yt(700)]]),Tm:18,Ts:13,seed:3,w:s=>clamp((SBE+10-tCar-s)/24+.5),dip:s=>1-.45*Math.exp(-(((s-(SBE+10-tCar))/12)**2))},
  {p:poly([[700,380+hMV(700)],[470,414],[372,414]]),Tm:23,Ts:0,seed:5,w:()=>0,dip:()=>1}
 ];
 let kSB=1,kMV=1;
@@ -226,27 +227,27 @@ function rings(x0,x1,hf,phase){let d='';const L=12,g=5,k=6;
 const mapP=(d,fn)=>d.replace(/(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/g,(m,a,b)=>{const [x,y]=fn(+a,+b);return x.toFixed(1)+','+y.toFixed(1)});
 function paint(id,front,back){const g=$(id);g.querySelector('.bk').setAttribute('d',back);g.querySelector('.fd').setAttribute('d',front);g.querySelector('.fl').setAttribute('d',front)}
 /* SB stent: 2–3 mm protrudes into the MV; every strut inside the MV lumen is crushed flat at the level of the MV wall */
-const SBS=[rings(28,330,()=>22.5,0),rings(28,330,()=>22.5,1)];
+const SBS=[rings(30,234,()=>22.5,0),rings(30,234,()=>22.5,1)];
 let oM=0,jail=0;
-function flare(x,y,o,w,lift){const u=(x-462)/72;if(u<=0||u>=1)return[x,y];const bell=Math.sin(Math.PI*u);return[x-o*w*15*Math.sin(2*Math.PI*u),y-o*w*bell*bell*lift]}
+function flare(x,y,o,w,lift){const u=(x-(XH-5))/(XC-XH+10);if(u<=0||u>=1)return[x,y];const bell=Math.sin(Math.PI*u);return[x-o*w*15*Math.sin(2*Math.PI*u),y-o*w*bell*bell*lift]}
 function proFn(x,y){let [gx,gy]=G(x,y);
-  if((gx<468||gx>528)&&gy<Yt(gx)+1.5&&gy>Yt(gx)-12)gy=Yt(gx)+1.5;
+  if((gx<XH+1||gx>XC-1)&&gy<Yt(gx)+1.5&&gy>Yt(gx)-12)gy=Yt(gx)+1.5;
   return[gx,gy]}
 function drawPro(){paint('sPro',mapP(SBS[0],proFn),mapP(SBS[1],proFn))}
 const MVR=[rings(372,700,x=>hMV(x)-1.5,0),rings(372,700,x=>hMV(x)-1.5,1)];
-function mvFn(x,y){if(oM&&y<0){let [a,b]=flare(x,y+380,oM,(-y)/hMV(x),10);if((a<469||a>527)&&b<Yt(a)+1.5)b=Yt(a)+1.5;return[a,b-380]}return[x,y]}
+function mvFn(x,y){if(oM&&y<0){let [a,b]=flare(x,y+380,oM,(-y)/hMV(x),10);if((a<XH+2||a>XC-2)&&b<Yt(a)+1.5)b=Yt(a)+1.5;return[a,b-380]}return[x,y]}
 function drawMV(){paint('sMV',mapP(MVR[0],mvFn),mapP(MVR[1],mvFn))}
 
 /* wires: smooth paths; MV wire centres when an MV balloon inflates, the other wire is pushed to the wall and returns */
 const mvTpl=v=>`M120,${v[0]} L420,${v[1]} C520,${v[2]} 520,${v[3]} 620,${v[4]} L860,${v[5]}`;
-const sbTpl=(y,c2,e,end=[702,103])=>`M120,${y} L430,${y} C455,${y} ${f(c2)} ${f(e)} L${f(end)}`;
+const sbTpl=(y,c2,e,end=sb(TE))=>`M120,${y} L430,${y} C455,${y} ${f(c2)} ${f(e)} L${f(end)}`;
 const W={mvT:mvTpl([380,380,380,379,379,381]),mvR:mvTpl([386,386,386,385,384,384]),mvC:mvTpl([380,380,380,380,380,380]),mvK:mvTpl([397,397,397,380,380,380]),
  sbT:sbTpl(375,sb(22),sb(40)),sbR:sbTpl(364,sb(16),sb(34)),sbD:sbTpl(364,G(16,3.5),G(34,3.5))};
 const lerpD=(a,b,t)=>{const nb=b.match(/-?\d+(\.\d+)?/g);let i=0;return a.replace(/-?\d+(\.\d+)?/g,m=>(+m+(+nb[i++]-+m)*t).toFixed(2))};
 let oMw=0,oSw=0,cM=0,cMode='c',pS=0;
 const HP={mv:el('path',{},document.querySelector('defs')),sb:el('path',{},document.querySelector('defs')),sbd:el('path',{},document.querySelector('defs'))},RC={};
 let pushY=356;
-function setWires(){const sbP=sbTpl(pushY,[482,pushY],sb(42)),sbJ=sbTpl(pushY,[476,pushY],G(40,-13),G(361,-11));
+function setWires(){const sbP=sbTpl(pushY,[482,pushY],sb(42)),sbJ=sbTpl(pushY,[XH+1,pushY],G(40,-13),G(TE,-11));
   const m=lerpD(lerpD(W.mvT,W.mvR,oMw),cMode==='k'?W.mvK:W.mvC,cM),sb0=lerpD(W.sbT,W.sbR,oSw),sp=lerpD(sb0,sbP,pS),spJ=jail?lerpD(lerpD(sb0,sbP,pS),sbJ,jail):lerpD(sb0,sbP,pS);
   $('wMV').querySelectorAll('path').forEach(p=>p.setAttribute('d',m));$('wSB').querySelectorAll('path').forEach(p=>p.setAttribute('d',spJ));const spD=lerpD(lerpD(W.sbT,W.sbD,oSw),sbP,pS);$('wSB2').querySelectorAll('path').forEach(p=>p.setAttribute('d',spD));
   HP.mv.setAttribute('d',m);HP.sb.setAttribute('d',sp);HP.sbd.setAttribute('d',$('wSB2').classList.contains('on')?spD:sp);RC.mv=RC.sb=RC.sbd=null;
@@ -255,15 +256,15 @@ function route(k){if(RC[k])return RC[k];const p=HP[k],L=p.getTotalLength(),a=[];
 const near=(a,pt)=>{let bi=0,bd=1e9;for(let i=0;i<a.length;i++){const d=Math.hypot(a[i][0]-pt[0],a[i][1]-pt[1]);if(d<bd){bd=d;bi=i}}return bi};
 /* balloons ride their own wire the whole time: in, inflate, deflate, out */
 const B={
- bSBt:{r:'sb',a:sb(6),b:sb(326),w:()=>45,sbk:1},
+ bSBt:{r:'sb',a:sb(6),b:sb(232),w:()=>45,sbk:1},
  bMVpre:{r:'mv',a:[372,380],b:[700,380],w:()=>46},
- bSBpre:{r:'sb',a:sb(26),b:sb(330),w:()=>34},
- bSBdep:{r:'sb',a:sb(20),b:sb(338),w:()=>45,st:'sb'},
+ bSBpre:{r:'sb',axis:1,a:sb(26),b:sb(238),w:()=>34},
+ bSBdep:{r:'sb',axis:1,a:sb(22),b:sb(242),w:()=>45,st:'sb'},
  bMV:{r:'mv',a:[372,390],b:[690,383],w:()=>60,kiss:1,tap:1},
  bMVst:{r:'mv',a:[364,390],b:[708,383],w:()=>64,st:'mv'},
  bPOT:{r:'mv',a:[372,390],b:[488,389],w:()=>66},
- bSBk:{r:'sb',sbk:1,a:[372,364],b:sb(334),w:(x,y)=>y>342?32:y<320?43:32+(342-y)/22*11},
- bMVk:{r:'mv',a:[372,397],b:[706,382],w:x=>x<485?32:x<560?32+(x-485)/75*26:58,kiss:1}
+ bSBk:{r:'sb',sbk:1,a:[372,364],b:sb(238),w:(x,y)=>y>342?32:y<320?43:32+(342-y)/22*11},
+ bMVk:{r:'mv',a:[372,397],b:[706,382],w:x=>x<464?32:x<539?32+(x-464)/75*26:58,kiss:1}
 };
 const pstr=p=>p[0].toFixed(1)+','+p[1].toFixed(1);
 const segA=(a,i0,i1)=>{const lo=clamp(Math.round(i0),0,a.length-1),hi=clamp(Math.round(i1),0,a.length-1);if(hi<=lo)return'';let d='';for(let i=lo;i<=hi;i+=2)d+=(i===lo?'M':' L')+pstr(a[i]);return d+' L'+pstr(a[hi])};
@@ -273,21 +274,21 @@ for(const id in B){const b=B[id];b.f=.15;b.off=0;
   if(b.st){const c=el('g',{class:'cr '+b.st},g);b.c1=el('path',{class:'c1'},c);b.c2=el('path',{class:'c2'},c)}
   b.m1=el('line',{class:'mk'},g);b.m2=el('line',{class:'mk'},g)}
 let OUT=[];
-const CYT=[];for(let i=0;i<=200;i++){const t=i/200,u=1-t,x=u*u*u*440+3*u*u*t*478+3*u*t*t*516+t*t*t*529,y=u*u*u*380+3*u*u*t*380+3*u*t*t*365.3+t*t*t*350;CYT.push([x,y])}
+const CYT=[];for(let i=0;i<=200;i++){const t=i/200,u=1-t,x=u*u*u*440+3*u*u*t*469+3*u*t*t*498+t*t*t*XC,y=u*u*u*380+3*u*u*t*380+3*u*t*t*365.3+t*t*t*350;CYT.push([x,y])}
 const CY=x=>{for(let i=1;i<CYT.length;i++)if(CYT[i][0]>=x){const a=CYT[i-1],b=CYT[i],k=(x-a[0])/((b[0]-a[0])||1);return a[1]+(b[1]-a[1])*k}return 350};
 function sbLow(x){if(!['bSBk','bSBt'].some(i=>$(i).classList.contains('on')))return null;let m=null;for(const q of OUT)if(Math.abs(q[0]-x)<2.6&&(m==null||q[1]>m))m=q[1];return m}
 const cr=ss=>{const P=ss.map(t=>t.split(',').map(Number)),n=P.length;if(n<3)return'';const q=v=>v.toFixed(1);let d='M'+q(P[0][0])+','+q(P[0][1]);
   for(let i=0;i<n;i++){const p0=P[(i-1+n)%n],p1=P[i],p2=P[(i+1)%n],p3=P[(i+2)%n];d+=' C'+q(p1[0]+(p2[0]-p0[0])/6)+','+q(p1[1]+(p2[1]-p0[1])/6)+' '+q(p2[0]-(p3[0]-p1[0])/6)+','+q(p2[1]-(p3[1]-p1[1])/6)+' '+q(p2[0])+','+q(p2[1])}return d+'Z'};
 function drawBal(id){const b=B[id];if(b.sbk)OUT=[];const a=route(b.r),n=a.length-1,s1=near(a,b.a),len=near(a,b.b)-s1,s=s1+b.off,ad=b.r==='sb'?route('sbd'):a,dd=b.r==='sb'?near(ad,a[clamp(Math.round(s1),0,n)])-Math.round(s1):0,di=i=>ad[clamp(Math.round(i+dd),0,ad.length-1)];b.sh.setAttribute('d',segA(ad,0,s+dd));
   const P=[],H=[],M=[];let wsum=0;
-  for(let i=Math.max(0,Math.round(s));i<=Math.min(n,Math.round(s+len));i+=2){const p0=a[i],pd=di(i),kf=clamp((b.f-.15)/.85),p=[pd[0]+(p0[0]-pd[0])*kf,pd[1]+(p0[1]-pd[1])*kf],u=a[Math.min(n,i+6)],v=a[Math.max(0,i-6)],dx=u[0]-v[0],dy=u[1]-v[1],l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l;
+  for(let i=Math.max(0,Math.round(s));i<=Math.min(n,Math.round(s+len));i+=2){const p0=a[i],pd=di(i),kf=clamp((b.f-.15)/.85),ax=b.axis?sb(C*(p0[0]-470)-Sn*(p0[1]-380)):p0,p=[pd[0]+(ax[0]-pd[0])*kf,pd[1]+(ax[1]-pd[1])*kf],u=a[Math.min(n,i+6)],v=a[Math.max(0,i-6)],dx=u[0]-v[0],dy=u[1]-v[1],l0=Math.hypot(dx,dy)||1,bx=-dy/l0+(b.axis?(Sn+dy/l0)*kf:0),by=dx/l0+(b.axis?(C-dx/l0)*kf:0),l=Math.hypot(bx,by)||1,nx=bx/l,ny=by/l;
     const e=Math.min(i-s,s+len-i),tp=Math.max(.12,Math.sqrt(1-(1-clamp(e/9))**2)),w=Math.max(5,b.w(p[0],p[1])*b.f)*tp/2;wsum+=w;
-    P.push({p,nx,ny,w,wt:w,tp});if(e>12)H.push(pstr(di(i)));
+    P.push({p,nx,ny,w,wt:w,tp});if(e>12)H.push(pstr(p));
     for(const mi of [Math.round(s+7),Math.round(s+len-7)])if(Math.abs(i-mi)<=1)M.push([p,nx,ny])}
   if(b.kiss||b.sbk){const inf=clamp((b.f-.15)/.85);
     P.forEach(q=>{const x=q.p[0];
-      if(b.kiss){const sl=b.tap?sbLow(x):null,top=b.tap?(sl!=null?Math.max(Yt(x)+4,sl+1):Yt(x)+4):x<=440?380:x<=529?CY(x):Yt(x)+4,full=Math.max(2.5,q.p[1]-top);q.wt=Math.max(2.5,(2.5+(full-2.5)*inf)*q.tp)}
-      else{const lx=q.p[0]+q.nx*q.w,ly=q.p[1]+q.ny*q.w,wg=clamp((537-lx)/22)*clamp((q.p[1]-328)/16),ty=lx<=440?380:CY(lx);q.lo=[lx,ly+(ty-ly)*inf*wg]}});
+      if(b.kiss){const sl=b.tap?sbLow(x):null,top=b.tap?(sl!=null?Math.max(Yt(x)+4,sl+1):Yt(x)+4):x<=440?380:x<=XC?CY(x):Yt(x)+4,full=Math.max(2.5,q.p[1]-top);q.wt=Math.max(2.5,(2.5+(full-2.5)*inf)*q.tp)}
+      else{const lx=q.p[0]+q.nx*q.w,ly=q.p[1]+q.ny*q.w,wg=clamp((XC+8-lx)/22)*clamp((q.p[1]-328)/16),ty=lx<=440?380:CY(lx);q.lo=[lx,ly+(ty-ly)*inf*wg]}});
     const sm=(get,set,r)=>{const v=P.map(get);P.forEach((q,k)=>{let c=0,sx=0,sy=0;for(let j=-r;j<=r;j++){const z=v[k+j];if(z){sx+=z[0];sy+=z[1];c++}}set(q,[sx/c,sy/c],v[k])})};
     if(b.kiss){const raw=P.map(q=>q.wt);P.forEach((q,k)=>{let sm2=0,c=0;for(let j=-7;j<=7;j++)if(raw[k+j]!=null){sm2+=raw[k+j];c++}q.wt=Math.min(raw[k],sm2/c)})}
     else sm(q=>q.lo,(q,v)=>{q.lo=v},4)}
@@ -347,7 +348,7 @@ const RUN=[
  async()=>{caption('Rewiring the side branch');on('wSB2',1);await sleep(1300);caption('Removing the jailed wire');on('wSB',0);on('jl',0);await sleep(1100)},
  async()=>{await kiss('Strut opening',e=>{oM=e;drawMV()})},
  async()=>{await load(['bMV'],'Placing MV balloon (uninflated)');await load(['bSBdep'],'Advancing SB stent');
-   on('sPro',1);await balloon(['bSBdep'],'Deploying SB stent','Covers the ostium, 1–2 mm protrusion into the MV',{during:e=>{kSB=.45-.25*e;drawPlaque()}});
+   on('sPro',1);await balloon(['bSBdep'],'Deploying SB stent','1–2 mm protrusion into the MV',{during:e=>{kSB=.45-.25*e;drawPlaque()}});
    on('nc',1)},
  async()=>{caption('Pulling SB stent balloon back slightly');on('bSBdep',0);const t=B.bSBt;t.f=.15;t.off=14;on('bSBt',1);
    await tween(800,e=>{t.off=14*(1-e);drawBal('bSBt');drawBal('bMV')});
